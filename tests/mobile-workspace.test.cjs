@@ -62,3 +62,34 @@ test('finished setup returns single-column visitors to the top, after modal focu
     wide.window.dispatchEvent(new Event('orderskew:plan-ready')); wide.flushFrames();
     assert.equal(wide.scrolls.length, 0);
 });
+
+test('single-column phones use a fixed shell with a Settings view instead of stacked scrolling cards', () => {
+    const css = fs.readFileSync('workspace.layout.css', 'utf8').replace(/\s+/g, ' ');
+    assert.match(css, /\.workspace \{ height:100dvh;[^}]*overflow:hidden;/);
+    assert.doesNotMatch(css, /position:sticky/);
+    assert.match(css, /#config-column \{ display:none; \}/);
+    assert.match(css, /#main-content-grid\[data-view=settings\] #config-column \{ display:flex;/);
+    const html = fs.readFileSync('index.html', 'utf8');
+    assert.match(html, /id="view-settings"/);
+    const panels = fs.readFileSync('main.panels.js', 'utf8');
+    assert.match(panels, /grid\.dataset\.view = view/);
+    assert.match(panels, /App\.setView\('settings'\)/);
+});
+
+test('the reserved dock space includes the safe-area inset and narrow two-pane grids keep the asset input usable', () => {
+    const js = fs.readFileSync('main.mobile-workspace.js', 'utf8');
+    assert.match(js, /env\(safe-area-inset-bottom\)/);
+    const css = fs.readFileSync('workspace.layout.css', 'utf8').replace(/\s+/g, ' ');
+    assert.match(css, /@media \(min-width:600px\) and \(max-width:760px\) and \(max-height:660px\)/);
+    assert.match(css, /grid-template-columns:minmax\(280px,40%\) minmax\(0,1fr\)/);
+    assert.match(css, /\.view-switch button \{ min-width:64px;/);
+    assert.match(css, /\.plan-tag \.form-input \{ flex-basis:80px;/);
+});
+
+test('the parameter dial shows a selection band and direction cues', () => {
+    const html = fs.readFileSync('index.html', 'utf8');
+    assert.match(html, /class="picker-cue picker-cue-up"/);
+    assert.match(html, /class="picker-cue picker-cue-down"/);
+    const css = fs.readFileSync('workspace.mobile-controls.css', 'utf8');
+    assert.match(css, /\.mobile-picker-wrap::before/);
+});

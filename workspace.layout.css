@@ -1,22 +1,23 @@
-/* Single-column base: the graph stays pinned at the top while settings scroll below it. */
+/* Fixed shell: the page never scrolls. The graph fills the space between the header and the settings sheet. */
+.workspace { height:100dvh; padding-bottom:var(--mobile-dock-space,0px); overflow:hidden; }
+
 #main-content-grid {
     display:flex;
     flex-direction:column;
-    flex:1 1 auto;
-    gap:12px;
+    flex:1 1 0;
+    gap:8px;
     min-width:0;
+    min-height:0;
+    padding-block:8px 0;
 }
 
 #graph-column {
-    position:sticky;
-    top:0;
-    z-index:30;
     display:flex;
     flex-direction:column;
+    flex:1 1 0;
     gap:8px;
     min-width:0;
-    padding:8px 0;
-    background:var(--color-bg);
+    min-height:0;
 }
 
 #graph-column > * { margin:0; }
@@ -24,9 +25,13 @@
 #config-column {
     display:flex;
     flex-direction:column;
-    gap:16px;
+    gap:12px;
+    flex:none;
     min-width:0;
-    padding:16px;
+    max-height:36dvh;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    padding:12px;
     background:var(--color-card);
     border:1px solid var(--color-border);
     border-radius:12px;
@@ -72,9 +77,17 @@
 .view-switch { flex:none; }
 .view-switch button { min-width:84px; }
 
-.chart-card { flex:none; }
-#depth-wrapper { flex:none; height:clamp(150px,26svh,280px); }
-.table-card { display:flex; flex-direction:column; max-height:calc(100svh - 330px); min-height:160px; }
+/* Single-column phones: settings is its own view, so no card ever stacks below the graph. */
+#config-column { display:none; }
+#main-content-grid[data-view=settings] #config-column { display:flex; flex:1 1 0; max-height:none; }
+#main-content-grid[data-view=settings] #depth-chart-card { display:none; }
+#main-content-grid[data-view=settings] #graph-column { flex:none; }
+body:has(#main-content-grid[data-view=settings]) .mobile-controls { display:none !important; }
+.workspace-footer { display:none; }
+
+.chart-card { flex:1 1 0; min-height:0; }
+#depth-wrapper { flex:1 1 auto; height:auto; min-height:100px; }
+.table-card { display:flex; flex-direction:column; flex:1 1 0; min-height:0; }
 
 .metrics-grid {
     grid-auto-columns:minmax(124px,1fr);
@@ -84,21 +97,32 @@
 .metric { scroll-snap-align:start; padding:10px 12px; }
 
 /* Two panes: settings on the left, the graph fixed on the right. */
-@media (min-width:981px), (min-width:500px) and (max-height:660px) {
-    .workspace { height:100dvh; padding-bottom:0; }
+@media (min-width:981px), (min-width:600px) and (max-height:660px) {
     #main-content-grid {
         display:grid;
-        grid-template-columns:minmax(300px,380px) minmax(0,1fr);
+        grid-template-columns:clamp(340px,40%,380px) minmax(0,1fr);
         grid-template-rows:minmax(0,1fr);
         gap:20px;
         padding-block:16px 4px;
         min-height:0;
     }
-    #config-column { min-height:0; overflow-y:auto; overscroll-behavior:contain; }
-    #graph-column { position:static; padding:0; background:none; min-height:0; overflow-y:auto; }
+    #config-column,
+    #main-content-grid[data-view=settings] #config-column { display:flex; flex:none; max-height:none; min-height:0; padding:16px; gap:16px; }
+    #main-content-grid[data-view=settings] #depth-chart-card { display:flex; }
+    .view-settings-button { display:none; }
+    .workspace-footer { display:flex; }
+    #graph-column { overflow-y:auto; }
     .chart-card { flex:1 0 auto; }
     #depth-wrapper { flex:1 1 auto; height:auto; min-height:150px; }
     .table-card { flex:1 1 auto; max-height:none; }
     .metrics-grid { grid-auto-columns:minmax(0,1fr); overflow:visible; }
     .metric { padding:14px 16px; }
+}
+
+@media (min-width:600px) and (max-width:760px) and (max-height:660px) {
+    #main-content-grid { grid-template-columns:minmax(280px,40%) minmax(0,1fr); gap:16px; }
+    .pane-toolbar { gap:8px; }
+    .view-switch button { min-width:64px; padding-inline:8px; }
+    .plan-tag label { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+    .plan-tag .form-input { flex-basis:80px; }
 }
