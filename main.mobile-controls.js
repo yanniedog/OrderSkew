@@ -2,7 +2,7 @@
 {
     const field = id => document.getElementById(id);
     const { BINARY, BINARY_OPTION_IDS, SELECT_PULSE_MS, MAJOR_PULSE_MS, describe, limits, displayValue,
-        pulse, crossesMajorInterval, boundsKey, writeValue } = window.OrderSkewSliderModel;
+        pulse, crossesMajorInterval, boundsKey, writeValue, FEE_PERCENT_HARD_MAX } = window.OrderSkewSliderModel;
     function bindStepButton(button, step) {
         let timer, activePointer;
         let suppressClick = false;
@@ -125,7 +125,9 @@
         [-1, 1].forEach(direction => stops.push(bindStepButton(field(direction < 0 ? 'mobile-step-down' : 'mobile-step-up'), () => {
             const value = describe(model.selected);
             const fine = limits(model.selected, value);
-            const max = ['orders', 'range', 'skew', 'fee', 'low', ...Object.keys(BINARY)].includes(model.selected.name) ? fine.max : Infinity;
+            const percentFee = model.selected.name === 'fee' && field('fee_type').value !== 'fixed';
+            const max = percentFee ? FEE_PERCENT_HARD_MAX
+                : ['orders', 'range', 'skew', 'fee', 'low', ...Object.keys(BINARY)].includes(model.selected.name) ? fine.max : Infinity;
             const next = Math.min(max, Math.max(fine.min, value + direction * fine.step));
             if (!Number.isFinite(next) || next === value) return false;
             apply(next);
