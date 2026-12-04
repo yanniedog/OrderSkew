@@ -18,7 +18,7 @@ An interactive, browser-based tool for designing and stress-testing staged buy a
    # Python 3
    python -m http.server 8000
    ```
-4. Adjust the configuration sliders and advanced options; the plan summary, charts, and ladders update automatically on every change.
+4. Adjust the configuration sliders and settings tabs; the plan summary, charts, and ladders update automatically on every change.
 
 ## Exporting Plans
 - Use the **Export Options** menu to download CSV, XLS, or PDF snapshots.
@@ -27,7 +27,7 @@ An interactive, browser-based tool for designing and stress-testing staged buy a
 
 ## Architecture Notes
 - `index.html` hosts the static app shell and loads CDN dependencies (Tailwind CSS, D3.js v7, `html2canvas`, and `jsPDF`).
-- Core logic is split across focused scripts: `app.js` (shared constants/state/calculator primitives), `main.navigation.js`, `main.ui.js`, `main.calculator.js`, `main.events.workspace.js`, and `main.js` (bootstrap/composition).
+- Core logic is split across focused scripts: `app.js` (shared constants/state/calculator primitives), `main.panels.js`, `main.session.js`, `main.ui.js`, `main.calculator.js`, `main.events.workspace.js`, and `main.js` (bootstrap/composition).
 - `State.currentPlanData` remains the single source of truth so charts, tables, exports, and summaries stay consistent.
 - Sell-only workflows clone baseline buy ladders, track executed rungs, and derive existing positions for accurate profit and fee calculations.
 

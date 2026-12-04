@@ -4,10 +4,6 @@ document.addEventListener('DOMContentLoaded', function () {
     // --- DOM ELEMENTS ---
     const els = {
         form: document.getElementById('trading-plan-form'),
-        // Modes
-        modeSimple: document.getElementById('mode-simple'),
-        modePro: document.getElementById('mode-pro'),
-        proControls: document.getElementById('pro-controls'),
         // Inputs
         startCap: document.getElementById('starting_capital'),
         startCapLabel: document.getElementById('starting_capital_label'),
@@ -29,7 +25,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // Advanced
         sellOnlyCheck: document.getElementById('sell_only_mode'),
-        sellOnlyInputs: document.getElementById('sell-only-inputs'),
         existQty: document.getElementById('existing_quantity'),
         existAvg: document.getElementById('existing_avg_price'),
         feeType: document.getElementById('fee_type'),
@@ -51,29 +46,15 @@ document.addEventListener('DOMContentLoaded', function () {
         iconSun: document.getElementById('icon-sun'),
         iconMoon: document.getElementById('icon-moon'),
 
-        // Sticky
-        stickyFooter: document.getElementById('mobile-sticky-summary'),
-
         // Modals
         solBtn: document.getElementById('sol-btn'),
         qrModal: document.getElementById('qr-modal'),
         qrBackdrop: document.getElementById('qr-backdrop'),
         qrClose: document.getElementById('qr-close'),
 
-        // Video
-        videoBtn: document.getElementById('video-btn'),
-        videoModal: document.getElementById('video-modal'),
-        videoBackdrop: document.getElementById('video-backdrop'),
-        videoClose: document.getElementById('video-close'),
-
         // Fees
         showFeesToggle: document.getElementById('show-fees-toggle'),
-        copyDecimalPlaces: document.getElementById('copy-decimal-places'),
-
-        // Sticky Extended
-        stickyBtn: document.getElementById('sticky-expand-btn'),
-        stickyChevron: document.getElementById('sticky-chevron'),
-        stickyDetails: document.getElementById('sticky-details')
+        copyDecimalPlaces: document.getElementById('copy-decimal-places')
     };
 
     // Expose elements for wizard
@@ -85,26 +66,9 @@ document.addEventListener('DOMContentLoaded', function () {
         init: () => {
             App.calculatePlanDebounced = () => App.calculatePlan();
             App.loadTheme();
-            App.loadAdvancedMode();
             App.loadCopyDecimalPlaces();
             App.bindEvents();
             App.togglePriceMode();
-
-            // Default to main screen on load; welcome is opened explicitly via title click
-            App.setIntroVisible(false);
-
-            // Ensure minimal interface is applied on init
-            App.applyAdvancedMode();
-
-            // Initialize history state
-            if (!history.state || typeof history.state.introVisible !== 'boolean') {
-                history.replaceState({ introVisible: false }, '');
-            }
-
-            // Handle browser back button - consolidated handler
-            window.addEventListener('popstate', () => {
-                App.handleBackNavigation();
-            });
 
             App.calculatePlan();
             App.ensureTableBottomSpace();
@@ -119,7 +83,6 @@ document.addEventListener('DOMContentLoaded', function () {
     };
 
     const moduleAttachOrder = [
-        'attachNavigationMethods',
         'attachUIMethods',
         'attachCalculatorMethods',
         'attachConfigMethods',

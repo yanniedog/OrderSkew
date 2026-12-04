@@ -1,0 +1,55 @@
+// One setting group is visible at a time; the chart stays fixed and is hidden only while orders are shown.
+document.addEventListener('DOMContentLoaded', () => {
+    const field = id => document.getElementById(id);
+    const tabs = [...document.querySelectorAll('.settings-tab')];
+    const panels = [...document.querySelectorAll('.settings-panel')];
+    const chartButton = field('view-chart'), ordersButton = field('view-orders');
+
+    App.showPanel = (id, focusTab = false) => {
+        tabs.forEach(tab => {
+            const selected = tab.dataset.panel === id;
+            tab.setAttribute('aria-selected', String(selected));
+            tab.tabIndex = selected ? 0 : -1;
+            if (selected && focusTab) tab.focus();
+        });
+        panels.forEach(panel => { panel.hidden = panel.id !== id; });
+        window.dispatchEvent(new CustomEvent('orderskew:panel', { detail: { id } }));
+    };
+    App.revealField = target => {
+        const panel = target.closest('.settings-panel');
+        if (panel?.hidden) App.showPanel(panel.id);
+    };
+    tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => App.showPanel(tab.dataset.panel));
+        tab.addEventListener('keydown', event => {
+            const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+            const target = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1
+                : step ? (index + step + tabs.length) % tabs.length : null;
+            if (target === null) return;
+            event.preventDefault();
+            App.showPanel(tabs[target].dataset.panel, true);
+        });
+    });
+
+    App.setView = view => {
+        const orders = view === 'orders';
+        field('depth-chart-card').hidden = orders;
+        field('data-tables-card').hidden = !orders;
+        chartButton.classList.toggle('active', !orders);
+        ordersButton.classList.toggle('active', orders);
+        chartButton.setAttribute('aria-pressed', String(!orders));
+        ordersButton.setAttribute('aria-pressed', String(orders));
+        if (orders) window.dispatchEvent(new Event('orderskew:orders-viewed'));
+        else App.redrawChart();
+    };
+    chartButton.addEventListener('click', () => App.setView('chart'));
+    ordersButton.addEventListener('click', () => App.setView('orders'));
+
+    // The chart follows its pane whenever the layout changes size.
+    let frame = 0;
+    new ResizeObserver(() => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => App.redrawChart());
+    }).observe(field('depth-wrapper'));
+    window.addEventListener('orderskew:plan-ready', () => field('depth-chart-card').focus({ preventScroll: true }));
+});

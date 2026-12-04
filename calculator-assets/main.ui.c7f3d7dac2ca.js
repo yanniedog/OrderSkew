@@ -4,22 +4,10 @@
 
     window.OrderSkewModules.attachUIMethods = (App, els) => {
         Object.assign(App, {
-        setElementVisible: (el, visible) => {
-            if (!el) return;
-            el.classList.toggle('hidden', !visible);
-            el.style.display = visible ? '' : 'none';
-        },
-
-
-        setDetailExpanded: (detailEl, expanded) => {
-            if (!detailEl) return;
-            if (expanded) detailEl.setAttribute('open', '');
-            else detailEl.removeAttribute('open');
-        },
-
-
         redrawChart: (plan = State.currentPlanData) => {
             if (!plan || typeof drawDepthChart !== 'function') return;
+            const wrapper = document.getElementById('depth-wrapper');
+            if (wrapper && (!wrapper.clientWidth || !wrapper.clientHeight)) return;
             const summary = plan.summary;
             drawDepthChart('#depth-chart', plan.buyLadder, plan.sellLadder, summary?.avgBuy, summary?.avgSell);
         },
@@ -67,12 +55,6 @@
         },
 
 
-        loadAdvancedMode: () => {
-            State.advancedMode = localStorage.getItem(CONSTANTS.STORAGE_PREFIX + 'advanced_mode') === 'true';
-            App.applyAdvancedMode();
-        },
-
-
         loadCopyDecimalPlaces: () => {
             const saved = localStorage.getItem(CONSTANTS.STORAGE_PREFIX + 'copy_decimal_places');
             const parsed = saved !== null ? parseInt(saved, 10) : 8;
@@ -81,68 +63,8 @@
         },
 
 
-        toggleAdvancedMode: () => {
-            State.advancedMode = !State.advancedMode;
-            localStorage.setItem(CONSTANTS.STORAGE_PREFIX + 'advanced_mode', State.advancedMode.toString());
-            App.applyAdvancedMode();
-        },
-
-
-        applyAdvancedMode: () => {
-            const advancedToggle = document.getElementById('advanced-mode-toggle');
-            const modeToggleContainer = document.getElementById('mode-toggle-container');
-            const chartDisplayOptions = document.getElementById('chart-display-options');
-            const tableOptions = document.getElementById('table-options');
-            const exportMenu = document.getElementById('export-menu-items');
-            const priceRangeDetails = document.getElementById('price-range-details');
-            const allocationDetails = document.getElementById('allocation-details');
-            const advancedPanels = [modeToggleContainer];
-            // Essential controls remain available in the redesigned workspace.
-            [chartDisplayOptions, tableOptions, exportMenu].forEach(panel => App.setElementVisible(panel, true));
-            
-            if (advancedToggle) {
-                // Sync checkbox checked state with State.advancedMode
-                advancedToggle.checked = State.advancedMode;
-                if (State.advancedMode) {
-                    advancedToggle.classList.add('bg-[var(--color-primary)]/20', 'text-[var(--color-primary)]');
-                    advancedToggle.classList.remove('text-[var(--color-text-muted)]');
-                    advancedToggle.setAttribute('title', 'Advanced Mode: On - Click to hide options');
-                    advancedToggle.setAttribute('aria-label', 'Advanced Mode: On');
-                } else {
-                    advancedToggle.classList.remove('bg-[var(--color-primary)]/20', 'text-[var(--color-primary)]');
-                    advancedToggle.classList.add('text-[var(--color-text-muted)]');
-                    advancedToggle.setAttribute('title', 'Advanced Mode: Off - Click to show advanced features');
-                    advancedToggle.setAttribute('aria-label', 'Advanced Mode: Off');
-                }
-            }
-
-            // Progressive disclosure: Advanced mode expands Price Range & Allocation, beginner mode keeps them collapsed
-            if (State.advancedMode) {
-                App.setDetailExpanded(priceRangeDetails, true);
-                App.setDetailExpanded(allocationDetails, true);
-                advancedPanels.forEach(panel => App.setElementVisible(panel, true));
-                // Set mode to pro to show all customization options
-                if (State.mode !== 'pro') {
-                    App.setMode('pro');
-                }
-            } else {
-                App.setDetailExpanded(priceRangeDetails, false);
-                App.setDetailExpanded(allocationDetails, false);
-                advancedPanels.forEach(panel => App.setElementVisible(panel, false));
-                // Keep mode as is - don't force simple mode, but hide advanced controls
-            }
-        },
-
-
         setMode: (mode) => {
             State.mode = mode;
-            const activeClass = "shadow-sm bg-[var(--color-card)] text-[var(--color-primary)]";
-            const inactiveClass = "text-[var(--color-text-secondary)] hover:text-[var(--color-text)]";
-            
-            if (els.modeSimple) els.modeSimple.className = `mode-switch-pill px-3 py-1 text-xs font-medium rounded-md transition-all ${mode==='simple'?activeClass:inactiveClass}`;
-            if (els.modePro) els.modePro.className = `mode-switch-pill px-3 py-1 text-xs font-medium rounded-md transition-all ${mode==='pro'?activeClass:inactiveClass}`;
-            
-            // Layout belongs to the workspace styles, including after legacy preference restoration.
             App.calculatePlan();
         },
 
@@ -190,12 +112,8 @@
 
             const labelAvgBuy = document.getElementById('label-avg-buy');
             const labelAvgSell = document.getElementById('label-avg-sell');
-            const stickyLabelAvgBuy = document.getElementById('sticky-label-avg-buy');
-            const stickyLabelAvgSell = document.getElementById('sticky-label-avg-sell');
             if (labelAvgBuy) labelAvgBuy.textContent = 'Avg Buy';
             if (labelAvgSell) labelAvgSell.textContent = 'Avg Sell';
-            if (stickyLabelAvgBuy) stickyLabelAvgBuy.textContent = 'Avg Buy:';
-            if (stickyLabelAvgSell) stickyLabelAvgSell.textContent = 'Avg Sell:';
 
             const buyTableLastCol = document.getElementById('buy-table-last-col');
             const sellTableLastCol = document.getElementById('sell-table-last-col');
@@ -240,8 +158,9 @@
                 if (!field || !field.id) return;
                 field.classList.toggle('input-required-missing', ids.has(field.id));
                 field.setAttribute('aria-invalid', String(ids.has(field.id)));
-                if (ids.has(field.id)) field.closest('details')?.setAttribute('open', '');
             });
+            const firstInvalid = fields.find(field => field?.id && ids.has(field.id));
+            if (firstInvalid) App.revealField?.(firstInvalid);
         },
 
         setPendingOutputs: (validation) => {
@@ -257,8 +176,6 @@
             App.setFieldValidationState([...new Set([...missingIds, ...invalidIds])]);
             const chartSummaryOverlay = document.getElementById('chart-summary-overlay');
             if (chartSummaryOverlay) chartSummaryOverlay.classList.add('hidden');
-            const sticky = els.stickyFooter;
-            if (sticky) sticky.classList.remove('visible');
 
             const summaryIds = [
                 'chart-summary-net-profit',
@@ -271,15 +188,7 @@
                 'chart-summary-buy-volume',
                 'chart-summary-sell-value',
                 'chart-summary-sell-volume',
-                'plan-primary-value', 'plan-average-value', 'plan-order-count', 'plan-range',
-                'sticky-net-profit',
-                'sticky-roi',
-                'sticky-avg-buy',
-                'sticky-avg-sell',
-                'sticky-fees',
-                'sticky-vol',
-                'sticky-floor',
-                'sticky-ceiling'
+                'plan-primary-value', 'plan-average-value', 'plan-order-count', 'plan-range'
             ];
             summaryIds.forEach((id) => {
                 const el = document.getElementById(id);
@@ -349,20 +258,11 @@
                 'chart-summary-buy-value': Utils.fmtCurrDisplay(s.buyTotalValue),
                 'chart-summary-buy-volume': Utils.fmtNumDisplay(s.buyTotalVolume),
                 'chart-summary-sell-value': Utils.fmtCurrDisplay(s.sellTotalValue),
-                'chart-summary-sell-volume': Utils.fmtNumDisplay(s.sellTotalVolume),
-                'sticky-net-profit': displayCurrency(s.netProfit),
-                'sticky-roi': s.roi === null ? '—' : Utils.fmtPct(s.roi),
-                'sticky-avg-buy': Utils.fmtCurrDisplay(s.avgBuy), 
-                'sticky-avg-sell': Utils.fmtCurrDisplay(s.avgSell),
-                'sticky-fees': Utils.fmtCurrDisplay(s.totalFees), 
-                'sticky-vol': Utils.fmtNumDisplay(s.totalQuantity),
-                'sticky-floor': Utils.fmtCurrDisplay(s.rangeLow), 
-                'sticky-ceiling': Utils.fmtCurrDisplay(s.rangeHigh)
+                'chart-summary-sell-volume': Utils.fmtNumDisplay(s.sellTotalVolume)
             };
             Object.entries(summaryMap).forEach(([id, val]) => setTxt(id, val));
             setCls('chart-summary-net-profit', `summary-value font-bold ${s.netProfit >= 0 ? 'text-[var(--color-primary)]' : 'text-[var(--color-invalid)]'}`);
             setCls('chart-summary-roi', `summary-value font-bold ${s.roi >= 0 ? 'text-green-600' : 'text-red-500'}`);
-            els.stickyFooter?.classList.add('visible');
 
             document.querySelectorAll('.fee-col').forEach(el => el.classList.toggle('hidden', !State.showFees));
 
@@ -422,6 +322,8 @@
             if (await Utils.copyToClipboard(formatted)) {
                 if (cellId) State.copiedCellIds.add(cellId);
             }
+            // A failed copy still counts: the user is told to copy the value manually.
+            window.dispatchEvent(new Event('orderskew:copied'));
             App.updateCopyCellHighlight();
         },
         

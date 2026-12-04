@@ -723,9 +723,6 @@ const SetupWizard = {
         
         localStorage.setItem(CONSTANTS.STORAGE_PREFIX + 'setup_completed', 'true');
         
-        // Update history state when wizard finishes
-        history.pushState({ introVisible: false }, '');
-        
         if (window.App) window.App.calculatePlan();
         window.dispatchEvent(new Event('orderskew:plan-ready'));
     },

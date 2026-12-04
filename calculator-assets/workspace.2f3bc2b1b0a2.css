@@ -111,18 +111,18 @@ button:active {
     font-family:var(--font-mono);
 }
 
-.mobile-jump-nav {
-    display:none;
-}
-
 .workspace {
     width:min(1424px,100%);
+    min-height:100dvh;
     margin:auto;
     padding:0 40px;
+    display:flex;
+    flex-direction:column;
 }
 
 .workspace-header {
-    min-height:90px;
+    min-height:72px;
+    flex:none;
     display:flex;
     align-items:center;
     justify-content:space-between;
@@ -203,10 +203,6 @@ button:active {
     background:var(--color-card-muted);
 }
 
-.guide-button {
-    border-color:transparent;
-}
-
 .save-button {
     background:var(--color-text);
     color:var(--color-card);
@@ -258,7 +254,7 @@ button:active {
     background:transparent;
     border:0;
     border-radius:4px;
-    font-size:14px;
+    font-size:16px;
     color:var(--color-text);
     text-decoration:none;
     cursor:pointer;
@@ -272,78 +268,4 @@ button:active {
     width:16px;
     height:16px;
     flex-shrink:0;
-}
-
-.page-heading {
-    display:flex;
-    justify-content:space-between;
-    align-items:flex-end;
-    gap:20px;
-    padding:44px 0 36px;
-}
-
-.eyebrow {
-    font:500 14px var(--font-mono);
-    letter-spacing:2px;
-    color:var(--color-primary);
-    margin-bottom:9px;
-}
-
-h1 {
-    margin:0;
-    font-size:clamp(28px,2.7vw,38px);
-    letter-spacing:-1.5px;
-    line-height:1.2;
-    font-weight:700;
-}
-
-.page-description {
-    margin:10px 0 0;
-    color:var(--color-text-secondary);
-    font-size:16px;
-}
-
-.local-status {
-    display:flex;
-    align-items:center;
-    gap:7px;
-    color:var(--color-text-muted);
-    font-size:14px;
-    white-space:nowrap;
-    padding-bottom:3px;
-}
-
-.local-status>span {
-    width:6px;
-    height:6px;
-    border-radius:50%;
-    background:var(--color-primary);
-}
-
-#main-content-grid {
-    display:grid;
-    grid-template-columns:400px minmax(0,1fr);
-    align-items:start;
-    gap:36px;
-}
-
-#config-column {
-    min-width:0;
-    grid-column:auto;
-    background:var(--color-card);
-    border:1px solid var(--color-border);
-    border-radius:12px;
-}
-
-#graph-column {
-    display:flex;
-    flex-direction:column;
-    min-width:0;
-    grid-column:auto;
-    gap:28px;
-    overflow:visible;
-}
-
-#graph-column>* {
-    margin:0;
 }

@@ -10,9 +10,25 @@
     const choices = { tradingMode: ['buy-only', 'sell-only', 'buy-sell'],
         feeType: ['percent', 'fixed'], feeSettlement: ['netted', 'external'],
         spacingMode: ['absolute', 'relative'], priceRangeMode: ['width', 'floor'] };
+    const MAX_ASSET_LENGTH = 40;
+    const pad = (n, width = 2) => String(n).padStart(width, '0');
     const Config = {
-        capture: (els) => ({ version: 2, tradingMode: State.tradingMode,
-            ...Object.fromEntries(Object.entries(fields).map(([key, ref]) => [key, Utils.stripCommas(els[ref]?.value)])) }),
+        capture: (els, meta) => ({ version: 2, tradingMode: State.tradingMode,
+            ...Object.fromEntries(Object.entries(fields).map(([key, ref]) => [key, Utils.stripCommas(els[ref]?.value)])),
+            ...(meta ? { asset: Config.sanitizeAsset(meta.asset), savedAt: meta.savedAt.toISOString() } : {}) }),
+        sanitizeAsset: text => String(text ?? '').replace(/\s+/g, ' ').trim().slice(0, MAX_ASSET_LENGTH).trim(),
+        assetSlug: text => Config.sanitizeAsset(text).normalize('NFKD').replace(/[^\x00-\x7f]/g, '')
+            .replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'asset',
+        timestamp: date => `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}-`
+            + `${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`,
+        fileName: (asset, date) => `orderskew_${Config.assetSlug(asset)}_${Config.timestamp(date)}.json`,
+        parseMeta: config => {
+            const meta = {};
+            if (typeof config.asset === 'string' && Config.sanitizeAsset(config.asset)) meta.asset = Config.sanitizeAsset(config.asset);
+            const savedAt = typeof config.savedAt === 'string' ? new Date(config.savedAt) : null;
+            if (savedAt && Number.isFinite(savedAt.getTime())) meta.savedAt = savedAt.toISOString();
+            return meta;
+        },
         parse: (text) => {
             const config = JSON.parse(text);
             if (!config || typeof config !== 'object' || Array.isArray(config)) throw Error('Expected a settings object.');
@@ -35,7 +51,8 @@
             }
             if (config.version === 2) Config.validatePlan(config);
             else if (!(Number(Utils.stripCommas(config.startingCapital)) > 0)) throw Error('Invalid startingCapital.');
-            return Object.fromEntries(['version', ...expected].filter(key => key in config).map(key => [key, config[key]]));
+            return { ...Object.fromEntries(['version', ...expected].filter(key => key in config).map(key => [key, config[key]])),
+                ...Config.parseMeta(config) };
         },
         validatePlan: config => {
             const number = key => String(config[key]).trim() === '' ? NaN : Number(Utils.stripCommas(config[key]));
@@ -73,10 +90,16 @@
             document.body.appendChild(link); link.click(); link.remove();
             setTimeout(() => URL.revokeObjectURL(url), 1000);
         };
-        App.saveConfig = () => download(JSON.stringify(Config.capture(els), null, 2), 'application/json', 'orderskew_config.json');
+        App.saveConfig = (asset, savedAt = new Date()) => {
+            const fileName = Config.fileName(asset, savedAt);
+            download(JSON.stringify(Config.capture(els, { asset, savedAt }), null, 2), 'application/json', fileName);
+            return { fileName, savedAt: savedAt.toISOString(), asset: Config.sanitizeAsset(asset) };
+        };
         App.exportCSV = () => {
             App.calculatePlan();
-            if (State.currentPlanData) download(Config.csv(State.currentPlanData, Config.capture(els)), 'text/csv;charset=utf-8', 'orderskew_plan.csv');
+            if (!State.currentPlanData) return;
+            download(Config.csv(State.currentPlanData, Config.capture(els)), 'text/csv;charset=utf-8', 'orderskew_plan.csv');
+            window.dispatchEvent(new Event('orderskew:copied'));
         };
         App.applyConfig = config => {
             for (const [key, ref] of Object.entries(fields)) if (key in config && els[ref]) els[ref].value = config[key];
@@ -97,6 +120,7 @@
                 if (file.size > 100000) throw Error('Settings file is too large.');
                 const config = Config.parse(await file.text());
                 App.applyConfig(config);
+                window.dispatchEvent(new CustomEvent('orderskew:loaded', { detail: { asset: config.asset || '', savedAt: config.savedAt || null } }));
                 if (config.version !== 2) alert('Loaded legacy settings. This older file has no price, trading mode, range type or fees; check those fields before using the plan.');
             } catch (error) { alert(`Could not load settings: ${error.message}`); }
             finally { input.value = ''; }
