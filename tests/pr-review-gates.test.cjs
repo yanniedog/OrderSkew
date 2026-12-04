@@ -28,6 +28,7 @@ test('arm-and-park never arms auto-merge while pre-arm gates are not green', asy
     let progressed = false;
     const result = armAndParkOnce(99, {
         fetchPrMergeMeta: () => ({ number: 99, state: 'OPEN', baseRefName: 'main' }),
+        baseGuard: { covered: true },
         evaluateGates: (n, opts) => opts.preArm
             ? { prNumber: n, pass: false, gates: [{ id: 'ci-required', pass: false, detail: 'pending', pending: true }] }
             : { prNumber: n, pass: false, gates: [] },
@@ -44,6 +45,7 @@ test('arm-and-park arms when pre-arm gates pass', async () => {
     const meta = { number: 99, state: 'OPEN', baseRefName: 'main', mergeable: 'MERGEABLE' };
     const result = armAndParkOnce(99, {
         fetchPrMergeMeta: () => meta,
+        baseGuard: { covered: true },
         evaluateGates: () => ({ prNumber: 99, pass: true, gates: [] }),
         progressPullRequest: () => { progressed = true; return { ok: true, autoMerge: { ok: true } }; },
     });
@@ -67,6 +69,7 @@ test('arm-and-park rechecks gates after a head sync before arming', async () => 
     let gateCalls = 0;
     const result = armAndParkOnce(99, {
         fetchPrMergeMeta: () => ({ number: 99, state: 'OPEN', baseRefName: 'main' }),
+        baseGuard: { covered: true },
        evaluateGates: (n, opts) => {
             gateCalls += 1;
             if (gateCalls === 1) return { prNumber: n, pass: true, gates: [] };
