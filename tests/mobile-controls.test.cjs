@@ -32,7 +32,9 @@ test('one shared slider switches parameters without altering the plan, then upda
     assert.equal(h.State.currentPlanData.buyLadder.length, 6);
     h.select('amount');
     h.slide(10000);
-    assert.ok(Math.abs(h.State.currentPlanData.buyLadder.reduce((sum, row) => sum + row.capital, 0) - 10000) < 1e-8);
+    const capital = Number(h.els.startCap.value);
+    assert.ok(Math.abs(capital - 10000) / 10000 < 0.02);
+    assert.ok(Math.abs(h.State.currentPlanData.buyLadder.reduce((sum, row) => sum + row.capital, 0) - capital) < 1e-8);
 });
 
 test('vertical scrolling and arrow keys select the centered parameter for the same horizontal slider', () => {
@@ -98,16 +100,19 @@ test('mode-aware picker exposes fixed bounds and switches sell controls to holdi
     assert.equal(h.els.existQty.value, '15');
     assert.equal(h.els.startCap.value, '50000');
     h.select('high');
-    assert.ok(Number(h.slider.min) > 100);
+    assert.ok(h.valueScale().min > 100);
     h.slide(150);
-    assert.ok(h.State.currentPlanData.sellLadder.every(row => row.price >= 100 && row.price <= 150));
+    const ceiling = Number(h.els.sellCeiling.value);
+    assert.ok(Math.abs(ceiling - 150) / 150 < 0.02);
+    assert.ok(h.State.currentPlanData.sellLadder.every(row => row.price >= 100 && row.price <= ceiling));
 });
 
 test('external form changes and invalid entries stay authoritative and refresh the shared slider', () => {
     const h = mobileHarness();
     h.els.startCap.value = '12,345';
     h.App.calculatePlan();
-    assert.equal(h.slider.value, '12345');
+    assert.equal(h.slider.value, String(h.positionFor(12345)));
+    assert.equal(h.els.startCap.value, '12,345');
     assert.equal(h.ids['mobile-controls'].classList.contains('is-invalid'), false);
     h.els.startCap.value = '';
     h.App.calculatePlan();
@@ -128,10 +133,10 @@ test('tiny prices keep precision and fixed-bound limits follow reference-price c
     h.els.priceRangeMode.value = 'floor';
     h.App.calculatePlan();
     h.select('low');
-    assert.ok(Number(h.slider.max) < 100);
+    assert.ok(h.valueScale().max < 100);
     h.els.currPrice.value = '90';
     h.App.calculatePlan();
-    assert.ok(Number(h.slider.max) < 90);
+    assert.ok(h.valueScale().max < 90);
 });
 
 test('unrelated pointers cannot cancel a hold, while pointer cancellation and blur stop it', () => {
@@ -155,11 +160,13 @@ test('unrelated pointers cannot cancel a hold, while pointer cancellation and bl
 test('capital and price fine steps can expand beyond the initial slider scale', () => {
     const h = mobileHarness();
     h.slide(100000);
+    const before = Number(h.els.startCap.value), top = h.valueScale().max;
+    h.slide(top);
     h.click(1);
-    assert.equal(h.els.startCap.value, '101000');
-    assert.ok(Number(h.slider.max) > 101000);
-    h.select('price'); h.slide(200); h.click(1);
-    assert.equal(h.els.currPrice.value, '201');
+    assert.equal(Number(h.els.startCap.value), top + 10 ** (Math.floor(Math.log10(top)) - 2));
+    assert.ok(h.valueScale().max > top && before < top);
+    h.select('price'); h.slide(h.valueScale().max); h.click(1);
+    assert.ok(Number(h.els.currPrice.value) > 200);
 });
 
 test('zero holdings use the quote-price scale and can start with a fractional quantity', () => {
@@ -185,9 +192,9 @@ test('blank fixed-price bounds derive usable precision from a sub-dollar referen
     h.els.priceRangeMode.value = 'floor';
     h.App.calculatePlan();
     h.select('low');
-    assert.equal(Number(h.slider.step), 0.0000001);
-    assert.ok(Number(h.slider.min) < Number(h.slider.max));
+    assert.ok(h.valueScale().min < h.valueScale().max);
     h.click(1);
+    assert.equal(Number(h.els.buyFloor.value), 0.0000001);
     assert.ok(Number(h.els.buyFloor.value) > 0 && Number(h.els.buyFloor.value) < 0.00001);
     assert.ok(h.State.currentPlanData);
     h.State.tradingMode = 'sell-only';
@@ -195,9 +202,9 @@ test('blank fixed-price bounds derive usable precision from a sub-dollar referen
     h.els.sellCeiling.value = '';
     h.App.calculatePlan();
     h.select('high');
-    assert.equal(Number(h.slider.step), 0.0000001);
-    assert.ok(Number(h.slider.min) > 0.00001 && Number(h.slider.min) < Number(h.slider.max));
+    assert.ok(h.valueScale().min > 0.00001 && h.valueScale().min < h.valueScale().max);
     h.click(1);
+    assert.equal(Number(h.els.sellCeiling.value), 0.0000101);
     assert.ok(h.State.currentPlanData);
 });
 
@@ -226,7 +233,7 @@ test('fixed bounds can recover through the slider after a large reference-price 
     h.App.calculatePlan();
     assert.equal(h.State.currentPlanData, null);
     h.select('low');
-    assert.ok(Number(h.slider.min) < Number(h.slider.max) && Number(h.slider.max) < 0.00001);
+    assert.ok(h.valueScale().min < h.valueScale().max && h.valueScale().max < 0.00001);
     h.click(-1);
     assert.ok(h.State.currentPlanData);
     h.State.tradingMode = 'sell-only';

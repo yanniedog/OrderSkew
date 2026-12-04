@@ -9,6 +9,10 @@
     };
     const MAJOR_DIVISIONS = 10;
     const SELECT_PULSE_MS = 8, MAJOR_PULSE_MS = 4;
+    // Open-ended, strictly positive parameters use a geometric scale: equal thumb travel multiplies the value by a fixed factor.
+    // Quantity and cost basis keep a linear scale because zero is a valid, common entry for them.
+    const LOG_SPAN = 10, LOG_POSITIONS = 500, LOG_DIGITS = 4;
+    const LOG_FLOORS = { amount: 0.01, price: 1e-8, low: 1e-8, high: 1e-8 };
     const BINARY_OPTION_IDS = {
         bounds: ['price_range_width', 'price_range_floor'],
         spacing: ['spacing_mode_absolute', 'spacing_mode_relative'],
@@ -65,13 +69,48 @@
         }
         return { min, max, step };
     }
+    function isLog(control) {
+        return control.name === 'amount' ? control.sourceId === 'starting_capital' : ['price', 'low', 'high'].includes(control.name);
+    }
+    const roundLog = value => Number(value.toPrecision(LOG_DIGITS));
+    // Slider scale: multiplicative bounds about the value for log parameters, otherwise the linear limits.
+    function sliderScale(control, value) {
+        const linear = limits(control, value);
+        if (!isLog(control)) return linear;
+        const anchor = anchorValue(control, value);
+        let min = Math.max(LOG_FLOORS[control.name], roundLog(anchor / LOG_SPAN));
+        let max = roundLog(anchor * LOG_SPAN);
+        if (control.name === 'low') max = Math.min(max, linear.max);
+        if (control.name === 'high') min = Math.max(min, linear.min);
+        return max > min ? { min, max, step: linear.step, log: true } : linear;
+    }
+    function toPosition(bounds, value) {
+        if (!bounds.log) return value;
+        if (!(value > bounds.min)) return 0;
+        if (value >= bounds.max) return LOG_POSITIONS;
+        return Math.round(LOG_POSITIONS * Math.log(value / bounds.min) / Math.log(bounds.max / bounds.min));
+    }
+    function fromPosition(bounds, position) {
+        if (!bounds.log) return position;
+        if (!(position > 0)) return bounds.min;
+        if (position >= LOG_POSITIONS) return bounds.max;
+        const value = roundLog(bounds.min * (bounds.max / bounds.min) ** (position / LOG_POSITIONS));
+        return Math.min(bounds.max, Math.max(bounds.min, value));
+    }
+    function sliderAttributes(bounds, value) {
+        if (!bounds.log) return { min: bounds.min, max: bounds.max, step: bounds.step, value: String(value) };
+        return { min: 0, max: LOG_POSITIONS, step: 1, value: String(toPosition(bounds, value)) };
+    }
     // Wider scale for a value pinned at a soft end of the slider; null when mid-range or at a true bound.
     function expandedBounds(control, value, bounds) {
         if (!bounds || !Number.isFinite(value) || BINARY[control.name]) return null;
-        const next = limits(control, value);
-        const top = bounds.min + Math.floor((bounds.max - bounds.min) / bounds.step + 1e-9) * bounds.step;
-        const atMax = value >= top - bounds.step / 2 && next.max > bounds.max;
-        const atMin = value <= bounds.min + bounds.step / 2 && next.min < bounds.min;
+        const log = Boolean(bounds.log);
+        if (log && !(value > 0)) return null;
+        const next = sliderScale(control, value);
+        const top = log ? bounds.max : bounds.min + Math.floor((bounds.max - bounds.min) / bounds.step + 1e-9) * bounds.step;
+        const tolerance = log ? 0 : bounds.step / 2;
+        const atMax = value >= top - tolerance && next.max > bounds.max;
+        const atMin = value <= bounds.min + tolerance && next.min < bounds.min;
         return atMax || atMin ? next : null;
     }
     function displayValue(control, value) {
@@ -93,7 +132,9 @@
     }
     function crossesMajorInterval(from, to, bounds, name) {
         const divisions = BINARY[name] ? 1 : MAJOR_DIVISIONS;
-        return majorZone(from, bounds, divisions) !== majorZone(to, bounds, divisions);
+        const scale = bounds.log ? { min: 0, max: LOG_POSITIONS } : bounds;
+        const zone = value => majorZone(bounds.log ? toPosition(bounds, value) : value, scale, divisions);
+        return zone(from) !== zone(to);
     }
     function boundsKey(control, value) {
         const usesReference = ['low', 'high'].includes(control.name) || control.sourceId === 'existing_quantity';
@@ -113,6 +154,6 @@
     }
     window.OrderSkewSliderModel = {
         BINARY, BINARY_OPTION_IDS, MAJOR_DIVISIONS, SELECT_PULSE_MS, MAJOR_PULSE_MS,
-        describe, limits, expandedBounds, displayValue, pulse, crossesMajorInterval, boundsKey, writeValue,
+        describe, limits, sliderScale, sliderAttributes, toPosition, fromPosition, expandedBounds, displayValue, pulse, crossesMajorInterval, boundsKey, writeValue,
     };
 }

@@ -86,10 +86,24 @@ function mobileHarness() {
         vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'main.desktop-sliders.js'), 'utf8'), h.context);
         return id => ids[id].sibling;
     };
+    h.positionFor = value => {
+        if (slider.getAttribute('data-scale') !== 'log') return value;
+        const min = Number(slider.getAttribute('data-value-min')), max = Number(slider.getAttribute('data-value-max'));
+        const clamped = Math.min(max, Math.max(min, value));
+        return Math.round(Number(slider.max) * Math.log(clamped / min) / Math.log(max / min));
+    };
     return { ...h, ...clock, loadDesktop, ids, slider, picker, buttons, captures,
         select(name) { buttons[name].dispatchEvent(new Event('click')); },
         scroll(name) { picker.scrollTop = picker.children.filter(button => !button.hidden).indexOf(buttons[name]) * 44; picker.dispatchEvent(new Event('scroll')); },
-        slide(value) { slider.value = String(value); slider.dispatchEvent(new Event('input')); },
+        // Slides to a parameter value, converting it to a thumb position on geometric scales.
+        slide(value) { slider.value = String(h.positionFor(value)); slider.dispatchEvent(new Event('input')); },
+        slidePosition(position) { slider.value = String(position); slider.dispatchEvent(new Event('input')); },
+        isLog: () => slider.getAttribute('data-scale') === 'log',
+        valueScale() {
+            const log = slider.getAttribute('data-scale') === 'log';
+            return log ? { min: Number(slider.getAttribute('data-value-min')), max: Number(slider.getAttribute('data-value-max')), step: Number(slider.step), log, positions: Number(slider.max) }
+                : { min: Number(slider.min), max: Number(slider.max), step: Number(slider.step), log, positions: 0 };
+        },
         click(direction) { ids[direction > 0 ? 'mobile-step-up' : 'mobile-step-down'].dispatchEvent(Object.assign(new Event('click'), { detail: 0 })); },
         release(pointerId) { captures.get(pointerId)?.dispatchEvent(Object.assign(new Event('pointerup'), { pointerId })); }
     };

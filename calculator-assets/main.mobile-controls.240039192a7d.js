@@ -1,7 +1,7 @@
 // Mobile shortcuts use the full form events and validation as the source of truth.
 {
     const field = id => document.getElementById(id);
-    const { BINARY, BINARY_OPTION_IDS, SELECT_PULSE_MS, MAJOR_PULSE_MS, describe, limits, expandedBounds, displayValue,
+    const { BINARY, BINARY_OPTION_IDS, SELECT_PULSE_MS, MAJOR_PULSE_MS, describe, limits, sliderScale, sliderAttributes, fromPosition, expandedBounds, displayValue,
         pulse, crossesMajorInterval, boundsKey, writeValue } = window.OrderSkewSliderModel;
     function bindStepButton(button, step) {
         let timer, activePointer;
@@ -86,13 +86,16 @@
         const selected = model.selected, value = describe(selected);
         const key = boundsKey(selected);
         if (model.key && model.key !== key) model.stops.forEach(stop => stop());
-        if (!model.bounds || model.key !== key || value < model.bounds.min || value > model.bounds.max) model.bounds = limits(selected, value);
+        if (!model.bounds || model.key !== key || value < model.bounds.min || value > model.bounds.max) model.bounds = sliderScale(selected, value);
         model.key = key;
         controls.forEach(control => {
             control.button.setAttribute('aria-selected', String(control === selected));
             control.button.tabIndex = control === selected ? 0 : -1;
         });
-        Object.assign(slider, model.bounds, { value: String(value) });
+        Object.assign(slider, sliderAttributes(model.bounds, value));
+        slider.setAttribute('data-scale', model.bounds.log ? 'log' : 'linear');
+        slider.setAttribute('data-value-min', String(model.bounds.min));
+        slider.setAttribute('data-value-max', String(model.bounds.max));
         slider.setAttribute('aria-label', selected.title);
         slider.setAttribute('aria-valuetext', displayValue(selected, value));
         slider.setAttribute('aria-invalid', field(selected.sourceId).getAttribute('aria-invalid') || 'false');
@@ -121,7 +124,7 @@
             writeValue(model.selected, value);
             if (BINARY[model.selected.name]) sync();
         };
-        slider.addEventListener('input', () => apply(Number(slider.value)));
+        slider.addEventListener('input', () => apply(fromPosition(model.bounds, Number(slider.value))));
         const settle = () => {
             const next = expandedBounds(model.selected, describe(model.selected), model.bounds);
             if (!next) return;
