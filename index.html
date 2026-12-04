@@ -12,9 +12,9 @@
     <link rel="stylesheet" href="calculator-assets/tailwind.generated.af494d9db00b.css">
     <link rel="stylesheet" href="calculator-assets/workspace.2f3bc2b1b0a2.css">
     <link rel="stylesheet" href="calculator-assets/workspace.controls.e46b85b6f2f4.css">
-    <link rel="stylesheet" href="calculator-assets/workspace.results.5f4e9dc49240.css">
+    <link rel="stylesheet" href="calculator-assets/workspace.results.cd53f1840ad9.css">
     <link rel="stylesheet" href="calculator-assets/workspace.layout.d12588c8bbf8.css">
-    <link rel="stylesheet" href="calculator-assets/workspace.responsive.7f61df02777f.css">
+    <link rel="stylesheet" href="calculator-assets/workspace.responsive.cde4c0608332.css">
     <link rel="stylesheet" href="calculator-assets/workspace.dialogs.53c75db46751.css">
     <link rel="stylesheet" href="calculator-assets/workspace.session.9ff73bc27f8c.css">
     <link rel="stylesheet" href="calculator-assets/workspace.mobile-controls.15c8e76e8a2a.css">
@@ -273,7 +273,11 @@
     <div class="field-label"><label for="number_of_rungs_input">Orders per side</label></div>
     <div class="input-wrap"><input id="number_of_rungs_input" type="number" value="10" class="form-input" min="2" max="50"></div>
     <p class="input-helper-text">Choose 2 to 50 orders.</p>
-</div><div id="width-mode-container"><div class="field">
+</div><div class="buy-only-content"><div class="field">
+    <div class="field-label"><label for="executed_rungs_input">Buys filled</label><button type="button" class="helper-tooltip" title="Leave blank when every buy order fills, or enter how many top buy orders filled to inspect spent capital, average entry, and size a sell ladder.">?</button></div>
+    <div class="input-wrap"><input id="executed_rungs_input" type="number" value="" class="form-input" min="1" max="50" step="1" placeholder="All orders"></div>
+    <p class="input-helper-text">Blank = all buy orders fill.</p>
+</div></div><div id="width-mode-container"><div class="field">
     <div class="field-label"><label for="depth_input">Price range (%)</label></div>
     <div class="input-wrap"><input id="depth_input" type="number" value="20" class="form-input" min="0.1" max="99" step="0.1"></div>
     <p class="input-helper-text">From the starting price.</p>
@@ -323,6 +327,7 @@
             </section>
             <div class="pane-toolbar">
                 <div class="plan-tag"><label for="plan-asset">Asset</label><input id="plan-asset" class="form-input" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Asset, e.g. BTC"><span id="plan-saved-at" class="plan-saved-at" hidden></span></div>
+                <button id="partial-fill-action" type="button" class="partial-fill-btn" hidden><span class="partial-fill-full"></span><span class="partial-fill-short" aria-hidden="true"></span></button>
                 <div id="view-switch" class="segmented-control view-switch" role="group" aria-label="Chart or orders"><button id="view-chart" type="button" class="active" aria-pressed="true">Chart</button><button id="view-orders" type="button" aria-pressed="false">Orders</button></div>
                 <button id="view-cycle" type="button" class="cycle-button" aria-label="Results view: Chart. Activate to switch to Orders."><span class="cycle-text">Chart</span><svg class="mode-cycle-icon" aria-hidden="true"><use href="#icon-cycle"/></svg></button>
             </div>
@@ -363,24 +368,25 @@
 <script src="https://d3js.org/d3.v7.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="calculator-assets/app.6943d8d901f9.js"></script>
-<script src="calculator-assets/calculator.plan.280ad26e9fa8.js"></script>
+<script src="calculator-assets/calculator.plan.caf4046817b1.js"></script>
 <script src="calculator-assets/wizard-questions.c390e9a339ad.js"></script>
 <script src="calculator-assets/wizard.98b64a606c87.js"></script>
-<script src="calculator-assets/charts.563a50f1cdcb.js"></script>
+<script src="calculator-assets/charts.62bb7708a3ce.js"></script>
 <script src="calculator-assets/charts-how-it-works.ac5b0b2dcf37.js"></script>
-<script src="calculator-assets/main.ui.f12233a8bcf3.js"></script>
-<script src="calculator-assets/main.config.e3c328518611.js"></script>
-<script src="calculator-assets/main.accessibility.8cd06a59db28.js"></script>
-<script src="calculator-assets/main.calculator.10a932d14707.js"></script>
+<script src="calculator-assets/main.ui.dfbdd29ca488.js"></script>
+<script src="calculator-assets/main.config.3566c4a3dfcb.js"></script>
+<script src="calculator-assets/main.accessibility.fdc019b2aee5.js"></script>
+<script src="calculator-assets/main.calculator.0ad24fe61485.js"></script>
+<script src="calculator-assets/main.partial-fills.101d498e6048.js"></script>
 <script src="calculator-assets/main.cycle-toggles.ad00534a1f20.js"></script>
 <script src="calculator-assets/main.events.chart.307136038ab3.js"></script>
 <script src="calculator-assets/main.events.intro.c5e942fe8f98.js"></script>
-<script src="calculator-assets/main.events.workspace.9e61ecc1463e.js"></script>
-<script src="calculator-assets/main.565a517a1e57.js"></script>
+<script src="calculator-assets/main.events.workspace.b8cd453260fe.js"></script>
+<script src="calculator-assets/main.0d3f57ebf4ad.js"></script>
 <script src="calculator-assets/main.disclosure.88bba81e5b26.js"></script>
 <script src="calculator-assets/main.session.4127ea2984ff.js"></script>
-<script src="calculator-assets/main.panels.1a968e39ce30.js"></script>
-<script src="calculator-assets/main.session.ui.bca24cd3453c.js"></script>
+<script src="calculator-assets/main.panels.48d2f4f39cc4.js"></script>
+<script src="calculator-assets/main.session.ui.e401c37b2ea8.js"></script>
 <details id="mobile-controls" class="mobile-controls" aria-label="Quick plan controls" open>
     <summary>Adjust plan <span id="mobile-controls-status" class="mobile-controls-status" role="status" aria-live="polite">Live</span><button id="desktop-settings-toggle" class="toolbar-button desktop-settings-toggle" type="button" aria-controls="config-column" aria-expanded="false">All settings</button></summary>
     <div class="mobile-control-dock">
@@ -391,12 +397,12 @@
         </div>
     </div>
 </details>
-<script src="calculator-assets/main.slider-model.5987c62b5df3.js"></script>
+<script src="calculator-assets/main.slider-model.e7bfa995264f.js"></script>
 <script src="calculator-assets/main.slider-detents.808a9508479c.js"></script>
-<script src="calculator-assets/main.desktop-sliders.bd446a27a844.js"></script>
+<script src="calculator-assets/main.desktop-sliders.c596f6b1269e.js"></script>
 <script src="calculator-assets/main.mobile-value-editor.f1f03fcd567e.js"></script>
-<script src="calculator-assets/main.mobile-dial.89624a5f0c24.js"></script>
-<script src="calculator-assets/main.mobile-controls.e9f2f1d87be6.js"></script>
+<script src="calculator-assets/main.mobile-dial.bc466516ab3c.js"></script>
+<script src="calculator-assets/main.mobile-controls.efaac5d3a0c4.js"></script>
 <script src="calculator-assets/main.desktop-dock.3c3cafd3b84d.js"></script>
 </body>
 </html>

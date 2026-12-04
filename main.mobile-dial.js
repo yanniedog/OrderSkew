@@ -3,7 +3,7 @@
 {
     const PARAMETERS = [['amount', 'Capital', 'starting_capital'], ['price', 'Starting price', 'current_price'],
         ['orders', 'Orders', 'number_of_rungs_input'], ['range', 'Range', 'depth_input'],
-        ['skew', 'Skew', 'skew_value'], ['fee', 'Fee', 'fee_value'],
+        ['skew', 'Skew', 'skew_value'], ['fee', 'Fee', 'fee_value'], ['filled', 'Buys filled', 'executed_rungs_input'],
         ['bounds', 'Bounds', 'price_range_mode'], ['spacing', 'Spacing', 'spacing_mode'], ['feetype', 'Fee type', 'fee_type'],
         ['basis', 'Cost basis', 'existing_avg_price'],
         ['low', 'Buy low', 'buy_floor'], ['high', 'Sell high', 'sell_ceiling']];

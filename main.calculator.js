@@ -1,7 +1,7 @@
 // Read and validate visible fields before producing a plan.
 (function () {
     Calculator.validateSettings = (settings, rangeMode, bounds) => {
-        const { C, currentPrice, N, S, depth, feeValue, existingAvgPrice } = settings;
+        const { C, currentPrice, N, S, depth, feeValue, existingAvgPrice, executedBuyRungs = null } = settings;
         const sellOnly = settings.tradingMode === 'sell-only';
         const buyOnly = settings.tradingMode === 'buy-only';
         const invalidIds = [], invalidMessages = [];
@@ -13,6 +13,10 @@
         require(Number.isFinite(currentPrice) && currentPrice > 0, sellOnly ? 'current_price_sell' : 'current_price',
             'Starting price must be a positive number.');
         require(Number.isInteger(N) && N >= 2 && N <= 50, 'number_of_rungs_input', 'Enter 2 to 50 whole orders.');
+        if (!sellOnly && executedBuyRungs !== null) {
+            require(Number.isInteger(executedBuyRungs) && executedBuyRungs >= 1 && (!Number.isInteger(N) || executedBuyRungs <= N),
+                'executed_rungs_input', 'Buys filled must be a whole number from 1 to Orders per side.');
+        }
         require(Number.isFinite(S) && S >= 0 && S <= 100, 'skew_value', 'Capital Skew must be from 0 to 100.');
         require(Number.isFinite(feeValue) && feeValue >= 0 && (settings.feeType !== 'percent' || feeValue < 100),
             'fee_value', 'Enter a nonnegative fee; percentage fees must be below 100%.');
@@ -34,6 +38,12 @@
         const bought = plan?.summary?.buyTotalVolume;
         return untouched && bought > 0 ? String(Number(bought.toPrecision(10))) : null;
     };
+    Calculator.suggestSellBasis = ({ basis, previous, plan }) => {
+        const untouched = basis === '' || (previous !== null && basis === previous);
+        const qty = plan?.summary?.buyTotalVolume, spent = plan?.summary?.buyTotalValue;
+        const perUnit = qty > 0 ? spent / qty : NaN;
+        return untouched && plan?.isPartialBuy && Number.isFinite(perUnit) ? String(Number(perUnit.toPrecision(10))) : null;
+    };
     window.OrderSkewModules = window.OrderSkewModules || {};
     window.OrderSkewModules.attachCalculatorMethods = (App, els) => {
         const number = (el) => {
@@ -49,6 +59,7 @@
                     C: number(sellOnly ? els.existQty : els.startCap),
                     currentPrice: number(sellOnly ? els.currPriceSell : els.currPrice),
                     existingAvgPrice: els.existAvg?.value.trim() ? number(els.existAvg) : null,
+                    executedBuyRungs: els.executedRungs?.value.trim() ? number(els.executedRungs) : null,
                     N: number(els.rungsInput || els.rungs), S: number(els.skew),
                     depth: number(els.depthInput || els.depth),
                     feeType: els.feeType?.value, feeValue: number(els.feeValue),

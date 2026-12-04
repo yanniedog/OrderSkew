@@ -49,19 +49,24 @@
     };
 
     Calculator.createPlan = (settings) => {
-        const { C, currentPrice, N, S, spacingMode, buyPriceEnd, sellPriceEnd, tradingMode } = settings;
+        const { C, currentPrice, N, S, spacingMode, buyPriceEnd, sellPriceEnd, tradingMode, executedBuyRungs } = settings;
         const sellOnly = tradingMode === 'sell-only';
         const buyOnly = tradingMode === 'buy-only';
         const weights = Calculator.integrateSkewWeights(N, S);
         const buyPrices = prices(currentPrice, buyPriceEnd, N, spacingMode);
         const targetAvg = Calculator.computeTargetAvgBuy({ skewValue: S, currentPrice, buyPriceEnd, spacingMode });
         const buyWeights = S === 0 ? weights : Calculator.adjustWeightsToTargetAvg(weights, buyPrices, targetAvg);
-        const buyLadder = sellOnly ? [] : buildBuys(settings, buyWeights, buyPrices);
+        const plannedBuyLadder = sellOnly ? [] : buildBuys(settings, buyWeights, buyPrices);
+        const executedCount = sellOnly ? 0
+            : (Number.isInteger(executedBuyRungs) && executedBuyRungs >= 1 && executedBuyRungs < N ? executedBuyRungs : N);
+        const isPartialBuy = !sellOnly && executedCount < N;
+        const buyLadder = isPartialBuy ? plannedBuyLadder.slice(0, executedCount) : plannedBuyLadder;
+        const unfilledBuyLadder = isPartialBuy ? plannedBuyLadder.slice(executedCount) : [];
         const quantity = sellOnly ? C : sum(buyLadder, 'assetSize');
         const cost = sellOnly ? (settings.existingAvgPrice === null ? null : C * settings.existingAvgPrice)
             : sum(buyLadder, 'capital');
         const weightTotal = weights.reduce((a, b) => a + b, 0);
-        const quantities = sellOnly ? weights.map(w => C * (w / weightTotal)) : buyLadder.map(r => r.assetSize);
+        const quantities = sellOnly || isPartialBuy ? weights.map(w => quantity * (w / weightTotal)) : buyLadder.map(r => r.assetSize);
         const costPerUnit = cost === null ? null : cost / quantity;
         const sellLadder = buyOnly ? [] : buildSells(settings, quantities,
             prices(currentPrice, sellPriceEnd, N, spacingMode), costPerUnit);
@@ -72,10 +77,12 @@
             avgBuy: sellOnly ? settings.existingAvgPrice : sum(buyLadder, 'netCapital') / quantity,
             avgSell: buyOnly ? null : sum(sellLadder, 'netRevenue') / quantity,
             totalFees: sum(buyLadder, 'fee') + sellFees, totalQuantity: quantity,
-            rangeLow: buyPriceEnd, rangeHigh: sellPriceEnd,
+            rangeLow: isPartialBuy ? buyLadder.at(-1).price : buyPriceEnd, rangeHigh: sellPriceEnd,
             buyTotalValue: sum(buyLadder, 'capital'), buyTotalVolume: sum(buyLadder, 'assetSize'),
+            plannedBuyValue: sellOnly ? 0 : sum(plannedBuyLadder, 'capital'),
             sellTotalValue: sum(sellLadder, 'capital'), sellTotalVolume: sum(sellLadder, 'assetSize')
         };
-        return { buyLadder, sellLadder, summary };
+        return { buyLadder, unfilledBuyLadder, sellLadder, isPartialBuy,
+            executedBuyCount: buyLadder.length, plannedBuyCount: sellOnly ? 0 : N, summary };
     };
 })();

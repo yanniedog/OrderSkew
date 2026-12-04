@@ -20,7 +20,7 @@ function fakeClock(context) {
 function wireSources(h, Element) {
     const ids = {};
     const fields = { startCap: 'starting_capital', currPrice: 'current_price', currPriceSell: 'current_price_sell',
-        existQty: 'existing_quantity', rungsInput: 'number_of_rungs_input', depthInput: 'depth_input',
+        existQty: 'existing_quantity', rungsInput: 'number_of_rungs_input', executedRungs: 'executed_rungs_input', depthInput: 'depth_input',
         skew: 'skew_value', priceRangeMode: 'price_range_mode', buyFloor: 'buy_floor', sellCeiling: 'sell_ceiling',
         feeValue: 'fee_value', feeType: 'fee_type',
         existAvg: 'existing_avg_price', spacingMode: 'spacing_mode' };
@@ -74,16 +74,24 @@ function mobileHarness() {
         ids[id].addEventListener('click', () => { h.els[key].value = value; h.App.calculatePlan(); });
     });
     ['mobile-controls', 'mobile-parameter-picker', 'mobile-control-slider', 'mobile-controls-status',
-        'mobile-slider-panel', 'mobile-control-value', 'trading-plan-form', 'mobile-step-down', 'mobile-step-up', 'mobile-value-edit'].forEach(id => { ids[id] = new Element(); });
+        'mobile-slider-panel', 'mobile-control-value', 'trading-plan-form', 'mobile-step-down', 'mobile-step-up', 'mobile-value-edit', 'partial-fill-action'].forEach(id => { ids[id] = new Element(); });
     ids['mobile-parameter-picker'].parentElement = new Element();
     const doc = { getElementById: id => ids[id], createElement: () => new Element(), querySelector: () => null, addEventListener: (event, cb) => { if (event === 'DOMContentLoaded') cb(); } };
     h.context.window = Object.assign(new EventTarget(), h.context.window);
     const clock = fakeClock(h.context);
     Object.assign(h.context, { document: doc, Event, App: h.App });
     h.context.window.App = h.App;
+    h.App.setTradingMode = mode => {
+        Object.assign(h.State, { tradingMode: mode, buyOnlyMode: mode === 'buy-only', sellOnlyMode: mode === 'sell-only' });
+        h.App.calculatePlan();
+        h.context.window.dispatchEvent(new Event('orderskew:mode'));
+    };
+    h.context.window.OrderSkewModules.attachCalculatorMethods(h.App, h.els);
+    h.context.window.OrderSkewModules.attachPartialFillMethods(h.App, h.els);
     h.calculate();
     ['main.slider-model.js', 'main.slider-detents.js', 'main.mobile-value-editor.js', 'main.mobile-dial.js', 'main.mobile-controls.js'].forEach(file => vm.runInContext(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), h.context));
     const picker = ids['mobile-parameter-picker'], slider = ids['mobile-control-slider'];
+    picker.children.forEach(button => { ids[button.id] = button; });
     const buttons = Object.fromEntries(picker.children.map(button => [button.id.replace('mobile-parameter-', ''), button]));
     const loadDesktop = () => {
         vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'main.desktop-sliders.js'), 'utf8'), h.context);

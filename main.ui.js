@@ -9,7 +9,7 @@
             const wrapper = document.getElementById('depth-wrapper');
             if (wrapper && (!wrapper.clientWidth || !wrapper.clientHeight)) return;
             const summary = plan.summary;
-            drawDepthChart('#depth-chart', plan.buyLadder, plan.sellLadder, summary?.avgBuy, summary?.avgSell);
+            drawDepthChart('#depth-chart', plan.buyLadder, plan.sellLadder, summary?.avgBuy, summary?.avgSell, plan.unfilledBuyLadder);
         },
 
 
@@ -152,7 +152,7 @@
                 els.currPriceSell,
                 els.buyFloor,
                 els.sellCeiling,
-                els.existQty, els.existAvg, els.rungsInput, els.depthInput, els.skew, els.feeValue
+                els.existQty, els.existAvg, els.rungsInput, els.executedRungs, els.depthInput, els.skew, els.feeValue
             ];
             fields.forEach((field) => {
                 if (!field || !field.id) return;
@@ -174,6 +174,7 @@
             const detailMessage = invalidMessages.length ? ` ${invalidMessages.join(' ')}` : '';
 
             App.setFieldValidationState([...new Set([...missingIds, ...invalidIds])]);
+            App.syncPartialFillAction?.(null);
             const chartSummaryOverlay = document.getElementById('chart-summary-overlay');
             if (chartSummaryOverlay) chartSummaryOverlay.classList.add('hidden');
 
@@ -235,25 +236,33 @@
             if (chartEmptyState) chartEmptyState.classList.add('hidden');
             const s = plan.summary;
             const displayCurrency = value => value === null ? '—' : Utils.fmtCurrDisplay(value);
+            const partial = Boolean(plan.isPartialBuy);
             const profitNote = document.getElementById('profit-note');
             if (profitNote) profitNote.textContent = State.tradingMode === 'buy-only'
-                ? 'Buy plan only; profit needs an exit price.'
+                ? (partial
+                    ? `First ${plan.executedBuyCount} of ${plan.plannedBuyCount} buy orders filled; create a sell ladder to project profit.`
+                    : 'Buy plan only; profit needs an exit price.')
                 : s.netProfit === null ? 'Enter Average Cost Basis to calculate profit.'
+                : partial ? `Sized from ${plan.executedBuyCount} of ${plan.plannedBuyCount} filled buy orders. Profit includes all trading fees.`
                 : 'Assumes every order fills. Profit includes all trading fees.';
             const setTxt = (id, val) => { const el = document.getElementById(id); if(el) el.textContent = val; };
             const setCls = (id, cls) => { const el = document.getElementById(id); if(el) el.className = cls; };
             
             const orderPrices = [...plan.buyLadder, ...plan.sellLadder].map(r => r.price);
-            const orderCount = `${orderPrices.length} orders`;
+            const orderCount = partial
+                ? (State.tradingMode === 'buy-only'
+                    ? `${plan.executedBuyCount} of ${plan.plannedBuyCount} buy orders filled`
+                    : `${plan.executedBuyCount} buy fills + ${plan.sellLadder.length} sell orders`)
+                : `${orderPrices.length} orders`;
             const summaryMap = {
-                'plan-primary-label': State.tradingMode === 'sell-only' ? 'Sell order value' : 'Buy order value',
-                'plan-primary-short': 'Value',
+                'plan-primary-label': State.tradingMode === 'sell-only' ? 'Sell order value' : (partial ? 'Capital spent' : 'Buy order value'),
+                'plan-primary-short': partial && State.tradingMode !== 'sell-only' ? 'Spent' : 'Value',
                 'plan-average-short': State.tradingMode === 'sell-only' ? 'Avg exit' : 'Avg entry',
                 'plan-primary-value': displayCurrency(State.tradingMode === 'sell-only' ? s.sellTotalValue : s.buyTotalValue),
                 'plan-average-label': State.tradingMode === 'sell-only' ? 'Avg. net exit' : 'Average entry',
                 'plan-average-value': displayCurrency(State.tradingMode === 'sell-only' ? s.avgSell : s.avgBuy),
                 'plan-order-count': orderCount,
-                'plan-order-total': String(orderPrices.length),
+                'plan-order-total': partial ? `${plan.executedBuyCount} / ${plan.plannedBuyCount}` : String(orderPrices.length),
                 'plan-range': `${Utils.fmtCurrDisplay(Math.min(...orderPrices))} – ${Utils.fmtCurrDisplay(Math.max(...orderPrices))}`,
                 'plan-low-value': plan.buyLadder.length ? Utils.fmtCurrDisplay(Math.min(...plan.buyLadder.map(r => r.price))) : '—',
                 'orders-summary-count': orderCount,
@@ -277,7 +286,6 @@
             document.querySelectorAll('.fee-col').forEach(el => el.classList.toggle('hidden', !State.showFees));
 
             const renderRow = (r, isSell) => {
-                const showExecuted = els.sellOnlyCheck?.checked;
                 const side = isSell ? 'sell' : 'buy';
                 const priceCellId = `${side}-${r.rung}-price`;
                 const sizeCellId = `${side}-${r.rung}-size`;
@@ -286,13 +294,13 @@
                 const copiedPriceClass = State.copiedCellIds?.has(priceCellId) ? 'copy-cell-copied' : '';
                 const copiedSizeClass = State.copiedCellIds?.has(sizeCellId) ? 'copy-cell-copied' : '';
                 return `
-                <td class="px-4 py-3 font-mono text-xs text-[var(--color-text-muted)]">${isSell || !showExecuted ? '' : `<input type="checkbox" class="mr-2" ${State.sellOnlyHighestExecuted===r.rung?'checked':''} onclick="App.toggleExecuted(${r.rung})">`}${r.rung}</td>
+                <td class="px-4 py-3 font-mono text-xs text-[var(--color-text-muted)]">${r.rung}</td>
                 <td class="px-4 py-3 text-right font-mono"><button type="button" aria-label="Copy ${side} order ${r.rung} price: ${Utils.fmtNumDisplay(r.price)}" data-copy-cell-id="${priceCellId}" class="copy-value ${copiedPriceClass} ${selectedPriceClass}" onclick="App.copy('${r.price}', '${priceCellId}')">${Utils.fmtNumDisplay(r.price)}</button></td>
                 <td class="px-4 py-3 text-right font-mono"><button type="button" aria-label="Copy ${side} order ${r.rung} quantity: ${Utils.fmtNumDisplay(r.assetSize)}" data-copy-cell-id="${sizeCellId}" class="copy-value ${copiedSizeClass} ${selectedSizeClass}" onclick="App.copy('${r.assetSize}', '${sizeCellId}')">${Utils.fmtNumDisplay(r.assetSize)}</button></td>
                 <td class="px-4 py-3 text-right font-mono text-[var(--color-text-muted)]">${Utils.fmtNumDisplay(r.capital)}</td>
                 ${State.showFees ? `<td class="px-4 py-3 text-right font-mono text-[var(--color-text-muted)]">${Utils.fmtNumDisplay(r.fee)}</td>` : ''}
                 <td class="px-4 py-3 text-right font-mono font-medium ${isSell ? (r.profit < 0 ? 'text-red-500' : 'text-green-600') : 'text-[var(--color-text-secondary)]'}">
-                    ${isSell && r.profit === null ? '—' : Utils.fmtNumDisplay(isSell ? r.profit : r.avg)}
+                    ${r.unfilled ? 'Unfilled' : (isSell && r.profit === null ? '—' : Utils.fmtNumDisplay(isSell ? r.profit : r.avg))}
                 </td>
             `;
             };
@@ -300,29 +308,23 @@
             const updateTable = (id, data, isSell) => {
                 const tbody = document.getElementById(id);
                 if (!tbody) return;
-                const spacerHeight = 'h-8';
                 const colSpan = State.showFees ? 6 : 5;
-                const spacerRow = `<tr><td colspan="${colSpan}" class="${spacerHeight}"></td></tr>`;
+                const spacerRow = `<tr><td colspan="${colSpan}" class="h-8"></td></tr>`;
                 tbody.innerHTML = data.map((r, i) => 
-                    `<tr class="${i%2===0?'table-row-even':'table-row-odd'} ${State.sellOnlyHighestExecuted>=r.rung && !isSell && els.sellOnlyCheck?.checked ? 'executed-rung' : ''}">
+                    `<tr class="${i%2===0?'table-row-even':'table-row-odd'}${r.unfilled ? ' unfilled-rung' : ''}">
                         ${renderRow(r, isSell)}
                      </tr>`
                 ).join('') + spacerRow;
             };
-            updateTable('buy-ladder-body', plan.buyLadder, false);
+            const buyRows = State.tradingMode === 'buy-only' && plan.unfilledBuyLadder?.length
+                ? [...plan.buyLadder, ...plan.unfilledBuyLadder.map(r => ({ ...r, unfilled: true }))]
+                : plan.buyLadder;
+            updateTable('buy-ladder-body', buyRows, false);
             updateTable('sell-ladder-body', plan.sellLadder, true);
 
             App.redrawChart(plan);
-            
             App.ensureTableBottomSpace();
         },
-
-
-        toggleExecuted: (rung) => {
-            if(!els.sellOnlyCheck?.checked) return;
-            window.App.toggleExecutedGlobal(rung);
-        },
-
 
         copy: async (val, cellId = null) => {
             State.selectedCopyCellId = cellId || null;

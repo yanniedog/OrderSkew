@@ -13,9 +13,13 @@
     const MAX_ASSET_LENGTH = 40;
     const pad = (n, width = 2) => String(n).padStart(width, '0');
     const Config = {
-        capture: (els, meta) => ({ version: 2, tradingMode: State.tradingMode,
-            ...Object.fromEntries(Object.entries(fields).map(([key, ref]) => [key, Utils.stripCommas(els[ref]?.value)])),
-            ...(meta ? { asset: Config.sanitizeAsset(meta.asset), savedAt: meta.savedAt.toISOString() } : {}) }),
+        capture: (els, meta) => {
+            const executed = Utils.stripCommas(els.executedRungs?.value || '').trim();
+            return { version: 2, tradingMode: State.tradingMode,
+                ...Object.fromEntries(Object.entries(fields).map(([key, ref]) => [key, Utils.stripCommas(els[ref]?.value)])),
+                ...(executed ? { executedRungs: executed } : {}),
+                ...(meta ? { asset: Config.sanitizeAsset(meta.asset), savedAt: meta.savedAt.toISOString() } : {}) };
+        },
         sanitizeAsset: text => String(text ?? '').replace(/\s+/g, ' ').trim().slice(0, MAX_ASSET_LENGTH).trim(),
         assetSlug: text => Config.sanitizeAsset(text).normalize('NFKD').replace(/[^\x00-\x7f]/g, '')
             .replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'asset',
@@ -49,16 +53,26 @@
                 const n = Number(config[key]);
                 if (n < min || n > max || (integer && !Number.isInteger(n))) throw Error(`Invalid ${key}.`);
             }
+            if ('executedRungs' in config && String(config.executedRungs ?? '').trim() !== '') {
+                const raw = String(config.executedRungs).trim();
+                const filled = Number(Utils.stripCommas(raw));
+                if (!['number', 'string'].includes(typeof config.executedRungs) || !Number.isInteger(filled) || filled < 1 || filled > Number(config.numberOfRungs))
+                    throw Error('Invalid executedRungs.');
+            }
             if (config.version === 2) Config.validatePlan(config);
             else if (!(Number(Utils.stripCommas(config.startingCapital)) > 0)) throw Error('Invalid startingCapital.');
+            const executed = String(config.executedRungs ?? '').trim();
             return { ...Object.fromEntries(['version', ...expected].filter(key => key in config).map(key => [key, config[key]])),
+                ...(executed ? { executedRungs: executed } : {}),
                 ...Config.parseMeta(config) };
         },
         validatePlan: config => {
             const number = key => String(config[key]).trim() === '' ? NaN : Number(Utils.stripCommas(config[key]));
+            const executed = 'executedRungs' in config && String(config.executedRungs ?? '').trim() !== '' ? number('executedRungs') : null;
             const settings = { tradingMode: config.tradingMode,
                 C: number(config.tradingMode === 'sell-only' ? 'existingQuantity' : 'startingCapital'),
                 currentPrice: number('currentPrice'), N: number('numberOfRungs'), S: number('skewValue'), depth: number('depth'),
+                executedBuyRungs: config.tradingMode === 'sell-only' ? null : executed,
                 existingAvgPrice: String(config.existingAvgPrice).trim() === '' ? null : number('existingAvgPrice'),
                 feeType: config.feeType, feeValue: number('feeValue'), feeSettlement: config.feeSettlement, spacingMode: config.spacingMode };
             const bounds = config.priceRangeMode === 'floor'
@@ -102,12 +116,13 @@
         };
         App.applyConfig = config => {
             for (const [key, ref] of Object.entries(fields)) if (key in config && els[ref]) els[ref].value = config[key];
+            if (els.executedRungs) els.executedRungs.value = config.executedRungs ?? '';
             if (config.version === 2) {
                 els.currPriceSell.value = els.currPrice.value;
                 App.setTradingMode(config.tradingMode);
                 document.getElementById(config.feeType === 'fixed' ? 'fee_type_fixed' : 'fee_type_percent')?.click();
             }
-            [els.rungsInput, els.depthInput, els.skew].forEach(el => el?.dispatchEvent(new Event('input')));
+            [els.rungsInput, els.executedRungs, els.depthInput, els.skew].forEach(el => el?.dispatchEvent(new Event('input')));
             [els.priceRangeMode, els.spacingMode, els.feeSettlement].forEach(el => el?.dispatchEvent(new Event('change')));
             App.calculatePlan();
         };
