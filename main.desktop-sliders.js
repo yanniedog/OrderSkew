@@ -2,7 +2,7 @@
 // both write through the same input events, so validation and calculation are unchanged.
 {
     const field = id => document.getElementById(id);
-    const { limits, boundsKey, writeValue } = window.OrderSkewSliderModel;
+    const { sliderScale, sliderAttributes, fromPosition, boundsKey, writeValue } = window.OrderSkewSliderModel;
     const SLIDERS = [
         ['amount', 'starting_capital'], ['amount', 'existing_quantity'],
         ['price', 'current_price'], ['price', 'current_price_sell'], ['basis', 'existing_avg_price'],
@@ -28,10 +28,9 @@
         const value = readValue(source);
         const key = boundsKey(control);
         const outside = control.bounds && Number.isFinite(value) && (value < control.bounds.min || value > control.bounds.max);
-        if (!control.bounds || control.key !== key || outside) control.bounds = limits(control, value);
+        if (!control.bounds || control.key !== key || outside) control.bounds = sliderScale(control, value);
         control.key = key;
-        Object.assign(slider, control.bounds);
-        slider.value = String(Number.isFinite(value) && source.value.trim() !== '' ? value : control.bounds.min);
+        Object.assign(slider, sliderAttributes(control.bounds, Number.isFinite(value) && source.value.trim() !== '' ? value : control.bounds.min));
         slider.setAttribute('aria-invalid', source.getAttribute('aria-invalid') || 'false');
         slider.setAttribute('aria-valuetext', source.value);
     }
@@ -39,7 +38,7 @@
         const controls = SLIDERS.map(build).filter(Boolean);
         controls.forEach(control => {
             control.slider.addEventListener('input', () => {
-                writeValue(control, Number(control.slider.value));
+                writeValue(control, fromPosition(control.bounds, Number(control.slider.value)));
                 if (control.source.type === 'text') control.source.value = Utils.formatNumberWithCommas(control.source.value);
             });
             control.source.addEventListener('input', () => sync(control));

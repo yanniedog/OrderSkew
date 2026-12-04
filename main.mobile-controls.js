@@ -1,8 +1,12 @@
 // Mobile shortcuts use the full form events and validation as the source of truth.
 {
     const field = id => document.getElementById(id);
-    const { BINARY, BINARY_OPTION_IDS, SELECT_PULSE_MS, MAJOR_PULSE_MS, describe, limits, displayValue,
-        pulse, crossesMajorInterval, boundsKey, writeValue, FEE_PERCENT_HARD_MAX } = window.OrderSkewSliderModel;
+    const { BINARY, BINARY_OPTION_IDS, SELECT_PULSE_MS, MAJOR_PULSE_MS, describe, limits, sliderScale, sliderAttributes, fromPosition, expandedBounds,
+        displayValue, pulse, boundsKey, writeValue, FEE_PERCENT_HARD_MAX } = window.OrderSkewSliderModel;
+    const { captureDetent, detentAt } = window.OrderSkewSliderDetents;
+    const { bind: bindValueEditor } = window.OrderSkewValueEditor;
+    const Dial = window.OrderSkewDial;
+    const SCROLL_PULSE_GAP_MS = 160;
     function bindStepButton(button, step) {
         let timer, activePointer;
         let suppressClick = false;
@@ -34,70 +38,40 @@
         document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
         return stop;
     }
-    function buildPicker(picker, select) {
-        return [['amount', 'Capital', 'starting_capital'], ['price', 'Starting price', 'current_price'],
-            ['orders', 'Orders', 'number_of_rungs_input'], ['range', 'Range', 'depth_input'],
-            ['skew', 'Skew', 'skew_value'], ['fee', 'Fee', 'fee_value'],
-            ['bounds', 'Bounds', 'price_range_mode'], ['spacing', 'Spacing', 'spacing_mode'], ['feetype', 'Fee type', 'fee_type'],
-            ['basis', 'Cost basis', 'existing_avg_price'],
-            ['low', 'Buy low', 'buy_floor'], ['high', 'Sell high', 'sell_ceiling']]
-            .map(([name, title, sourceId]) => {
-                const button = document.createElement('button');
-                button.type = 'button';
-                button.id = `mobile-parameter-${name}`;
-                button.setAttribute('role', 'tab');
-                button.setAttribute('aria-controls', 'mobile-slider-panel');
-                picker.append(button);
-                const control = { name, title, sourceId, button };
-                button.addEventListener('click', () => select(control, true));
-                return control;
-            });
-    }
-    function bindPicker(picker, controls, select, current) {
-        picker.addEventListener('scroll', () => {
-            const center = picker.getBoundingClientRect().top + picker.clientHeight / 2;
-            const visible = controls.filter(control => !control.button.hidden);
-            const nearest = visible.reduce((best, control) => {
-                const distance = button => Math.abs(button.getBoundingClientRect().top + button.getBoundingClientRect().height / 2 - center);
-                return distance(control.button) < distance(best.button) ? control : best;
-            });
-            if (nearest !== current()) select(nearest, false);
-        });
-        picker.addEventListener('keydown', event => {
-            if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
-            event.preventDefault();
-            const visible = controls.filter(control => !control.button.hidden);
-            const index = visible.indexOf(current());
-            const next = event.key === 'Home' ? 0 : event.key === 'End' ? visible.length - 1
-                : Math.min(visible.length - 1, Math.max(0, index + (event.key === 'ArrowDown' ? 1 : -1)));
-            select(visible[next], true);
-            visible[next].button.focus({ preventScroll: true });
-        });
-    }
     function render(model) {
         const { controls, picker, slider } = model;
-        controls.forEach(describe);
+        controls.forEach(control => describe(control));
         if (!model.selected || model.selected.button.hidden) {
             model.stops.forEach(stop => stop());
+            model.editor?.cancel();
             model.selected = controls.find(control => !control.button.hidden);
             model.bounds = null;
-            model.selected.button.scrollIntoView?.({ block: 'center', inline: 'nearest' });
+            Dial.center(picker, model.selected.button, false);
         }
         const selected = model.selected, value = describe(selected);
         const key = boundsKey(selected);
-        if (model.key && model.key !== key) model.stops.forEach(stop => stop());
-        if (!model.bounds || model.key !== key || value < model.bounds.min || value > model.bounds.max) model.bounds = limits(selected, value);
+        if (model.key && model.key !== key) { model.stops.forEach(stop => stop()); model.editor?.cancel(); }
+        if (!model.bounds || model.key !== key || value < model.bounds.min || value > model.bounds.max) {
+            model.bounds = sliderScale(selected, value);
+            model.landed = null;
+        }
         model.key = key;
+        Dial.summarize(controls, describe, displayValue);
+        Dial.updateCues(picker.parentElement || picker.parent, controls, selected);
         controls.forEach(control => {
             control.button.setAttribute('aria-selected', String(control === selected));
             control.button.tabIndex = control === selected ? 0 : -1;
         });
-        Object.assign(slider, model.bounds, { value: String(value) });
+        Object.assign(slider, sliderAttributes(model.bounds, value));
+        slider.setAttribute('data-scale', model.bounds.log ? 'log' : 'linear');
+        slider.setAttribute('data-value-min', String(model.bounds.min));
+        slider.setAttribute('data-value-max', String(model.bounds.max));
         slider.setAttribute('aria-label', selected.title);
         slider.setAttribute('aria-valuetext', displayValue(selected, value));
         slider.setAttribute('aria-invalid', field(selected.sourceId).getAttribute('aria-invalid') || 'false');
         field('mobile-slider-panel').setAttribute('aria-labelledby', selected.button.id);
         field('mobile-control-value').textContent = displayValue(selected, value);
+        field('mobile-value-edit').setAttribute('aria-disabled', String(Boolean(BINARY[selected.name])));
         field('mobile-controls-status').textContent = State.currentPlanData ? 'Live' : 'Check inputs';
         field('mobile-controls').classList.toggle('is-invalid', !State.currentPlanData);
     }
@@ -106,22 +80,67 @@
         const model = { picker, slider };
         const sync = () => render(model);
         const stops = model.stops = [];
-        const select = (control, center) => {
+        const select = (control, center, scrolled) => {
             const changed = model.selected && model.selected !== control;
             stops.forEach(stop => stop());
+            model.editor?.cancel();
             model.selected = control;
             model.bounds = null;
+            model.landed = null;
             sync();
-            if (center) control.button.scrollIntoView?.({ block: 'center', inline: 'nearest' });
-            if (changed) pulse(SELECT_PULSE_MS);
+            if (center) Dial.center(picker, control.button, true);
+            // A fast flick passes many rows: only the first and then one pulse per gap are felt.
+            if (changed && !(scrolled && Date.now() - (model.pulsedAt || 0) < SCROLL_PULSE_GAP_MS)) {
+                pulse(SELECT_PULSE_MS);
+                model.pulsedAt = Date.now();
+            }
         };
-        const controls = model.controls = buildPicker(picker, select);
-        const apply = value => {
-            if (model.bounds && crossesMajorInterval(describe(model.selected), value, model.bounds, model.selected.name)) pulse(MAJOR_PULSE_MS);
+        const controls = model.controls = Dial.build(picker, select);
+        model.editor = bindValueEditor({
+            wrapper: field('mobile-value-edit'), output: field('mobile-control-value'),
+            editable: () => !BINARY[model.selected.name],
+            current: () => { const text = Utils.stripCommas(field(model.selected.sourceId).value).trim(); return Number.isFinite(Number(text)) ? text : ''; },
+            start: () => stops.forEach(stop => stop()),
+            commit: value => {
+                model.landed = null;
+                if (value !== describe(model.selected)) writeValue(model.selected, value);
+                sync();
+            },
+            invalid: () => {
+                field('mobile-controls-status').textContent = 'Not a number';
+                field('mobile-controls').classList.toggle('is-invalid', true);
+                setTimeout(sync, 1600);
+            },
+        });
+        // One pulse each time the thumb lands on a detent; leaving the detent re-arms it.
+        const land = detent => {
+            if (detent === model.landed) return;
+            model.landed = detent;
+            if (detent !== null) pulse(MAJOR_PULSE_MS);
+        };
+        const apply = (value, detent = detentAt(model.selected, model.bounds, value)) => {
+            land(detent);
+            if (!BINARY[model.selected.name] && value === describe(model.selected)) return;
             writeValue(model.selected, value);
             if (BINARY[model.selected.name]) sync();
         };
-        slider.addEventListener('input', () => apply(Number(slider.value)));
+        // Pointer drags are captured by nearby detents; keyboard arrows are not, or they would stick in the capture zone.
+        slider.addEventListener('input', () => {
+            const position = Number(slider.value);
+            const detent = model.keyboard ? null : captureDetent(model.selected, model.bounds, position);
+            apply(detent ?? fromPosition(model.bounds, position), model.keyboard ? undefined : detent);
+        });
+        slider.addEventListener('keydown', () => { model.keyboard = true; });
+        ['keyup', 'blur'].forEach(type => slider.addEventListener(type, () => { model.keyboard = false; }));
+        ['pointerdown', 'touchstart'].forEach(type => slider.addEventListener(type, () => { model.keyboard = false; }));
+        const settle = () => {
+            const next = expandedBounds(model.selected, describe(model.selected), model.bounds);
+            if (!next) return;
+            model.bounds = next;
+            model.landed = null;
+            sync();
+        };
+        ['change', 'pointerup', 'pointercancel', 'touchend', 'keyup'].forEach(type => slider.addEventListener(type, settle));
         [-1, 1].forEach(direction => stops.push(bindStepButton(field(direction < 0 ? 'mobile-step-down' : 'mobile-step-up'), () => {
             const value = describe(model.selected);
             const fine = limits(model.selected, value);
@@ -133,14 +152,15 @@
             apply(next);
             return next > fine.min && next < max;
         })));
-        bindPicker(picker, controls, select, () => model.selected);
+        Dial.bind({ picker, controls, select, current: () => model.selected });
         const calculate = App.calculatePlan;
         App.calculatePlan = (...args) => { calculate(...args); sync(); };
         // The dock is always available: it cannot be collapsed.
         panel.addEventListener('toggle', () => {
             stops.forEach(stop => stop());
+            model.editor.cancel();
             if (!panel.open) panel.open = true;
-            model.selected.button.scrollIntoView?.({ block: 'center', inline: 'nearest' });
+            Dial.center(picker, model.selected.button, false);
         });
         panel.querySelector?.('summary')?.addEventListener('click', event => event.preventDefault());
         sync();

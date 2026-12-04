@@ -6,10 +6,12 @@ test('desktop sliders write through the typed-field input events', () => {
     const h = mobileHarness(), sliderFor = h.loadDesktop();
     const capital = sliderFor('starting_capital');
     assert.equal(capital.type, 'range');
-    assert.equal(capital.value, '50000');
-    capital.value = '80000';
+    assert.deepEqual([capital.min, capital.max, capital.step], [0, 500, 1]);
+    assert.equal(capital.value, '250');
+    capital.value = '500';
     capital.dispatchEvent(new Event('input'));
-    assert.equal(h.els.startCap.value, '80000');
+    assert.equal(h.els.startCap.value, '500000');
+    assert.equal(capital.value, '500');
     const orders = sliderFor('number_of_rungs_input');
     assert.deepEqual([orders.min, orders.max, orders.step], [2, 50, 1]);
     orders.value = '20';
@@ -22,11 +24,15 @@ test('typing in a box moves its slider and widens bounds when the value is outsi
     const capital = sliderFor('starting_capital');
     h.els.startCap.value = '900000';
     h.els.startCap.dispatchEvent(new Event('input'));
-    assert.equal(capital.value, '900000');
-    assert.ok(capital.max >= 900000);
+    const model = h.context.window.OrderSkewSliderModel;
+    const control = { name: 'amount', sourceId: 'starting_capital' };
+    const bounds = model.sliderScale(control, 900000);
+    assert.ok(bounds.min < 900000 && bounds.max > 900000);
+    assert.equal(capital.value, String(model.toPosition(bounds, 900000)));
+    assert.equal(h.els.startCap.value, '900000');
     h.els.startCap.value = '';
     h.els.startCap.dispatchEvent(new Event('input'));
-    assert.equal(capital.value, String(capital.min));
+    assert.equal(capital.value, '0');
 });
 
 test('percent fee slider starts at 0-3% and grows for loaded or typed fees', () => {
