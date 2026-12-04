@@ -52,18 +52,17 @@
 #mobile-control-slider[aria-invalid=true] { outline:2px solid var(--color-invalid); }
 body:has(.qr-modal.open) .mobile-controls,
 body:has(#setup-wizard.open) .mobile-controls { display:none; }
-/* Phones: the "Adjust plan" title row gives its 44px to the chart. The status stays available to assistive tech and a
-   red frame marks invalid settings. */
+/* Phones: the "Adjust plan" title row gives its 44px to the chart. The summary is clipped visually but stays in the
+   accessibility tree (display:none would remove the live status), and a red frame marks invalid settings. */
 .mobile-controls.is-invalid:not([hidden]) { border-color:var(--color-invalid); }
 .mobile-controls.is-invalid .mobile-slider-value output { color:var(--color-invalid); }
 @media(max-width:700px) {
     .mobile-controls summary {
-        position:absolute; width:1px; height:1px; min-height:0; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap;
+        position:absolute; width:1px; height:1px; min-height:0; padding:0; overflow:hidden; clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap;
     }
     .mobile-controls .mobile-control-dock { padding-top:8px; }
 }
 @media(max-height:660px) {
-    .mobile-controls summary { display:none; }
     .picker-cue { display:none; }
     .mobile-parameter-picker { height:88px; padding-block:22px; }
     .mobile-parameter-picker button { text-align:left; }
