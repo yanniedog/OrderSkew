@@ -44,10 +44,10 @@ test('releasing in the middle leaves the scale alone', () => {
     h.slidePosition(250);
     ['change', 'pointerup', 'pointercancel', 'touchend', 'keyup'].forEach(type => release(h, type));
     assert.deepEqual(scale(h), before);
-    h.slidePosition(498);
+    h.slidePosition(490);
     release(h);
     assert.deepEqual(scale(h), before);
-    h.slidePosition(2);
+    h.slidePosition(10);
     release(h);
     assert.deepEqual(scale(h), before);
 });

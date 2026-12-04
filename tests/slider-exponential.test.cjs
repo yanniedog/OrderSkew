@@ -145,7 +145,7 @@ test('fine-step buttons stay additive and keyboard steps move about one percent 
     assert.equal(Number(h.els.startCap.value), start + 10 ** (Math.floor(Math.log10(start)) - 2));
     h.click(-1);
     assert.equal(Number(h.els.startCap.value), start);
-    h.slidePosition(251);
+    h.keySlide(251);
     const ratio = Number(h.els.startCap.value) / start;
     assert.ok(ratio > 1.005 && ratio < 1.013, String(ratio));
     assert.equal(h.slider.getAttribute('aria-valuetext'), h.ids['mobile-control-value'].textContent);

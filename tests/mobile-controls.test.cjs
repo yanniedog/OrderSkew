@@ -41,8 +41,8 @@ test('vertical scrolling and arrow keys select the centered parameter for the sa
     const h = mobileHarness();
     h.scroll('range');
     assert.equal(h.slider.getAttribute('aria-label'), 'Range');
-    h.slide(30);
-    assert.equal(h.els.depthInput.value, '30');
+    h.slide(35);
+    assert.equal(h.els.depthInput.value, '35');
     h.picker.dispatchEvent(Object.assign(new Event('keydown'), { key: 'ArrowDown' }));
     assert.equal(h.slider.getAttribute('aria-label'), 'Skew');
     h.slide(75);
@@ -333,17 +333,4 @@ test('fee slider scale never changes the fee input validation bounds', () => {
     h.els.feeValue.value = '-1';
     h.App.calculatePlan();
     assert.equal(h.State.currentPlanData, null);
-});
-
-test('slider pulses softly only when crossing a major interval', () => {
-    const h = mobileHarness(), pulses = [];
-    h.context.navigator = { vibrate: duration => pulses.push(duration) };
-    h.select('orders');
-    pulses.length = 0;
-    h.slide(11);
-    assert.deepEqual(pulses, [], 'orders 10 to 11 share one tenth of the 2 to 50 range');
-    h.slide(30);
-    assert.deepEqual(pulses, [4]);
-    h.slide(29);
-    assert.deepEqual(pulses, [4]);
 });

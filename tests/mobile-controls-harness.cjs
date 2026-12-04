@@ -79,7 +79,7 @@ function mobileHarness() {
     Object.assign(h.context, { document: doc, Event, App: h.App });
     h.context.window.App = h.App;
     h.calculate();
-    ['main.slider-model.js', 'main.mobile-controls.js'].forEach(file => vm.runInContext(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), h.context));
+    ['main.slider-model.js', 'main.slider-detents.js', 'main.mobile-controls.js'].forEach(file => vm.runInContext(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), h.context));
     const picker = ids['mobile-parameter-picker'], slider = ids['mobile-control-slider'];
     const buttons = Object.fromEntries(picker.children.map(button => [button.id.replace('mobile-parameter-', ''), button]));
     const loadDesktop = () => {
@@ -98,6 +98,13 @@ function mobileHarness() {
         // Slides to a parameter value, converting it to a thumb position on geometric scales.
         slide(value) { slider.value = String(h.positionFor(value)); slider.dispatchEvent(new Event('input')); },
         slidePosition(position) { slider.value = String(position); slider.dispatchEvent(new Event('input')); },
+        // Keyboard arrows move the thumb without magnetic capture.
+        keySlide(position) {
+            slider.dispatchEvent(new Event('keydown'));
+            slider.value = String(position);
+            slider.dispatchEvent(new Event('input'));
+            slider.dispatchEvent(new Event('keyup'));
+        },
         isLog: () => slider.getAttribute('data-scale') === 'log',
         valueScale() {
             const log = slider.getAttribute('data-scale') === 'log';

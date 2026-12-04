@@ -130,17 +130,6 @@
         if (typeof navigator === 'undefined' || !navigator.vibrate) return;
         try { navigator.vibrate(milliseconds); } catch { /* Unsupported or blocked by the device. */ }
     }
-    function majorZone(value, bounds, divisions) {
-        const span = bounds.max - bounds.min;
-        if (!(span > 0)) return 0;
-        return Math.floor(((value - bounds.min) / span) * divisions + 1e-9);
-    }
-    function crossesMajorInterval(from, to, bounds, name) {
-        const divisions = BINARY[name] ? 1 : MAJOR_DIVISIONS;
-        const scale = bounds.log ? { min: 0, max: LOG_POSITIONS } : bounds;
-        const zone = value => majorZone(bounds.log ? toPosition(bounds, value) : value, scale, divisions);
-        return zone(from) !== zone(to);
-    }
     function boundsKey(control, value) {
         const usesReference = ['low', 'high'].includes(control.name) || control.sourceId === 'existing_quantity';
         const references = usesReference ? ['current_price', 'current_price_sell']
@@ -158,7 +147,7 @@
         source.dispatchEvent(new Event('input', { bubbles: true }));
     }
     window.OrderSkewSliderModel = {
-        FEE_PERCENT_HARD_MAX, BINARY, BINARY_OPTION_IDS, MAJOR_DIVISIONS, SELECT_PULSE_MS, MAJOR_PULSE_MS,
-        describe, limits, sliderScale, sliderAttributes, toPosition, fromPosition, expandedBounds, displayValue, pulse, crossesMajorInterval, boundsKey, writeValue,
+        FEE_PERCENT_HARD_MAX, BINARY, BINARY_OPTION_IDS, MAJOR_DIVISIONS, LOG_POSITIONS, SELECT_PULSE_MS, MAJOR_PULSE_MS,
+        describe, limits, sliderScale, sliderAttributes, toPosition, fromPosition, expandedBounds, displayValue, pulse, boundsKey, writeValue,
     };
 }

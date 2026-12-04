@@ -2,7 +2,8 @@
 {
     const field = id => document.getElementById(id);
     const { BINARY, BINARY_OPTION_IDS, SELECT_PULSE_MS, MAJOR_PULSE_MS, describe, limits, sliderScale, sliderAttributes, fromPosition, expandedBounds,
-        displayValue, pulse, crossesMajorInterval, boundsKey, writeValue, FEE_PERCENT_HARD_MAX } = window.OrderSkewSliderModel;
+        displayValue, pulse, boundsKey, writeValue, FEE_PERCENT_HARD_MAX } = window.OrderSkewSliderModel;
+    const { captureDetent, detentAt } = window.OrderSkewSliderDetents;
     function bindStepButton(button, step) {
         let timer, activePointer;
         let suppressClick = false;
@@ -86,7 +87,10 @@
         const selected = model.selected, value = describe(selected);
         const key = boundsKey(selected);
         if (model.key && model.key !== key) model.stops.forEach(stop => stop());
-        if (!model.bounds || model.key !== key || value < model.bounds.min || value > model.bounds.max) model.bounds = sliderScale(selected, value);
+        if (!model.bounds || model.key !== key || value < model.bounds.min || value > model.bounds.max) {
+            model.bounds = sliderScale(selected, value);
+            model.landed = null;
+        }
         model.key = key;
         controls.forEach(control => {
             control.button.setAttribute('aria-selected', String(control === selected));
@@ -114,21 +118,38 @@
             stops.forEach(stop => stop());
             model.selected = control;
             model.bounds = null;
+            model.landed = null;
             sync();
             if (center) control.button.scrollIntoView?.({ block: 'center', inline: 'nearest' });
             if (changed) pulse(SELECT_PULSE_MS);
         };
         const controls = model.controls = buildPicker(picker, select);
-        const apply = value => {
-            if (model.bounds && crossesMajorInterval(describe(model.selected), value, model.bounds, model.selected.name)) pulse(MAJOR_PULSE_MS);
+        // One pulse each time the thumb lands on a detent; leaving the detent re-arms it.
+        const land = detent => {
+            if (detent === model.landed) return;
+            model.landed = detent;
+            if (detent !== null) pulse(MAJOR_PULSE_MS);
+        };
+        const apply = (value, detent = detentAt(model.selected, model.bounds, value)) => {
+            land(detent);
+            if (!BINARY[model.selected.name] && value === describe(model.selected)) return;
             writeValue(model.selected, value);
             if (BINARY[model.selected.name]) sync();
         };
-        slider.addEventListener('input', () => apply(fromPosition(model.bounds, Number(slider.value))));
+        // Pointer drags are captured by nearby detents; keyboard arrows are not, or they would stick in the capture zone.
+        slider.addEventListener('input', () => {
+            const position = Number(slider.value);
+            const detent = model.keyboard ? null : captureDetent(model.selected, model.bounds, position);
+            apply(detent ?? fromPosition(model.bounds, position), model.keyboard ? undefined : detent);
+        });
+        slider.addEventListener('keydown', () => { model.keyboard = true; });
+        ['keyup', 'blur'].forEach(type => slider.addEventListener(type, () => { model.keyboard = false; }));
+        ['pointerdown', 'touchstart'].forEach(type => slider.addEventListener(type, () => { model.keyboard = false; }));
         const settle = () => {
             const next = expandedBounds(model.selected, describe(model.selected), model.bounds);
             if (!next) return;
             model.bounds = next;
+            model.landed = null;
             sync();
         };
         ['change', 'pointerup', 'pointercancel', 'touchend', 'keyup'].forEach(type => slider.addEventListener(type, settle));
