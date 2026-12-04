@@ -1,0 +1,115 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const harness = require('./calculator-harness.cjs');
+
+function fakeButton() {
+    const attributes = {}, listeners = [], text = { textContent: '' };
+    return {
+        attributes, text, click() { listeners.forEach(listener => listener()); },
+        addEventListener: (type, listener) => listeners.push(listener),
+        setAttribute: (name, value) => { attributes[name] = value; },
+        querySelector: () => text
+    };
+}
+
+function bindCycle(steps, initial) {
+    const context = vm.createContext({ window: {} });
+    vm.runInContext(fs.readFileSync('main.cycle-toggles.js', 'utf8'), context);
+    const button = fakeButton(), activated = [];
+    let state = initial;
+    const refresh = context.window.OrderSkewCycle.bind(button, {
+        name: 'Units', steps, current: () => state, activate: key => { activated.push(key); state = key; }
+    });
+    return { button, activated, refresh, setState: key => { state = key; } };
+}
+
+test('a cycle button announces the current and next state, then activates the next control', () => {
+    const steps = [['volume', 'Quantity'], ['value', 'Value']];
+    const c = bindCycle(steps, 'volume');
+    assert.equal(c.button.attributes['aria-label'], 'Units: Quantity. Activate to switch to Value.');
+    assert.equal(c.button.text.textContent, 'Quantity');
+    c.button.click();
+    assert.deepEqual(c.activated, ['value']);
+    assert.equal(c.button.attributes['aria-label'], 'Units: Value. Activate to switch to Quantity.');
+    c.button.click();
+    assert.deepEqual(c.activated, ['value', 'volume']);
+});
+
+test('a three-step cycle wraps and external state changes refresh the announcement', () => {
+    const steps = [['buy-only', 'Buy only'], ['buy-sell', 'Buy and sell'], ['sell-only', 'Sell only']];
+    const c = bindCycle(steps, 'sell-only');
+    assert.equal(c.button.attributes['aria-label'], 'Units: Sell only. Activate to switch to Buy only.');
+    c.setState('buy-sell');
+    c.refresh();
+    assert.equal(c.button.attributes['aria-label'], 'Units: Buy and sell. Activate to switch to Sell only.');
+});
+
+test('a missing cycle button is ignored so the desktop-only markup still works', () => {
+    const context = vm.createContext({ window: {} });
+    vm.runInContext(fs.readFileSync('main.cycle-toggles.js', 'utf8'), context);
+    const refresh = context.window.OrderSkewCycle.bind(null, { name: 'x', steps: [['a', 'A']], current: () => 'a', activate() {} });
+    assert.equal(typeof refresh, 'function');
+});
+
+test('every cycle button keeps its underlying controls and ids', () => {
+    const html = fs.readFileSync('index.html', 'utf8');
+    for (const id of ['view-chart', 'view-orders', 'chart-unit-volume', 'chart-unit-value', 'view-cycle', 'chart-unit-cycle', 'chart-mode-cycle'])
+        assert.match(html, new RegExp(`id="${id}"`));
+    for (const id of ['view-cycle', 'chart-unit-cycle', 'chart-mode-cycle'])
+        assert.match(html, new RegExp(`<button id="${id}"[^>]*class="[^"]*cycle-button[^"]*"[^>]*aria-label="[^"]+Activate to switch to`));
+    const events = fs.readFileSync('main.events.chart.js', 'utf8');
+    assert.match(events, /Chart units/);
+    assert.match(fs.readFileSync('main.panels.js', 'utf8'), /name: 'Results view'/);
+});
+
+test('phones show cycle buttons and the two-pane layout shows the segmented controls', () => {
+    const css = fs.readFileSync('workspace.layout.css', 'utf8').replace(/\s+/g, ' ');
+    assert.match(css, /\.view-switch, \.chart-unit \{ display:none; \}/);
+    const twoPane = css.slice(css.indexOf('@media (min-width:981px), (min-width:600px) and (max-height:660px)'));
+    assert.match(twoPane, /\.view-switch, \.chart-unit \{ display:flex; \}/);
+    assert.match(twoPane, /#view-cycle, #chart-unit-cycle \{ display:none; \}/);
+});
+
+test('sell-only prefills an untouched quantity from the buy plan volume', () => {
+    const plan = harness({ startCap: 1000 }, 'buy-sell').calculate();
+    const bought = plan.summary.buyTotalVolume;
+    const { Calculator } = harness();
+    for (const held of ['', '0', '0.0'])
+        assert.equal(Calculator.suggestSellQuantity({ held, previous: null, plan }), String(Number(bought.toPrecision(10))));
+    assert.equal(Calculator.suggestSellQuantity({ held: '12', previous: null, plan }), null);
+    assert.equal(Calculator.suggestSellQuantity({ held: '', previous: null, plan: null }), null);
+});
+
+test('a quantity the app prefilled follows a changed buy plan, but an edited one does not', () => {
+    const { Calculator } = harness();
+    const small = harness({ startCap: 1000 }, 'buy-only').calculate();
+    const large = harness({ startCap: 9000 }, 'buy-only').calculate();
+    const first = Calculator.suggestSellQuantity({ held: '0', previous: null, plan: small });
+    const second = Calculator.suggestSellQuantity({ held: first, previous: first, plan: large });
+    assert.equal(second, String(Number(large.summary.buyTotalVolume.toPrecision(10))));
+    assert.notEqual(second, first);
+    assert.equal(Calculator.suggestSellQuantity({ held: '5', previous: first, plan: large }), null);
+});
+
+test('the starting price is named consistently and the dial label fits its column', () => {
+    const html = fs.readFileSync('index.html', 'utf8');
+    assert.doesNotMatch(html, /[Rr]eference price/);
+    assert.match(html, /<label for="current_price">Starting price<\/label>/);
+    assert.match(html, /<label for="current_price_sell">Starting price<\/label>/);
+    assert.match(fs.readFileSync('main.accessibility.js', 'utf8'), /current_price: 'Starting price',\s+current_price_sell: 'Starting price'/);
+    assert.match(fs.readFileSync('main.mobile-controls.js', 'utf8'), /\['price', 'Starting price', 'current_price'\]/);
+    const css = fs.readFileSync('workspace.mobile-controls.css', 'utf8');
+    assert.match(css, /grid-template-columns:112px minmax\(0,1fr\)/);
+    assert.match(css, /white-space:nowrap/);
+});
+
+test('phone chrome stays compact so the combined chart keeps its room', () => {
+    const responsive = fs.readFileSync('workspace.responsive.css', 'utf8');
+    assert.match(responsive, /\.metrics-grid \{ grid-template-columns:repeat\(3,minmax\(0,1fr\)\); \}/);
+    assert.match(responsive, /body\.buy-only-mode-active \.metrics-grid \{ grid-template-columns:repeat\(4/);
+    assert.match(fs.readFileSync('workspace.layout.css', 'utf8'), /#depth-wrapper \{ flex:1 1 auto; height:auto; min-height:140px; \}/);
+    assert.match(fs.readFileSync('workspace.mobile-controls.css', 'utf8'), /height:110px; padding-block:33px;/);
+    assert.match(fs.readFileSync('main.mobile-workspace.js', 'utf8'), /\+ 16px \+ env\(safe-area-inset-bottom\)/);
+});

@@ -35,7 +35,7 @@
         return stop;
     }
     function buildPicker(picker, select) {
-        return [['amount', 'Capital', 'starting_capital'], ['price', 'Price', 'current_price'],
+        return [['amount', 'Capital', 'starting_capital'], ['price', 'Starting price', 'current_price'],
             ['orders', 'Orders', 'number_of_rungs_input'], ['range', 'Range', 'depth_input'],
             ['skew', 'Skew', 'skew_value'], ['fee', 'Fee', 'fee_value'],
             ['bounds', 'Bounds', 'price_range_mode'], ['spacing', 'Spacing', 'spacing_mode'], ['feetype', 'Fee type', 'fee_type'],

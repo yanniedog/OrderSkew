@@ -12,16 +12,17 @@
     <link rel="stylesheet" href="calculator-assets/tailwind.generated.af494d9db00b.css">
     <link rel="stylesheet" href="calculator-assets/workspace.2f3bc2b1b0a2.css">
     <link rel="stylesheet" href="calculator-assets/workspace.controls.e46b85b6f2f4.css">
-    <link rel="stylesheet" href="calculator-assets/workspace.results.cb255b3e89d4.css">
-    <link rel="stylesheet" href="calculator-assets/workspace.layout.af058b406452.css">
-    <link rel="stylesheet" href="calculator-assets/workspace.responsive.0056b797ac5f.css">
+    <link rel="stylesheet" href="calculator-assets/workspace.results.ae1d8818f9fa.css">
+    <link rel="stylesheet" href="calculator-assets/workspace.layout.858e5f0f6573.css">
+    <link rel="stylesheet" href="calculator-assets/workspace.responsive.d852986a2073.css">
     <link rel="stylesheet" href="calculator-assets/workspace.dialogs.53c75db46751.css">
     <link rel="stylesheet" href="calculator-assets/workspace.session.9ff73bc27f8c.css">
-    <link rel="stylesheet" href="calculator-assets/workspace.mobile-controls.0c4b36384c58.css">
+    <link rel="stylesheet" href="calculator-assets/workspace.mobile-controls.142ccb1c172d.css">
     <link rel="stylesheet" href="calculator-assets/workspace.desktop.1f0b22035027.css">
-    <script src="calculator-assets/main.mobile-workspace.670396463490.js"></script>
+    <script src="calculator-assets/main.mobile-workspace.d4e88aff5075.js"></script>
 </head>
 <body class="theme-light design-overhaul workspace-design">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="icon-cycle" viewBox="0 0 24 24"><path d="M17 3l4 4-4 4M3 11V9a2 2 0 012-2h16M7 21l-4-4 4-4M21 13v2a2 2 0 01-2 2H3"/></symbol></svg>
 <div class="qr-modal" id="how-it-works-modal" style="z-index: 10001;">
 <div class="qr-backdrop" id="how-it-works-backdrop"></div>
 <div class="qr-content guide-shell w-full max-w-4xl p-0 bg-[var(--color-card)] rounded-2xl max-h-[90vh]">
@@ -249,7 +250,7 @@
     <div class="input-wrap"><span class="input-prefix">$</span><input id="starting_capital" type="text" value="50,000" class="form-input has-prefix" inputmode="decimal"></div>
 
 </div><div class="field">
-    <div class="field-label"><label for="current_price">Reference price</label><button type="button" class="helper-tooltip" title="The price used to position your orders. Enter it manually.">?</button></div>
+    <div class="field-label"><label for="current_price">Starting price</label><button type="button" class="helper-tooltip" title="The price of your first order, where the ladder begins. Enter it manually.">?</button></div>
     <div class="input-wrap"><span class="input-prefix">$</span><input id="current_price" type="text" value="100" class="form-input has-prefix" inputmode="decimal"></div>
 
 </div></div>
@@ -258,7 +259,7 @@
     <div class="input-wrap"><input id="existing_quantity" type="number" value="0" class="form-input" min="0" step="any"></div>
 
 </div><div class="field">
-    <div class="field-label"><label for="current_price_sell">Reference price</label></div>
+    <div class="field-label"><label for="current_price_sell">Starting price</label></div>
     <div class="input-wrap"><span class="input-prefix">$</span><input id="current_price_sell" type="text" value="100" class="form-input has-prefix" inputmode="decimal"></div>
 
 </div><div class="field">
@@ -273,7 +274,7 @@
 </div><div id="width-mode-container"><div class="field">
     <div class="field-label"><label for="depth_input">Price range (%)</label></div>
     <div class="input-wrap"><input id="depth_input" type="number" value="20" class="form-input" min="0.1" max="99" step="0.1"></div>
-    <p class="input-helper-text">From the reference price.</p>
+    <p class="input-helper-text">From the starting price.</p>
 </div></div></div>
             <div id="floor-mode-container" class="capital-fields hidden"><div class="buy-only-content"><div class="field">
     <div class="field-label"><label for="buy_floor">Buy range low</label></div>
@@ -295,7 +296,7 @@
             </section>
             <section id="allocation-settings" class="settings-panel" role="tabpanel" aria-labelledby="tab-allocation" hidden>
                 <div class="panel-heading"><p id="allocation-settings-summary" class="panel-caption">Moderate weighting</p></div>
-                <div class="panel-body"><div class="field"><div class="field-label"><label for="skew_value">Capital skew</label><span id="skew_label" class="value-tag">Moderate</span></div><input id="skew_value" class="param-slider" type="range" min="0" max="100" value="50"><div class="range-endpoints"><span>Equal amounts</span><span>More at the far end</span></div><p class="input-helper-text">Increase the skew to allocate more to orders farther from the reference price.</p></div><input id="skew_value_input" type="number" min="0" max="100" value="50" class="hidden"></div>
+                <div class="panel-body"><div class="field"><div class="field-label"><label for="skew_value">Capital skew</label><span id="skew_label" class="value-tag">Moderate</span></div><input id="skew_value" class="param-slider" type="range" min="0" max="100" value="50"><div class="range-endpoints"><span>Equal amounts</span><span>More at the far end</span></div><p class="input-helper-text">Increase the skew to allocate more to orders farther from the starting price.</p></div><input id="skew_value_input" type="number" min="0" max="100" value="50" class="hidden"></div>
             </section>
             <section id="fee-settings" class="settings-panel" role="tabpanel" aria-labelledby="tab-fees" hidden>
                 <div class="panel-heading"><p id="fee-settings-summary" class="panel-caption">0.1% · deducted from orders</p></div>
@@ -319,9 +320,10 @@
             <div class="pane-toolbar">
                 <div class="plan-tag"><label for="plan-asset">Asset</label><input id="plan-asset" class="form-input" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Asset, e.g. BTC"><span id="plan-saved-at" class="plan-saved-at" hidden></span></div>
                 <div id="view-switch" class="segmented-control view-switch" role="group" aria-label="Chart or orders"><button id="view-chart" type="button" class="active" aria-pressed="true">Chart</button><button id="view-orders" type="button" aria-pressed="false">Orders</button></div>
+                <button id="view-cycle" type="button" class="cycle-button" aria-label="Results view: Chart. Activate to switch to Orders."><span class="cycle-text">Chart</span><svg class="mode-cycle-icon" aria-hidden="true"><use href="#icon-cycle"/></svg></button>
             </div>
             <section id="depth-chart-card" class="chart-card" tabindex="-1" aria-label="Order ladder graph">
-                <div class="chart-toolbar"><button id="chart-mode-cycle" type="button" class="chart-legend chart-mode-cycle" aria-label="Trading mode: Buy only. Activate to switch to Buy and sell."><span id="chart-buy-legend" class="buy-only-content"><i class="buy-dot"></i><span id="legend-buy-label">Buy</span></span><span class="sell-only-content"><i class="sell-dot"></i><span id="legend-sell-label">Sell</span></span><span id="mid-price-label" class="subtle-label"></span><svg class="mode-cycle-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4-4 4M3 11V9a2 2 0 012-2h16M7 21l-4-4 4-4M21 13v2a2 2 0 01-2 2H3"/></svg></button><div class="segmented-control chart-unit" role="group" aria-label="Chart units"><button id="chart-unit-volume" class="chart-toggle-btn active" type="button" title="Asset quantity (volume)">Quantity</button><button id="chart-unit-value" class="chart-toggle-btn" type="button" title="Dollar value">Value</button></div></div>
+                <div class="chart-toolbar"><button id="chart-mode-cycle" type="button" class="chart-legend cycle-button chart-mode-cycle" aria-label="Trading mode: Buy only. Activate to switch to Buy and sell."><span id="chart-buy-legend" class="buy-only-content"><i class="buy-dot"></i><span id="legend-buy-label">Buy</span></span><span class="sell-only-content"><i class="sell-dot"></i><span id="legend-sell-label">Sell</span></span><span id="mid-price-label" class="subtle-label"></span><svg class="mode-cycle-icon" aria-hidden="true"><use href="#icon-cycle"/></svg></button><div class="segmented-control chart-unit" role="group" aria-label="Chart units"><button id="chart-unit-volume" class="chart-toggle-btn active" type="button" title="Asset quantity (volume)">Quantity</button><button id="chart-unit-value" class="chart-toggle-btn" type="button" title="Dollar value">Value</button></div><button id="chart-unit-cycle" type="button" class="cycle-button" aria-label="Chart units: Quantity. Activate to switch to Value."><span class="cycle-text">Quantity</span><svg class="mode-cycle-icon" aria-hidden="true"><use href="#icon-cycle"/></svg></button></div>
                 <div id="depth-wrapper" class="d3-chart"><svg id="depth-chart" role="img" aria-label="Order ladder; exact values are in the orders table" width="100%" height="100%"></svg><div id="chart-empty-state" role="status" aria-live="polite" class="outputs-empty-state hidden"></div></div>
                 <div class="chart-footnote"><span id="plan-order-count"></span><span id="plan-range"></span><span id="profit-note" class="profit-note"></span></div>
             </section>
@@ -356,22 +358,23 @@
 <script src="https://d3js.org/d3.v7.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="calculator-assets/app.6943d8d901f9.js"></script>
-<script src="calculator-assets/calculator.plan.977ce21b99b1.js"></script>
+<script src="calculator-assets/calculator.plan.280ad26e9fa8.js"></script>
 <script src="calculator-assets/wizard-questions.c390e9a339ad.js"></script>
 <script src="calculator-assets/wizard.98b64a606c87.js"></script>
 <script src="calculator-assets/charts.89f6de1d1797.js"></script>
 <script src="calculator-assets/charts-how-it-works.ac5b0b2dcf37.js"></script>
 <script src="calculator-assets/main.ui.6a8660cf9cd3.js"></script>
 <script src="calculator-assets/main.config.e3c328518611.js"></script>
-<script src="calculator-assets/main.accessibility.051e86a4b841.js"></script>
-<script src="calculator-assets/main.calculator.0054ab82937a.js"></script>
-<script src="calculator-assets/main.events.chart.222274c3369a.js"></script>
+<script src="calculator-assets/main.accessibility.8cd06a59db28.js"></script>
+<script src="calculator-assets/main.calculator.10a932d14707.js"></script>
+<script src="calculator-assets/main.cycle-toggles.ad00534a1f20.js"></script>
+<script src="calculator-assets/main.events.chart.307136038ab3.js"></script>
 <script src="calculator-assets/main.events.intro.c5e942fe8f98.js"></script>
-<script src="calculator-assets/main.events.workspace.eb6c68c441ed.js"></script>
+<script src="calculator-assets/main.events.workspace.9e61ecc1463e.js"></script>
 <script src="calculator-assets/main.565a517a1e57.js"></script>
 <script src="calculator-assets/main.disclosure.88bba81e5b26.js"></script>
 <script src="calculator-assets/main.session.4127ea2984ff.js"></script>
-<script src="calculator-assets/main.panels.38ac4e49d738.js"></script>
+<script src="calculator-assets/main.panels.1a968e39ce30.js"></script>
 <script src="calculator-assets/main.session.ui.bca24cd3453c.js"></script>
 <details id="mobile-controls" class="mobile-controls" aria-label="Quick plan controls" open>
     <summary>Adjust plan <span id="mobile-controls-status" class="mobile-controls-status" role="status" aria-live="polite">Live</span><button id="desktop-settings-toggle" class="toolbar-button desktop-settings-toggle" type="button" aria-controls="config-column" aria-expanded="false">All settings</button></summary>
@@ -385,7 +388,7 @@
 </details>
 <script src="calculator-assets/main.slider-model.703ff94bde5a.js"></script>
 <script src="calculator-assets/main.desktop-sliders.411a20eb0890.js"></script>
-<script src="calculator-assets/main.mobile-controls.2c2528ba4349.js"></script>
+<script src="calculator-assets/main.mobile-controls.c2d22cc97ada.js"></script>
 <script src="calculator-assets/main.desktop-dock.3c3cafd3b84d.js"></script>
 </body>
 </html>

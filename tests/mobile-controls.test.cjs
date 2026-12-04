@@ -16,7 +16,7 @@ test('parameter changes pulse once, while repeated selection and calculator upda
     assert.deepEqual(pulses, [8, 8]);
     h.context.navigator.vibrate = () => { throw Error('Blocked'); };
     assert.doesNotThrow(() => h.select('price'));
-    assert.equal(h.slider.getAttribute('aria-label'), 'Price');
+    assert.equal(h.slider.getAttribute('aria-label'), 'Starting price');
 });
 
 test('one shared slider switches parameters without altering the plan, then updates live results', () => {
@@ -100,7 +100,7 @@ test('mode-aware picker exposes fixed bounds and switches sell controls to holdi
     h.select('high');
     assert.ok(Number(h.slider.min) > 100);
     h.slide(150);
-    assert.ok(h.State.currentPlanData.sellLadder.every(row => row.price > 100 && row.price < 150));
+    assert.ok(h.State.currentPlanData.sellLadder.every(row => row.price >= 100 && row.price <= 150));
 });
 
 test('external form changes and invalid entries stay authoritative and refresh the shared slider', () => {

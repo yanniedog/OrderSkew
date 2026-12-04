@@ -43,12 +43,14 @@ test('combined wizard applies its percentage to controls, range label and both l
     assert.equal(h.els.currPriceSell.value, '200');
     assert.equal(plan.buyLadder.length, 8);
     assert.equal(plan.sellLadder.length, 8);
-    assert.equal(plan.buyLadder[0].price, 195.375);
-    assert.equal(plan.sellLadder[0].price, 204.625);
+    assert.equal(plan.buyLadder[0].price, 200);
+    assert.equal(plan.sellLadder[0].price, 200);
+    assert.ok(Math.abs(plan.buyLadder.at(-1).price - 126) < 1e-9);
+    assert.ok(Math.abs(plan.sellLadder.at(-1).price - 274) < 1e-9);
 });
 
 for (const [mode, target] of [['buy-only', 100], ['sell-only', 300]]) {
-    test(`${mode} wizard applies its explicit bound and reference price`, () => {
+    test(`${mode} wizard applies its explicit bound and starting price`, () => {
         const h = setup({ trading_mode: mode, starting_capital: 1000, existing_quantity: 10,
             current_price: 200, depth: 50, target_price: target });
         const plan = h.calculate();

@@ -11,7 +11,7 @@
         require(Number.isFinite(C) && C > 0, sellOnly ? 'existing_quantity' : 'starting_capital',
             `${sellOnly ? 'Held Quantity' : 'Initial Capital'} must be a positive number.`);
         require(Number.isFinite(currentPrice) && currentPrice > 0, sellOnly ? 'current_price_sell' : 'current_price',
-            'Initial Asset Price must be a positive number.');
+            'Starting price must be a positive number.');
         require(Number.isInteger(N) && N >= 2 && N <= 50, 'number_of_rungs_input', 'Enter 2 to 50 whole orders.');
         require(Number.isFinite(S) && S >= 0 && S <= 100, 'skew_value', 'Capital Skew must be from 0 to 100.');
         require(Number.isFinite(feeValue) && feeValue >= 0 && (settings.feeType !== 'percent' || feeValue < 100),
@@ -20,12 +20,19 @@
             'existing_avg_price', 'Average Cost Basis must be zero or positive, or left blank.');
         if (rangeMode === 'floor') {
             if (!sellOnly) require(Number.isFinite(bounds.buyPriceEnd) && bounds.buyPriceEnd > 0 && bounds.buyPriceEnd < currentPrice,
-                'buy_floor', 'Buy Range Low must be positive and below Initial Asset Price.');
+                'buy_floor', 'Buy Range Low must be positive and below Starting price.');
             if (!buyOnly) require(Number.isFinite(bounds.sellPriceEnd) && bounds.sellPriceEnd > currentPrice,
-                'sell_ceiling', 'Sell Range High must be above Initial Asset Price.');
+                'sell_ceiling', 'Sell Range High must be above Starting price.');
         } else require(Number.isFinite(depth) && depth >= 0.1 && depth <= 99,
             'depth_input', 'Range must be from 0.1% to 99%.');
         return { isReady: !invalidIds.length, missingIds: [], missingLabels: [], invalidIds, invalidMessages };
+    };
+    // Switching to sell-only offers the volume a buy plan would acquire, unless the user already entered a quantity.
+    // A value this function produced earlier still counts as untouched so it can follow a changed buy plan.
+    Calculator.suggestSellQuantity = ({ held, previous, plan }) => {
+        const untouched = held === '' || Number(held) === 0 || (previous !== null && held === previous);
+        const bought = plan?.summary?.buyTotalVolume;
+        return untouched && bought > 0 ? String(Number(bought.toPrecision(10))) : null;
     };
     window.OrderSkewModules = window.OrderSkewModules || {};
     window.OrderSkewModules.attachCalculatorMethods = (App, els) => {

@@ -3,7 +3,13 @@
     window.OrderSkewBindChartEvents = function (App, els) {
         const chartUnitVolume = document.getElementById('chart-unit-volume');
         const chartUnitValue = document.getElementById('chart-unit-value');
-        const modeCycle = document.getElementById('chart-mode-cycle');
+
+        const refreshUnitCycle = OrderSkewCycle.bind(document.getElementById('chart-unit-cycle'), {
+            name: 'Chart units',
+            steps: [['volume', 'Quantity'], ['value', 'Value']],
+            current: () => State.chartUnitType,
+            activate: type => (type === 'volume' ? chartUnitVolume : chartUnitValue)?.click()
+        });
 
         const updateChartUnitType = (type) => {
             State.chartUnitType = type;
@@ -14,30 +20,24 @@
                 chartUnitValue?.classList.add('active');
                 chartUnitVolume?.classList.remove('active');
             }
+            refreshUnitCycle();
             App.redrawChart();
         };
         if (chartUnitVolume) chartUnitVolume.addEventListener('click', () => updateChartUnitType('volume'));
         if (chartUnitValue) chartUnitValue.addEventListener('click', () => updateChartUnitType('value'));
 
-        const modes = [['buy-only', 'Buy only'], ['buy-sell', 'Buy and sell'], ['sell-only', 'Sell only']];
-        const nextMode = () => modes[(modes.findIndex(([mode]) => mode === State.tradingMode) + 1) % modes.length];
-        const refreshModeCycle = () => {
-            const current = modes.find(([mode]) => mode === State.tradingMode) || modes[0];
-            modeCycle?.setAttribute('aria-label', `Trading mode: ${current[1]}. Activate to switch to ${nextMode()[1]}.`);
-        };
-        if (modeCycle) {
-            modeCycle.addEventListener('click', () => {
-                // The form option owns validation, unsaved-change prompts and the recalculation.
-                document.querySelector(`.mode-dropdown-option[data-mode="${nextMode()[0]}"]`)?.click();
-                refreshModeCycle();
-            });
-            const updateModeLabels = App.updateModeLabels;
-            App.updateModeLabels = (...args) => {
-                const result = updateModeLabels?.(...args);
-                refreshModeCycle();
-                return result;
-            };
+        const refreshModeCycle = OrderSkewCycle.bind(document.getElementById('chart-mode-cycle'), {
+            name: 'Trading mode',
+            steps: [['buy-only', 'Buy only'], ['buy-sell', 'Buy and sell'], ['sell-only', 'Sell only']],
+            current: () => State.tradingMode,
+            // The form option owns validation, unsaved-change prompts and the recalculation.
+            activate: mode => document.querySelector(`.mode-dropdown-option[data-mode="${mode}"]`)?.click()
+        });
+        const updateModeLabels = App.updateModeLabels;
+        App.updateModeLabels = (...args) => {
+            const result = updateModeLabels?.(...args);
             refreshModeCycle();
-        }
+            return result;
+        };
     };
 })();

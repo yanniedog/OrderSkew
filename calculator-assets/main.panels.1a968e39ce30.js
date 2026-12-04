@@ -41,6 +41,12 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    const refreshViewCycle = OrderSkewCycle.bind(field('view-cycle'), {
+        name: 'Results view',
+        steps: [['chart', 'Chart'], ['orders', 'Orders']],
+        current: () => (field('data-tables-card').hidden ? 'chart' : 'orders'),
+        activate: view => (view === 'chart' ? chartButton : ordersButton).click()
+    });
     App.setView = view => {
         const orders = view === 'orders';
         field('depth-chart-card').hidden = orders;
@@ -49,6 +55,7 @@ document.addEventListener('DOMContentLoaded', () => {
             button.classList.toggle('active', view === name);
             button.setAttribute('aria-pressed', String(view === name));
         });
+        refreshViewCycle();
         if (!orders) App.redrawChart();
     };
     chartButton.addEventListener('click', () => App.setView('chart'));

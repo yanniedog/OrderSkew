@@ -8,12 +8,36 @@ test('visible controls determine the plan in both disclosure modes', () => {
     const h = harness({ rungs: 2, rungsInput: 2, skew: 0, feeValue: 0, depth: 40, depthInput: 40 });
     const p = h.calculate();
     assert.equal(p.buyLadder.length, 2);
-    close(p.buyLadder[0].price, 90);
-    close(p.buyLadder[1].price, 70);
+    close(p.buyLadder[0].price, 100);
+    close(p.buyLadder[1].price, 60);
     close(p.buyLadder[0].capital, 25000);
     assert.equal(p.summary.totalFees, 0);
     h.State.mode = 'pro';
     assert.equal(JSON.stringify(h.calculate()), JSON.stringify(p));
+});
+
+for (const spacingMode of ['absolute', 'relative']) {
+    test(`${spacingMode} ladders start exactly at the starting price and end at the range end`, () => {
+        for (const n of [2, 3, 10, 50]) {
+            const p = harness({ rungs: n, rungsInput: n, spacingMode, currPrice: 250, depth: 30, depthInput: 30 }).calculate();
+            close(p.buyLadder[0].price, 250);
+            close(p.sellLadder[0].price, 250);
+            close(p.buyLadder.at(-1).price, 175);
+            close(p.sellLadder.at(-1).price, 325);
+            const buys = p.buyLadder.map(r => r.price), sells = p.sellLadder.map(r => r.price);
+            assert.ok(buys.every((v, i) => i === 0 || v < buys[i - 1]));
+            assert.ok(sells.every((v, i) => i === 0 || v > sells[i - 1]));
+        }
+    });
+}
+
+test('absolute rungs are evenly spaced and relative rungs share one ratio', () => {
+    const abs = harness({ rungs: 5, rungsInput: 5, skew: 0, spacingMode: 'absolute' }).calculate().buyLadder.map(r => r.price);
+    const gaps = abs.slice(1).map((v, i) => abs[i] - v);
+    gaps.forEach(gap => close(gap, gaps[0]));
+    const rel = harness({ rungs: 5, rungsInput: 5, skew: 0, spacingMode: 'relative' }).calculate().buyLadder.map(r => r.price);
+    const ratios = rel.slice(1).map((v, i) => v / rel[i]);
+    ratios.forEach(ratio => close(ratio, ratios[0]));
 });
 
 test('buy-only has no fictional sells, profit, or sell fees', () => {
