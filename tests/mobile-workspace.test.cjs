@@ -134,3 +134,11 @@ test('the mode cycle button label meets the minimum font size', () => {
     const css = fs.readFileSync('workspace.results.css', 'utf8');
     assert.match(css, /\.chart-toolbar \.chart-mode-cycle/);
 });
+
+test('the more-options menu offers a reset that asks to save unsaved plans first', () => {
+    const html = fs.readFileSync('index.html', 'utf8');
+    assert.match(html, /<div id="actions-menu-dropdown"[\s\S]*id="reset-plan-btn"[\s\S]*<\/div>/);
+    const js = fs.readFileSync('main.session.ui.js', 'utf8');
+    assert.match(js, /askToSave\(message, resetPlan, 'Save before resetting\?'\)/);
+    assert.match(js, /App\.applyConfig\(defaults\)/);
+});
