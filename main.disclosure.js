@@ -1,5 +1,5 @@
 /* Verified release cache recovery 2026-09-12: replace immutable URLs previously cached as HTML. */
-// Keep collapsed settings understandable without adding more controls to the page.
+// Keep each settings group's caption and pressed states aligned with current values.
 document.addEventListener('DOMContentLoaded', () => {
     const field = id => document.getElementById(id);
     const value = id => field(id)?.value;
@@ -17,8 +17,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const feeLabel = percent ? `${fee}%` : Utils.fmtCurrDisplay(fee);
         const settlement = value('fee_settlement') === 'external' ? 'paid separately' : 'deducted from orders';
         write('fee-settings-summary', !validFee ? 'Check the fee below' : fee === 0 ? 'No trading fees' : `${feeLabel} · ${settlement}`);
-        const count = field('plan-order-count')?.textContent;
-        write('orders-summary-count', State.currentPlanData ? `${count} · prices, quantities and CSV` : 'Complete your plan to see orders');
         document.querySelectorAll('.range-type-btn, .spacing-mode-btn, .fee-type-btn, .chart-toggle-btn')
             .forEach(button => button.setAttribute('aria-pressed', String(button.classList.contains('active'))));
     };
@@ -38,14 +36,5 @@ document.addEventListener('DOMContentLoaded', () => {
             panel.querySelector('summary').focus();
         }
     }));
-    // In-page navigation should reveal the table it points to, including direct links.
-    const revealOrders = () => {
-        if (location.hash === '#data-tables-card') field('data-tables-card').open = true;
-    };
-    document.querySelector('a[href="#data-tables-card"]')?.addEventListener('click', () => {
-        field('data-tables-card').open = true;
-    });
-    window.addEventListener('hashchange', revealOrders);
-    revealOrders();
     updateSummaries();
 });

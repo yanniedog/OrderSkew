@@ -15,10 +15,6 @@
             if (window.OrderSkewBindChartEvents) window.OrderSkewBindChartEvents(App, els);
             if (window.OrderSkewBindIntroEvents) window.OrderSkewBindIntroEvents(App, els);
 
-            // Mode Switch
-            if (els.modeSimple) els.modeSimple.addEventListener('click', () => App.setMode('simple'));
-            if (els.modePro) els.modePro.addEventListener('click', () => App.setMode('pro'));
-
             // Fees Toggle
             if (els.showFeesToggle) {
                 els.showFeesToggle.addEventListener('change', () => {
@@ -278,91 +274,11 @@
                 itemSelector: '[data-menu-close-on-click]',
             });
 
-            // Quick Save Menu Toggle
-            const quickSaveMenuBtn = document.getElementById('quick-save-menu-btn');
-            const quickSaveMenuDropdown = document.getElementById('quick-save-menu-dropdown');
-            setupMenuToggle({
-                buttonEl: quickSaveMenuBtn,
-                dropdownEl: quickSaveMenuDropdown,
-                itemSelector: '[data-menu-close-on-click]',
-            });
-
-            // Links Menu Toggle
-            const linksMenuBtn = document.getElementById('links-menu-btn');
-            const linksMenuDropdown = document.getElementById('links-menu-dropdown');
-            setupMenuToggle({
-                buttonEl: linksMenuBtn,
-                dropdownEl: linksMenuDropdown,
-                itemSelector: '[data-menu-close-on-click]',
-            });
-            
-            // Hamburger Menu Toggle
-            const menuToggleBtn = document.getElementById('menu-toggle-btn');
-            const menuDropdown = document.getElementById('menu-dropdown');
-            const menuIcon = document.getElementById('menu-icon');
-            const menuCloseIcon = document.getElementById('menu-close-icon');
-            
-            if (menuToggleBtn && menuDropdown) {
-                const toggleMenu = () => {
-                    const isOpen = menuDropdown.classList.contains('opacity-100');
-                    if (isOpen) {
-                        menuDropdown.classList.remove('opacity-100', 'visible');
-                        menuDropdown.classList.add('opacity-0', 'invisible');
-                        menuIcon.classList.remove('hidden');
-                        menuCloseIcon.classList.add('hidden');
-                    } else {
-                        menuDropdown.classList.remove('opacity-0', 'invisible');
-                        menuDropdown.classList.add('opacity-100', 'visible');
-                        menuIcon.classList.add('hidden');
-                        menuCloseIcon.classList.remove('hidden');
-                    }
-                };
-                
-                menuToggleBtn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    toggleMenu();
-                });
-                
-                // Close menu when clicking outside
-                document.addEventListener('click', (e) => {
-                    if (!menuDropdown.contains(e.target) && !menuToggleBtn.contains(e.target)) {
-                        if (menuDropdown.classList.contains('opacity-100')) {
-                            toggleMenu();
-                        }
-                    }
-                });
-                
-                // Close menu when clicking on menu items (except theme toggle which needs to stay open)
-                const menuItems = menuDropdown.querySelectorAll('a, button');
-                menuItems.forEach(item => {
-                    if (item.id !== 'theme-toggle-btn' && item.id !== 'sol-btn') {
-                        item.addEventListener('click', () => {
-                            if (menuDropdown.classList.contains('opacity-100')) {
-                                toggleMenu();
-                            }
-                        });
-                    }
-                });
-            }
-            
-            // Advanced Mode Toggle
-            const advancedModeToggle = document.getElementById('advanced-mode-toggle');
-            if (advancedModeToggle) {
-                advancedModeToggle.addEventListener('click', App.toggleAdvancedMode);
-            }
-            
             const downloadBtn = document.getElementById('download-csv-btn');
-            const saveConfigBtn = document.getElementById('save-config-btn');
-            const loadConfigFile = document.getElementById('load-config-file');
             if (downloadBtn) downloadBtn.addEventListener('click', App.exportCSV);
-            if (saveConfigBtn) saveConfigBtn.addEventListener('click', App.saveConfig);
-            if (loadConfigFile) loadConfigFile.addEventListener('change', App.loadConfig);
-
-            const quickSaveConfigBtn = document.getElementById('quick-save-config-btn');
             const quickLoadConfigFile = document.getElementById('quick-load-config-file');
-            if (quickSaveConfigBtn) quickSaveConfigBtn.addEventListener('click', App.saveConfig);
             if (quickLoadConfigFile) quickLoadConfigFile.addEventListener('change', App.loadConfig);
-            
+
             // QR Modal and donation addresses
             const DONATION_ADDRESSES = {
                 sol: 'F6mjNXKBKzjmKTK1Z9cWabFHZYtxMg8rojuNuppX2EG1',
@@ -413,48 +329,14 @@
                 });
             }
 
-            // Video Modal with lazy loading (accessible from main screen header)
-            const videoIframe = els.videoModal?.querySelector('iframe');
-            const videoSrc = videoIframe?.dataset.src || videoIframe?.src || '';
-            const toggleVideo = (show) => {
-                els.videoModal?.classList.toggle('open', show);
-                if (videoIframe) videoIframe.src = show ? videoSrc : '';
-            };
-            const openVideo = (e) => {
-                if (e) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                }
-                if (els.videoModal) toggleVideo(true);
-            };
-            if (els.videoBtn) els.videoBtn.addEventListener('click', openVideo);
-            [els.videoBackdrop, els.videoClose].forEach(el => {
-                if (el) {
-                    el.addEventListener('click', (e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        toggleVideo(false);
-                    });
-                }
-            });
-
             // Global Escape key handler
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape') {
                     if (els.qrModal?.classList.contains('open')) toggleModal(false);
-                    if (els.videoModal?.classList.contains('open')) toggleVideo(false);
                     if (window._orderSkewToggleHowItWorks) window._orderSkewToggleHowItWorks(false);
                 }
             });
 
-            // Sticky Footer
-            if(els.stickyBtn) {
-                els.stickyBtn.addEventListener('click', () => {
-                    if (els.stickyDetails) els.stickyDetails.classList.toggle('hidden');
-                    if (els.stickyChevron) els.stickyChevron.classList.toggle('rotate-180');
-                });
-            }
-            
             // Make helper tooltips clickable
             const helperTooltips = document.querySelectorAll('.helper-tooltip');
             helperTooltips.forEach(tooltipBtn => {

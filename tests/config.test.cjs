@@ -61,10 +61,15 @@ test('a downloaded configuration restores the complete calculated plan in a fres
     h.context.Event = class { constructor(type) { this.type = type; } };
     h.context.document = { getElementById: () => ({ click() {} }) };
     h.context.alert = message => { throw Error(message); };
+    h.context.CustomEvent = class { constructor(type, init) { this.type = type; this.detail = init?.detail; } };
+    const events = [];
+    h.context.window.dispatchEvent = event => events.push(event);
     h.App.setTradingMode = mode => { h.State.tradingMode = mode; };
     h.context.window.OrderSkewModules.attachConfigMethods(h.App, h.els);
     const input = { files: [{ size: text.length, text: async () => text }], value: 'settings.json' };
     await h.App.loadConfig({ target: input });
+    assert.deepEqual(events.map(event => event.type), ['orderskew:loaded']);
+    assert.deepEqual({ ...events[0].detail }, { asset: '', savedAt: null });
     assert.equal(h.State.tradingMode, 'sell-only');
     assert.equal(h.els.currPriceSell.value, '100');
     assert.equal(input.value, '');

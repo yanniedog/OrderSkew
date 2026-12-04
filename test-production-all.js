@@ -45,7 +45,7 @@ async function request(url, redirect = 'follow', method = 'GET') {
 async function checkCalculator(origin) {
   const response = await request(origin + '/');
   assert.equal(response.status, 200, `${origin}: calculator must be available`);
-  assert.match(response.body, /Build your trading plan/);
+  assert.match(response.body, /Trading Plan Calculator/);
   assert.doesNotMatch(response.body, /(?:href|src)=["']\/?(?:tools|pages)\//i);
   assert.equal(validateAssetSet(expected, extractCalculatorAssets(response.body)), null);
   console.log(`PASS: ${origin} calculator availability, navigation and current asset references`);

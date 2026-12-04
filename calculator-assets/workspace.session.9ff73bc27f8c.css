@@ -1,0 +1,24 @@
+/* Save and unsaved-change dialogs. */
+.session-dialog {
+    width:min(440px,calc(100vw - 32px));
+    padding:24px;
+    color:var(--color-text);
+    background:var(--color-card);
+    border:1px solid var(--color-border-strong);
+    border-radius:12px;
+    box-shadow:0 16px 48px #0004;
+}
+
+.session-dialog::backdrop { background:#0008; }
+.session-dialog h2 { margin-bottom:8px; }
+.session-dialog label { display:block; margin-bottom:8px; font-size:16px; font-weight:600; }
+.dialog-copy { margin:0 0 16px; color:var(--color-text-secondary); font-size:16px; }
+.dialog-filename { margin:8px 0 0; color:var(--color-text-muted); font:14px var(--font-mono); overflow-wrap:anywhere; }
+.dialog-error { margin:8px 0 0; color:var(--color-invalid); font-size:14px; font-weight:600; }
+.dialog-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; margin-top:20px; }
+.dialog-actions button { min-height:44px; padding:8px 16px; border-radius:7px; font-size:16px; font-weight:650; }
+
+@media(max-width:440px) {
+    .dialog-actions { flex-direction:column-reverse; }
+    .dialog-actions button { width:100%; }
+}

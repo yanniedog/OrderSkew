@@ -10,56 +10,17 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="calculator-assets/tailwind.generated.af494d9db00b.css">
-    <link rel="stylesheet" href="calculator-assets/workspace.b792dcf64130.css">
-    <link rel="stylesheet" href="calculator-assets/workspace.controls.ff76a6c9d7ff.css">
-    <link rel="stylesheet" href="calculator-assets/workspace.results.3c33c7f99acb.css">
-    <link rel="stylesheet" href="calculator-assets/workspace.responsive.38cf33b70711.css">
-    <link rel="stylesheet" href="calculator-assets/workspace.dialogs.cc7079b6d0c5.css">
-    <link rel="stylesheet" href="calculator-assets/workspace.mobile-controls.df679b1ff23a.css">
-    <script src="calculator-assets/main.mobile-workspace.095eec8b5315.js"></script>
+    <link rel="stylesheet" href="calculator-assets/workspace.2f3bc2b1b0a2.css">
+    <link rel="stylesheet" href="calculator-assets/workspace.controls.ca6d240a20ac.css">
+    <link rel="stylesheet" href="calculator-assets/workspace.results.0462e77ea873.css">
+    <link rel="stylesheet" href="calculator-assets/workspace.layout.845f37906fe4.css">
+    <link rel="stylesheet" href="calculator-assets/workspace.responsive.83e448b76062.css">
+    <link rel="stylesheet" href="calculator-assets/workspace.dialogs.53c75db46751.css">
+    <link rel="stylesheet" href="calculator-assets/workspace.session.9ff73bc27f8c.css">
+    <link rel="stylesheet" href="calculator-assets/workspace.mobile-controls.2660c86422c0.css">
+    <script src="calculator-assets/main.mobile-workspace.3a1bf3ac1736.js"></script>
 </head>
 <body class="theme-light design-overhaul workspace-design">
-<div class="fixed inset-0 z-[9999] bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center transition-opacity duration-500 overflow-hidden" id="intro-layer">
-<!-- Animated Background Pattern -->
-<div class="absolute inset-0 overflow-hidden">
-<div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-cyan-900/20 via-transparent to-transparent"></div>
-<div class="absolute top-0 left-0 w-full h-full">
-<div class="absolute top-1/4 left-1/4 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl animate-pulse"></div>
-<div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl animate-pulse" style="animation-delay: 1s;"></div>
-</div>
-</div>
-<!-- Content -->
-<div class="relative z-20 text-center space-y-8 animate-fade-in px-4 max-w-2xl">
-<div class="space-y-3">
-<h1 class="text-5xl md:text-7xl font-bold font-solana text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-400 to-cyan-300 drop-shadow-lg tracking-tight">
-                    ORDER SKEW
-                </h1>
-<div class="h-1 w-40 mx-auto bg-gradient-to-r from-transparent via-cyan-400 to-transparent rounded-full"></div>
-<p class="text-cyan-200/80 text-sm tracking-[0.3em] uppercase font-light">Trading Plan Calculator</p>
-</div>
-<p class="text-gray-300 text-lg md:text-xl tracking-wide font-light max-w-lg mx-auto leading-relaxed">
-                Create smart <span class="text-red-400 font-medium">buy</span> and <span class="text-green-400 font-medium">sell</span> ladders<br/>
-<span class="text-gray-400 text-base">with customizable allocation strategies</span>
-</p>
-<div class="flex flex-col items-center gap-5 sm:gap-6 pt-6 w-full px-4 sm:px-0">
-<button class="group relative w-full sm:w-auto px-10 sm:px-14 py-4 sm:py-5 bg-gradient-to-r from-cyan-500 to-blue-500 overflow-hidden rounded-xl text-white font-bold tracking-wide uppercase shadow-xl shadow-cyan-500/25 hover:shadow-cyan-500/40 transition-all duration-300 hover:scale-105 active:scale-95 text-base sm:text-lg" id="enter-app-btn">
-<span class="relative z-10 flex items-center justify-center gap-2">
-<span>Start Planning</span>
-<svg class="w-5 h-5 sm:w-6 sm:h-6 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M13 7l5 5m0 0l-5 5m5-5H6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
-</span>
-</button>
-<div class="flex flex-wrap items-center justify-center gap-4 sm:gap-5 w-full max-w-md">
-<button class="flex items-center gap-2.5 sm:gap-3 px-7 sm:px-8 py-3.5 sm:py-4 rounded-xl bg-white/10 hover:bg-white/20 border-2 border-white/20 hover:border-white/40 text-white font-semibold text-base sm:text-lg transition-all duration-300 hover:scale-105 active:scale-95 shadow-lg hover:shadow-xl" id="intro-how-it-works" type="button">
-<svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-<span>How It Works</span>
-</button>
-</div>
-<button class="text-gray-400 hover:text-gray-300 active:text-gray-200 transition-colors text-xs sm:text-sm py-1 mt-1 opacity-70 hover:opacity-100" id="skip-to-customize-btn">
-                    Skip to customization
-                </button>
-</div>
-</div>
-</div>
 <div class="qr-modal" id="how-it-works-modal" style="z-index: 10001;">
 <div class="qr-backdrop" id="how-it-works-backdrop"></div>
 <div class="qr-content guide-shell w-full max-w-4xl p-0 bg-[var(--color-card)] rounded-2xl max-h-[90vh]">
@@ -247,64 +208,36 @@
 <button class="btn-secondary w-full py-3 sm:py-2.5 rounded-lg text-sm font-medium hover:bg-[var(--color-border)] active:scale-[0.98] transition-all" id="qr-close">Close</button>
 </div>
 </div>
-<div class="qr-modal" id="video-modal" style="z-index: 10002;">
-<div class="qr-backdrop" id="video-backdrop"></div>
-<div class="qr-content w-full max-w-3xl p-0 bg-black overflow-hidden flex flex-col" style="max-width: 600px;">
-<div class="relative pb-[56.25%] h-0">
-<iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="" class="absolute top-0 left-0 w-full h-full" data-src="https://www.youtube.com/embed/LPaAtWphx2U" frameborder="0" loading="lazy" title="Order Skew Tutorial"></iframe>
-</div>
-<button class="w-full py-3.5 sm:py-3 text-sm font-medium bg-[var(--color-card)] text-[var(--color-text)] hover:bg-[var(--color-border)] active:scale-[0.98] transition-all" id="video-close">Close Tutorial</button>
-</div>
-</div>
 <div id="app" class="workspace">
     <header class="workspace-header">
-        <a class="wordmark" href="/" aria-label="OrderSkew home"><span class="brand-symbol"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h5M4 14h9M4 9h13M4 4h16"/></svg></span>OrderSkew<span class="brand-divider"></span><span class="brand-descriptor">Trading workspace</span></a>
+        <span class="wordmark"><span class="brand-symbol"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h5M4 14h9M4 9h13M4 4h16"/></svg></span>OrderSkew</span>
         <nav class="header-actions" aria-label="Calculator actions">
-
+            <button id="open-plan-btn" class="toolbar-button" type="button" aria-label="Open a saved plan"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg><span>Open</span></button>
+            <input accept=".json" class="hidden" id="quick-load-config-file" type="file" aria-label="Open a saved plan">
+            <button id="quick-save-config-btn" class="toolbar-button save-button" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><path d="M7 3v6h10M7 21v-8h10v8"/></svg><span>Save</span></button>
             <div class="menu-anchor">
-                <button id="quick-save-menu-btn" class="toolbar-button save-button" aria-label="Save or load a plan" title="Save or load a plan"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><path d="M7 3v6h10M7 21v-8h10v8"/></svg><span>Save plan</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
-                <div class="workspace-menu opacity-0 invisible" id="quick-save-menu-dropdown">
-<div class="py-1">
-<button class="w-full flex items-center gap-3 px-4 py-2.5 sm:py-2 text-sm text-[var(--color-text)] hover:bg-[var(--color-card-alt)] active:bg-[var(--color-border)] transition-colors text-left" data-menu-close-on-click="" id="quick-save-config-btn" type="button">
-<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-<span>Download plan</span>
-</button>
-<label class="w-full flex items-center gap-3 px-4 py-2.5 sm:py-2 text-sm text-[var(--color-text)] hover:bg-[var(--color-card-alt)] active:bg-[var(--color-border)] transition-colors cursor-pointer" data-menu-close-on-click="">
-<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-<span>Open saved plan</span>
-<input accept=".json" class="hidden" id="quick-load-config-file" type="file"/>
-</label>
-</div>
-</div>
-            </div>
-            <div class="menu-anchor">
-                <button id="actions-menu-btn" class="toolbar-button icon-button" aria-label="Actions Menu" title="More options"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button>
+                <button id="actions-menu-btn" class="toolbar-button icon-button" type="button" aria-label="More options" aria-haspopup="true" aria-expanded="false" title="More options"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button>
                 <div id="actions-menu-dropdown" class="workspace-menu opacity-0 invisible">
-<button id="how-it-works-btn" class="menu-item" title="How It Works"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 015 .5c0 1.5-2.5 1.5-2.5 3M12 16h.01"/></svg><span>Guide</span></button>
-                    <button aria-label="Toggle Theme" class="w-full flex items-center gap-3 px-4 py-2.5 sm:py-2 text-sm text-[var(--color-text)] hover:bg-[var(--color-card-alt)] active:bg-[var(--color-border)] transition-colors text-left" id="theme-toggle-btn">
-<svg class="w-4 h-4 hidden" fill="none" id="icon-sun" stroke="currentColor" viewbox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
-<svg class="w-4 h-4" fill="none" id="icon-moon" stroke="currentColor" viewbox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
-<span id="theme-toggle-text">Dark Mode</span>
-</button>
-                    <button id="video-btn" class="menu-item" title="Watch Tutorial"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l11 7-11 7z"/></svg><span>Watch tutorial</span></button>
-                    <a class="menu-item" href="https://github.com/yanniedog/OrderSkew" target="_blank" rel="noopener">Source on GitHub</a>
+                    <button id="start-over-btn" class="menu-item" type="button" data-menu-close-on-click><span>Guided setup</span></button>
+                    <button id="how-it-works-btn" class="menu-item" type="button" data-menu-close-on-click><span>Guide</span></button>
+                    <button id="theme-toggle-btn" class="menu-item" type="button" aria-label="Toggle theme"><svg class="hidden" id="icon-sun" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="5"/></svg><svg class="hidden" id="icon-moon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span id="theme-toggle-text">Dark mode</span></button>
+                    <button id="sol-btn" class="menu-item" type="button" data-menu-close-on-click title="Donate SOL"><span>Donate</span></button>
                     <a class="menu-item" href="https://discord.gg/Vv39PvPDkp" target="_blank" rel="noopener">Community</a>
-                    <button class="w-full flex items-center gap-3 px-4 py-2.5 sm:py-2 text-sm text-[var(--color-text)] hover:bg-[var(--color-card-alt)] active:bg-[var(--color-border)] transition-colors text-left" data-menu-close-on-click="" id="sol-btn" title="Donate SOL">
-<svg class="w-4 h-4" fill="currentColor" viewbox="0 0 397.7 311.7"><path d="M64.6 237.9c2.4-2.4 5.7-3.8 9.2-3.8h317.4c5.8 0 8.7 7 4.6 11.1l-62.7 62.7c-2.4 2.4-5.7 3.8-9.2 3.8H6.5c-5.8 0-8.7-7-4.6-11.1l62.7-62.7z"></path><path d="M64.6 3.8C67.1 1.4 70.4 0 73.8 0h317.4c5.8 0 8.7 7 4.6 11.1l-62.7 62.7c-2.4 2.4-5.7 3.8-9.2 3.8H6.5c-5.8 0-8.7-7-4.6-11.1L64.6 3.8z"></path><path d="M333.1 120.1c-2.4-2.4-5.7-3.8-9.2-3.8H6.5c-5.8 0-8.7 7 4.6 11.1l62.7 62.7c2.4 2.4 5.7 3.8 9.2 3.8h317.4c5.8 0 8.7-7 4.6-11.1l-62.7-62.7z"></path></svg>
-<span>Donate SOL</span>
-</button>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="page-heading"><div><h1>Build your trading plan.</h1><p class="page-description">Set your starting point. Explore the result. Refine when you need to.</p></div><span class="local-status"><span></span>Calculated in your browser</span></div>
-    <nav class="mobile-jump-nav" aria-label="Workspace sections"><a href="#depth-chart-card">Graph</a><a href="#config-column">Settings</a><a href="#data-tables-card">Orders</a></nav>
     <main id="main-content-grid" class="app-layout-grid">
         <aside id="config-column" class="controls-column" aria-label="Plan settings">
-    <form id="trading-plan-form" onsubmit="return false;">
-        <section class="control-section strategy-section">
-            <div class="section-heading"><h2>Set up your plan</h2></div>
-            <div id="mode-selector-dropdown" class="mode-segments" role="group" aria-label="Trading mode">
+            <div id="settings-tabs" class="settings-tabs" role="tablist" aria-label="Setting groups">
+            <button id="tab-plan" class="settings-tab" type="button" role="tab" data-panel="plan-settings" aria-controls="plan-settings" aria-selected="true" tabindex="0">Plan</button>
+            <button id="tab-range" class="settings-tab" type="button" role="tab" data-panel="range-settings" aria-controls="range-settings" aria-selected="false" tabindex="-1">Range</button>
+            <button id="tab-allocation" class="settings-tab" type="button" role="tab" data-panel="allocation-settings" aria-controls="allocation-settings" aria-selected="false" tabindex="-1">Allocation</button>
+            <button id="tab-fees" class="settings-tab" type="button" role="tab" data-panel="fee-settings" aria-controls="fee-settings" aria-selected="false" tabindex="-1">Fees</button>
+            </div>
+            <form id="trading-plan-form" onsubmit="return false;">
+            <section id="plan-settings" class="settings-panel" role="tabpanel" aria-labelledby="tab-plan">
+                            <div id="mode-selector-dropdown" class="mode-segments" role="group" aria-label="Trading mode">
                 <button type="button" class="mode-dropdown-option" data-mode="buy-only" aria-pressed="true">Buy only</button>
                 <button type="button" class="mode-dropdown-option" data-mode="sell-only" aria-pressed="false">Sell only</button>
                 <button type="button" class="mode-dropdown-option" data-mode="buy-sell" aria-pressed="false">Buy + sell</button>
@@ -351,80 +284,93 @@
 </div></div></div>
             <input id="number_of_rungs" type="range" min="2" max="50" value="10" class="hidden"><span id="number_of_rungs_display" class="hidden">10</span>
             <input id="depth" type="range" min="0.1" max="99" step="0.1" value="20" class="hidden"><span id="depth_display_label" class="hidden">20</span>
-            <div class="setup-help"><span>Updates as you edit.</span><button type="button" id="start-over-btn" class="text-button">Guided setup</button></div>
-        </section>
-        <section class="refinements" aria-labelledby="refinements-heading">
-            <h3 id="refinements-heading">Fine-tune your plan</h3>
-            <details id="range-settings" class="settings-disclosure">
-    <summary><span class="disclosure-text"><span class="disclosure-title">Range &amp; spacing</span><span id="range-settings-summary" class="disclosure-caption">Percentage · equal price steps</span></span><svg class="disclosure-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 9l6 6 6-6"/></svg></summary>
-    <div class="disclosure-content"><div class="field"><span class="standalone-label" id="range-type-label">Set the range using</span><div class="segmented-control" role="group" aria-labelledby="range-type-label"><button id="price_range_width" type="button" class="range-type-btn active" data-value="width">Percentage</button><button id="price_range_floor" type="button" class="range-type-btn" data-value="floor">Fixed prices</button></div></div>
+            </section>
+            <section id="range-settings" class="settings-panel" role="tabpanel" aria-labelledby="tab-range" hidden>
+                <div class="panel-heading"><p id="range-settings-summary" class="panel-caption">Percentage · equal price steps</p></div>
+                <div class="panel-body"><div class="field"><span class="standalone-label" id="range-type-label">Set the range using</span><div class="segmented-control" role="group" aria-labelledby="range-type-label"><button id="price_range_width" type="button" class="range-type-btn active" data-value="width">Percentage</button><button id="price_range_floor" type="button" class="range-type-btn" data-value="floor">Fixed prices</button></div></div>
 <div class="field"><span class="standalone-label" id="spacing-type-label">Space prices by</span><div class="segmented-control" role="group" aria-labelledby="spacing-type-label"><button id="spacing_mode_absolute" type="button" class="spacing-mode-btn active" data-value="absolute">Equal amounts</button><button id="spacing_mode_relative" type="button" class="spacing-mode-btn" data-value="relative">Equal % steps</button></div></div>
 <input id="price_range_mode" type="hidden" value="width"><input id="spacing_mode" type="hidden" value="absolute"></div>
-</details>
-            <details id="allocation-settings" class="settings-disclosure">
-    <summary><span class="disclosure-text"><span class="disclosure-title">Allocation</span><span id="allocation-settings-summary" class="disclosure-caption">Moderate weighting</span></span><svg class="disclosure-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 9l6 6 6-6"/></svg></summary>
-    <div class="disclosure-content"><div class="field"><div class="field-label"><label for="skew_value">Capital skew</label><span id="skew_label" class="value-tag">Moderate</span></div><input id="skew_value" type="range" min="0" max="100" value="50"><div class="range-endpoints"><span>Equal amounts</span><span>More at the far end</span></div><p class="input-helper-text">Increase the skew to allocate more to orders farther from the reference price.</p></div><input id="skew_value_input" type="number" min="0" max="100" value="50" class="hidden"></div>
-</details>
-            <details id="fee-settings" class="settings-disclosure">
-    <summary><span class="disclosure-text"><span class="disclosure-title">Fees</span><span id="fee-settings-summary" class="disclosure-caption">0.1% · deducted from orders</span></span><svg class="disclosure-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 9l6 6 6-6"/></svg></summary>
-    <div class="disclosure-content"><div class="field"><label for="fee_value" class="standalone-label">Fee per order</label><div class="fee-input-row"><div class="segmented-control fee-type" role="group" aria-label="Fee type"><button id="fee_type_percent" type="button" class="fee-type-btn active" data-value="percent">%</button><button id="fee_type_fixed" type="button" class="fee-type-btn" data-value="fixed">$</button></div><div class="input-wrap"><span id="fee_dollar_prefix" class="input-prefix hidden">$</span><input id="fee_value" type="number" value="0.1" min="0" step="0.01" class="form-input"></div></div><input id="fee_type" type="hidden" value="percent"></div>
+            </section>
+            <section id="allocation-settings" class="settings-panel" role="tabpanel" aria-labelledby="tab-allocation" hidden>
+                <div class="panel-heading"><p id="allocation-settings-summary" class="panel-caption">Moderate weighting</p></div>
+                <div class="panel-body"><div class="field"><div class="field-label"><label for="skew_value">Capital skew</label><span id="skew_label" class="value-tag">Moderate</span></div><input id="skew_value" type="range" min="0" max="100" value="50"><div class="range-endpoints"><span>Equal amounts</span><span>More at the far end</span></div><p class="input-helper-text">Increase the skew to allocate more to orders farther from the reference price.</p></div><input id="skew_value_input" type="number" min="0" max="100" value="50" class="hidden"></div>
+            </section>
+            <section id="fee-settings" class="settings-panel" role="tabpanel" aria-labelledby="tab-fees" hidden>
+                <div class="panel-heading"><p id="fee-settings-summary" class="panel-caption">0.1% · deducted from orders</p></div>
+                <div class="panel-body"><div class="field"><label for="fee_value" class="standalone-label">Fee per order</label><div class="fee-input-row"><div class="segmented-control fee-type" role="group" aria-label="Fee type"><button id="fee_type_percent" type="button" class="fee-type-btn active" data-value="percent">%</button><button id="fee_type_fixed" type="button" class="fee-type-btn" data-value="fixed">$</button></div><div class="input-wrap"><span id="fee_dollar_prefix" class="input-prefix hidden">$</span><input id="fee_value" type="number" value="0.1" min="0" step="0.01" class="form-input"></div></div><input id="fee_type" type="hidden" value="percent"></div>
 <div class="field"><label for="fee_settlement" class="standalone-label">Pay fees</label><select id="fee_settlement" class="form-input"><option value="netted">Deduct from each order</option><option value="external">From separate funds</option></select></div></div>
-</details>
-        </section>
-        <input type="checkbox" id="sell_only_mode" class="hidden"><input type="checkbox" id="advanced-mode-toggle" class="hidden">
-    </form>
-</aside>
+            </section>
+                <input type="checkbox" id="sell_only_mode" class="hidden">
+            </form>
+        </aside>
         <div id="graph-column" class="viz-column">
             <section id="chart-summary-overlay" class="plan-overview" aria-label="Plan overview">
-                <div class="overview-heading"><h2>Your plan</h2><span id="plan-order-count" class="subtle-label"></span></div>
                 <div class="metrics-grid">
                     <div class="metric"><p id="plan-primary-label">Buy order value</p><strong id="plan-primary-value">—</strong></div>
                     <div class="metric"><p>Asset quantity</p><strong id="chart-summary-total-quantity">—</strong></div>
                     <div class="metric"><p id="plan-average-label">Average entry</p><strong id="plan-average-value">—</strong></div>
                     <div class="metric"><p>Total fees</p><strong id="chart-summary-total-fees">—</strong></div>
+                    <div class="metric sell-only-content"><p>Net profit</p><strong id="chart-summary-net-profit">—</strong></div>
+                    <div class="metric sell-only-content"><p>Return</p><strong id="chart-summary-roi">—</strong></div>
                 </div>
-                <div class="profit-strip sell-only-content"><div><span>Net profit</span><strong id="chart-summary-net-profit">—</strong></div><div><span>Return</span><strong id="chart-summary-roi">—</strong></div></div>
-                <p id="profit-note" class="profit-note"></p>
             </section>
+            <div class="pane-toolbar">
+                <div class="plan-tag"><label for="plan-asset">Asset</label><input id="plan-asset" class="form-input" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="BTC, AAPL"><span id="plan-saved-at" class="plan-saved-at" hidden></span></div>
+                <div id="view-switch" class="segmented-control view-switch" role="group" aria-label="Chart or orders"><button id="view-chart" type="button" class="active" aria-pressed="true">Chart</button><button id="view-orders" type="button" aria-pressed="false">Orders</button></div>
+            </div>
             <section id="depth-chart-card" class="chart-card" tabindex="-1" aria-label="Order ladder graph">
-                <nav class="mobile-setting-shortcuts" aria-label="Quick settings">
-                    <a href="#config-column">Mode</a><a href="#range-settings" data-mobile-setting>Range</a><a href="#fee-settings" data-mobile-setting>Fees</a>
-                </nav>
-                <div class="chart-heading"><div><h2>Order ladder</h2><p class="subtle-label">Your orders across the price range</p></div></div>
                 <div class="chart-toolbar"><details class="view-settings chart-settings"><summary>Chart options <svg class="disclosure-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 9l6 6 6-6"/></svg></summary><div class="view-settings-content"><div class="segmented-control chart-unit"><button id="chart-unit-volume" class="chart-toggle-btn active" type="button" title="Asset quantity (volume)">Quantity</button><button id="chart-unit-value" class="chart-toggle-btn" type="button" title="Dollar value">Value</button></div><div id="chart-display-options" class="chart-display-options"><label><input id="chart-show-bars" type="checkbox" checked>Orders</label><label><input id="chart-show-cumulative" type="checkbox" checked>Cumulative</label></div></div></details><div id="chart-legend" class="chart-legend"><span id="chart-buy-legend" class="buy-only-content"><i class="buy-dot"></i><span id="legend-buy-label">Buy</span></span><span class="sell-only-content"><i class="sell-dot"></i><span id="legend-sell-label">Sell</span></span><span id="mid-price-label" class="subtle-label"></span></div></div>
-                <div id="depth-wrapper" class="d3-chart"><svg id="depth-chart" role="img" aria-label="Order ladder; exact values are in the orders table below" width="100%" height="100%"></svg><div id="chart-empty-state" role="status" aria-live="polite" class="outputs-empty-state hidden"></div></div>
-                <div class="chart-footnote"><span>Each bar is one order. Shading shows the running total.</span><span id="plan-range"></span></div>
+                <div id="depth-wrapper" class="d3-chart"><svg id="depth-chart" role="img" aria-label="Order ladder; exact values are in the orders table" width="100%" height="100%"></svg><div id="chart-empty-state" role="status" aria-live="polite" class="outputs-empty-state hidden"></div></div>
+                <div class="chart-footnote"><span id="plan-order-count"></span><span id="plan-range"></span><span id="profit-note" class="profit-note"></span></div>
             </section>
-            <details id="data-tables-card" class="table-card orders-disclosure"><summary class="orders-summary"><span class="disclosure-text"><span class="disclosure-title">Order details</span><span id="orders-summary-count" class="disclosure-caption">Prices, quantities and export</span></span><span class="disclosure-action"><span class="when-closed">View orders</span><span class="when-open">Hide orders</span><svg class="disclosure-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 9l6 6 6-6"/></svg></span></summary>
-                <div class="table-heading"><h2>Orders</h2><button id="download-csv-btn" type="button" class="toolbar-button export-button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-4-4l4 4 4-4M4 16v5h16v-5"/></svg><span>Export CSV</span></button></div>
-                <div class="table-controls"><div id="table-tabs" class="table-tab-strip"><button id="tab-buy" type="button" class="table-tab-btn buy-only-content"><span id="tab-buy-label">Buy Orders</span></button><button id="tab-sell" type="button" class="table-tab-btn sell-only-content"><span id="tab-sell-label">Sell Orders</span></button></div><details class="view-settings table-settings"><summary>Table options <svg class="disclosure-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 9l6 6 6-6"/></svg></summary><div class="view-settings-content"><div id="table-options" class="table-options"><label><input id="show-fees-toggle" type="checkbox">Show fees</label><label>Copy decimals <input id="copy-decimal-places" type="number" min="0" max="8" value="8" class="form-input compact-input"></label></div></div></details></div>
+            <section id="data-tables-card" class="table-card" aria-label="Orders" hidden>
+                <div class="table-controls"><div id="table-tabs" class="table-tab-strip"><button id="tab-buy" type="button" class="table-tab-btn buy-only-content"><span id="tab-buy-label">Buy Orders</span></button><button id="tab-sell" type="button" class="table-tab-btn sell-only-content"><span id="tab-sell-label">Sell Orders</span></button></div><details class="view-settings table-settings"><summary>Table options <svg class="disclosure-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 9l6 6 6-6"/></svg></summary><div class="view-settings-content"><div id="table-options" class="table-options"><label><input id="show-fees-toggle" type="checkbox">Show fees</label><label>Copy decimals <input id="copy-decimal-places" type="number" min="0" max="8" value="8" class="form-input compact-input"></label></div></div></details><button id="download-csv-btn" type="button" class="toolbar-button export-button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-4-4l4 4 4-4M4 16v5h16v-5"/></svg><span>Export CSV</span></button></div>
                 <div class="table-scroll" role="region" aria-label="Order tables" tabindex="0"><div id="panel-buy" class=""><table><thead><tr><th scope="col">#</th><th scope="col">Price</th><th scope="col">Quantity</th><th scope="col">Order value</th><th class="fee-col hidden" scope="col">Fee</th><th id="buy-table-last-col" scope="col">Avg Price</th></tr></thead><tbody id="buy-ladder-body"></tbody></table></div><div id="panel-sell" class="hidden"><table><thead><tr><th scope="col">#</th><th scope="col">Price</th><th scope="col">Quantity</th><th scope="col">Order value</th><th class="fee-col hidden" scope="col">Fee</th><th id="sell-table-last-col" scope="col">Profit</th></tr></thead><tbody id="sell-ladder-body"></tbody></table></div></div>
-                <p id="table-help" class="table-help">Select any price or quantity to copy it. Swipe or scroll the table for more columns.</p>
-            </details>
+                <p id="table-help" class="table-help">Select a price or quantity to copy it.</p>
+            </section>
         </div>
     </main>
-    <footer class="workspace-footer"><span>OrderSkew</span><span>Prices entered manually. Review your plan before placing orders.</span></footer>
+    <footer class="workspace-footer"><span>OrderSkew</span><span>Prices entered manually. Calculated in your browser. Review your plan before placing orders.</span></footer>
 </div>
+<dialog id="save-dialog" class="session-dialog" aria-labelledby="save-dialog-title">
+    <form method="dialog" id="save-dialog-form">
+        <h2 id="save-dialog-title">Save plan</h2>
+        <p class="dialog-copy">Which stock or crypto asset is this plan for? The asset and the current date and time are saved in the file and its name.</p>
+        <label for="save-asset">Asset</label>
+        <input id="save-asset" class="form-input" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="e.g. BTC, AAPL">
+        <p id="save-filename" class="dialog-filename" aria-live="polite"></p>
+        <p id="save-error" class="dialog-error" role="alert" hidden></p>
+        <div class="dialog-actions"><button id="save-cancel" type="button" class="btn-secondary">Cancel</button><button id="save-confirm" type="submit" class="btn-primary">Save file</button></div>
+    </form>
+</dialog>
+<dialog id="unsaved-dialog" class="session-dialog" aria-labelledby="unsaved-dialog-title">
+    <form method="dialog">
+        <h2 id="unsaved-dialog-title">Save before changing?</h2>
+        <p id="unsaved-message" class="dialog-copy"></p>
+        <div class="dialog-actions"><button id="unsaved-save" type="button" class="btn-primary">Save plan</button><button id="unsaved-continue" type="button" class="btn-secondary">Continue without saving</button></div>
+    </form>
+</dialog>
 <div id="tooltip" class="tooltip"></div><div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="https://d3js.org/d3.v7.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="calculator-assets/app.6943d8d901f9.js"></script>
 <script src="calculator-assets/calculator.plan.977ce21b99b1.js"></script>
 <script src="calculator-assets/wizard-questions.c390e9a339ad.js"></script>
-<script src="calculator-assets/wizard.cf75d2e1c2eb.js"></script>
+<script src="calculator-assets/wizard.98b64a606c87.js"></script>
 <script src="calculator-assets/charts.73c9f434df0f.js"></script>
 <script src="calculator-assets/charts-how-it-works.ac5b0b2dcf37.js"></script>
-<script src="calculator-assets/main.navigation.b97581f73a71.js"></script>
-<script src="calculator-assets/main.ui.bbf57a82bfde.js"></script>
-<script src="calculator-assets/main.config.c4f4349d21b6.js"></script>
+<script src="calculator-assets/main.ui.c7f3d7dac2ca.js"></script>
+<script src="calculator-assets/main.config.3c3c083c2644.js"></script>
 <script src="calculator-assets/main.accessibility.051e86a4b841.js"></script>
 <script src="calculator-assets/main.calculator.0054ab82937a.js"></script>
 <script src="calculator-assets/main.events.chart.3109a22a79c8.js"></script>
-<script src="calculator-assets/main.events.intro.601f6e41c967.js"></script>
-<script src="calculator-assets/main.events.workspace.b7a9e2e49ceb.js"></script>
-<script src="calculator-assets/main.664578807c2e.js"></script>
-<script src="calculator-assets/main.disclosure.01c31ab5ef8a.js"></script>
-<script src="calculator-assets/fix-vscode-links.04b0e7cf2561.js"></script>
+<script src="calculator-assets/main.events.intro.c5e942fe8f98.js"></script>
+<script src="calculator-assets/main.events.workspace.eb6c68c441ed.js"></script>
+<script src="calculator-assets/main.565a517a1e57.js"></script>
+<script src="calculator-assets/main.disclosure.88bba81e5b26.js"></script>
+<script src="calculator-assets/main.session.4127ea2984ff.js"></script>
+<script src="calculator-assets/main.panels.c9673bb289c3.js"></script>
+<script src="calculator-assets/main.session.ui.892aaa99b54b.js"></script>
 <details id="mobile-controls" class="mobile-controls" aria-label="Quick plan controls" open>
     <summary>Adjust plan <span id="mobile-controls-status" class="mobile-controls-status" role="status" aria-live="polite">Live</span></summary>
     <div class="mobile-control-dock">

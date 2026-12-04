@@ -63,15 +63,6 @@
     color:var(--color-text);
 }
 
-#video-modal .qr-content {
-    width:min(900px,100%);
-}
-
-#video-modal iframe {
-    width:100%;
-    aspect-ratio:16/9;
-}
-
 .btn-primary,.btn-secondary {
     min-height:44px;
     border-radius:6px;
@@ -404,49 +395,6 @@
 #wizard-next { background:var(--color-primary); color:var(--color-card); box-shadow:none; }
 #wizard-back { background:var(--color-card-alt); color:var(--color-text); }
 #setup-wizard button:focus-visible { outline:2px solid var(--color-primary); outline-offset:3px; box-shadow:none; }
-
-#intro-layer {
-    background:var(--color-bg);
-    color:var(--color-text);
-}
-
-#intro-layer>.absolute {
-    display:none;
-}
-
-#intro-layer h1 {
-    color:var(--color-text);
-    background:none;
-    -webkit-text-fill-color:currentColor;
-    font-family:var(--font-body);
-    font-size:52px;
-    letter-spacing:-2px;
-}
-
-#intro-layer p {
-    color:var(--color-text-secondary);
-}
-
-#intro-layer .h-1 {
-    display:none;
-}
-
-#enter-app-btn {
-    color:var(--color-card);
-    background:var(--color-primary);
-    border-radius:7px;
-    box-shadow:none;
-    text-transform:none;
-    letter-spacing:0;
-}
-
-#intro-how-it-works {
-    color:var(--color-primary);
-    border:1px solid var(--color-border-strong);
-    background:var(--color-card);
-    border-radius:7px;
-    box-shadow:none;
-}
 
 @media(max-width:560px) {
     .qr-modal,#setup-wizard {
