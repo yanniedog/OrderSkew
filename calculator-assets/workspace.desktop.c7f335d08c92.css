@@ -1,0 +1,59 @@
+/* Desktop: one calm, slider-first panel. Each setting is label + small typed box on top, one large slider below. */
+@media (min-width:981px), (min-width:600px) and (max-height:660px) {
+    #main-content-grid { grid-template-columns:clamp(400px,38%,460px) minmax(0,1fr); }
+    #config-column { gap:8px; padding:16px 20px 20px; overflow-y:auto; overscroll-behavior:contain; scrollbar-gutter:stable; }
+    .settings-tabs { display:none; }
+    .settings-panel[hidden] { display:block !important; }
+    .settings-panel { padding-top:22px; }
+    .settings-panel:first-of-type { padding-top:0; }
+    .settings-panel::before {
+        display:block; margin-bottom:14px; font-size:15px; font-weight:700;
+        color:var(--color-text-secondary);
+    }
+    #plan-settings::before { content:'Plan'; }
+    #range-settings::before { content:'Range'; }
+    #allocation-settings::before { content:'Allocation'; }
+    #fee-settings::before { content:'Fees'; }
+    .panel-heading,.input-helper-text,.range-endpoints { display:none; }
+
+    .capital-fields,.ladder-fields { display:flex; flex-direction:column; gap:6px; }
+    #mode-selector-dropdown { margin-bottom:16px; }
+    #floor-mode-container { gap:6px; }
+    .settings-panel .field { margin:0 0 18px; }
+    .settings-panel .field:has(.param-slider) {
+        display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:4px 12px;
+    }
+    .settings-panel .field:has(.param-slider) > .field-label,
+    .settings-panel .field:has(.param-slider) > .standalone-label { grid-column:1; grid-row:1; margin:0; min-height:0; }
+    .settings-panel .field:has(.param-slider) > .param-slider { grid-column:1 / -1; grid-row:2; }
+    .settings-panel .field:has(.param-slider) > .input-wrap { grid-column:2; grid-row:1; }
+    .settings-panel .field:has(.param-slider):not(:has(.input-wrap)) > .param-slider { grid-column:1 / -1; grid-row:2; }
+    .settings-panel .field:has(> .fee-input-row) { grid-template-columns:minmax(0,1fr) auto; }
+    .settings-panel .field:has(> .fee-input-row) > .fee-input-row { grid-column:2; grid-row:1; display:flex; gap:8px; align-items:center; }
+    .settings-panel .field:has(> .fee-input-row) > .param-slider { grid-column:1 / -1; grid-row:2; }
+    #fee-settings .fee-input-row .input-wrap { width:96px; }
+    #fee-settings .fee-input-row .fee-type { flex:none; }
+    #fee-settings .fee-input-row .fee-type button { min-height:44px; padding:8px 10px; }
+    .settings-panel .field:has(.param-slider) .helper-tooltip { display:none; }
+    .settings-panel .field:has(#skew_value) > .field-label { display:contents; }
+    .settings-panel .field:has(#skew_value) .field-label label { grid-column:1; grid-row:1; }
+    .settings-panel .field:has(#skew_value) .value-tag { grid-column:2; grid-row:1; justify-self:end; }
+    .settings-panel .field:has(#skew_value) > .param-slider { grid-column:1 / -1; grid-row:2; }
+    .settings-panel .field:has(.param-slider) .form-input {
+        width:104px; min-height:44px; padding:8px 10px; font-size:15px;
+        background:var(--color-card-alt); text-align:right;
+    }
+    .settings-panel .field:has(.param-slider) .input-prefix { left:10px; font-size:15px; }
+    .settings-panel .field:has(.param-slider) .form-input.has-prefix { padding-left:24px; }
+
+    #range-settings .panel-body { display:flex; flex-direction:column; gap:14px; }
+    #range-settings .panel-body > .field { margin:0; }
+    #range-settings .standalone-label { display:block; margin-bottom:8px; font-size:16px; }
+    #range-settings .segmented-control { padding:4px; gap:4px; }
+    #range-settings .segmented-control button { min-height:48px; padding:10px 8px; font-size:15px; }
+    #fee-settings .panel-body .field { margin-bottom:18px; }
+
+    input[type=range].param-slider { height:60px; margin:0; padding:0; }
+    input[type=range].param-slider[aria-invalid=true] { outline:2px solid var(--color-invalid); outline-offset:2px; border-radius:8px; }
+    input[type=range]#skew_value { height:60px; margin:0; padding:0; }
+}
