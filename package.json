@@ -4,6 +4,14 @@
   "scripts": {
     "assets:calculator": "node scripts/update-calculator-assets.cjs",
     "test:calculator": "node scripts/update-calculator-assets.cjs --check && node --test tests/*.test.cjs",
-    "test:production:all": "node test-production-all.js"
+    "test:production:all": "node test-production-all.js",
+    "wait-for-bots": "node scripts/wait_for_bots.mjs",
+    "pr:bot-feedback-check": "node scripts/pr-bot-feedback-check.mjs",
+    "pr:bot-feedback-audit": "node scripts/pr-bot-feedback-check.mjs --audit-merged --limit 20",
+    "pr:gates:check": "node scripts/pr-gates-check.mjs",
+    "pr:arm-and-park": "node scripts/pr-arm-and-park.mjs",
+    "pr:merge": "node scripts/pr-merge.mjs",
+    "branch-protection:apply": "node scripts/apply-required-checks.cjs",
+    "repo-merge-settings:apply": "node scripts/apply-repo-merge-settings.mjs"
   }
 }

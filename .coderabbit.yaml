@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+reviews:
+  profile: assertive
+  high_level_summary: false
+  review_status: true
+  poem: false
+  enable_prompt_for_ai_agents: false
+  finishing_touches:
+    docstrings:
+      enabled: false
+  pre_merge_checks:
+    docstrings:
+      mode: "off"
+  auto_review:
+    enabled: true
+    drafts: false
+    # One final-head review avoids quota churn from reviewing every synchronize.
+    auto_incremental_review: false
+    ignore_usernames:
+      - "dependabot[bot]"
+      - "github-actions[bot]"
+  # Review every source, test, configuration and automation surface. Generated
+  # content-hashed copies under calculator-assets/ are reviewed through their
+  # root sources; dependencies, caches and binary assets stay excluded.
+  path_filters:
+    - "AGENTS.md"
+    - "README.md"
+    - "WORKFLOW.md"
+    - "package.json"
+    - ".coderabbit.yaml"
+    - ".cursor/**"
+    - ".github/**"
+    - "docs/**"
+    - "functions/**"
+    - "scripts/**"
+    - "tests/**"
+    - "*.js"
+    - "*.css"
+    - "*.html"
+    - "_headers"
+    - "_redirects"
+    - "!tailwind.generated.css"
+    - "!calculator-assets/**"
+    - "!**/node_modules/**"
+    - "!**/.wrangler/**"
+    - "!**/*.{jpg,png}"
+  path_instructions:
+    - path: ".github/**"
+      instructions: |
+        Treat workflows as production code. Check event-to-PR-head SHA attachment,
+        permissions, fork and secret boundaries, concurrency cancellation, required
+        check liveness, protected-branch writes, rate limits and noisy failure modes.
+    - path: "scripts/**"
+      instructions: |
+        Check command failures, retries, idempotency, stale branch state, destructive
+        operations, GitHub API pagination, bot identity matching and exit-code contracts.
+    - path: "main*.js"
+      instructions: |
+        Calculator interactions must stay instant. Check accounting accuracy, validation,
+        accessibility, mobile and desktop behaviour, and that generated asset hashes are
+        refreshed with npm run assets:calculator.
+    - path: "tests/**"
+      instructions: |
+        Check that tests exercise reachable regressions with meaningful assertions and
+        do not merely snapshot implementation details or hide asynchronous failures.
