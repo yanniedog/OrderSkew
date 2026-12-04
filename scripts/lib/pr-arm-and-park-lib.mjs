@@ -87,9 +87,12 @@ export function progressionAutoMergeSucceeded(progression) {
 }
 
 export function armAndParkOnce(prNumber, opts = {}) {
+  const evaluate = opts.evaluateGates || evaluateGates;
+  const progress = opts.progressPullRequest || progressPullRequest;
+  const fetchMeta = opts.fetchPrMergeMeta || fetchPrMergeMeta;
   let meta;
   try {
-    meta = fetchPrMergeMeta(prNumber);
+    meta = fetchMeta(prNumber);
   } catch (error) {
     return { mode: 'error', error: error.message, autoMergeArmed: false };
   }
@@ -108,10 +111,27 @@ export function armAndParkOnce(prNumber, opts = {}) {
     };
   }
 
+  // Evaluate merge gates before arming: auto-merge must never be armed
+  // while CI, bot-feedback, or other gates are still failing/settling.
+  // Pre-arm mode skips the auto-merge and branch-fresh gates, which the
+  // progression step below resolves itself (arm + sync).
+  const preArmGates = evaluate(prNumber, { preArm: true });
+  const preArm = classifyWorkMode(preArmGates);
+  if (preArm.mode !== 'ready' && !opts.dryRun) {
+    return {
+      mode: preArm.mode,
+      progression: null,
+      gates: preArmGates,
+      classification: preArm,
+      baseGuard,
+      autoMergeArmed: false,
+    };
+  }
+
   let progression = null;
   let progressionError = null;
   try {
-    progression = progressPullRequest(prNumber, {
+    progression = progress(prNumber, {
       dryRun: Boolean(opts.dryRun),
       syncBranch: !opts.skipSync,
       enableAuto: !opts.skipArm,
@@ -123,7 +143,7 @@ export function armAndParkOnce(prNumber, opts = {}) {
 
   let postProgress = null;
   try {
-    postProgress = fetchPrMergeMeta(prNumber, { requireOpen: false });
+    postProgress = fetchMeta(prNumber, { requireOpen: false });
   } catch {
     // Gate evaluation below reports a hard API/auth failure if the PR is still open.
   }
@@ -182,10 +202,10 @@ export function armAndParkOnce(prNumber, opts = {}) {
     };
   }
 
-  const gates = evaluateGates(prNumber);
+  const gates = evaluate(prNumber);
   let refreshed = postProgress || meta;
   try {
-    refreshed = fetchPrMergeMeta(prNumber, { requireOpen: false });
+    refreshed = fetchMeta(prNumber, { requireOpen: false });
   } catch {
     // The progression result still proves whether the arm command succeeded.
   }

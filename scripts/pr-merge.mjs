@@ -35,7 +35,7 @@ function main() {
 Default merge: ${mergeCommandLine('<n>')}
 Flags: ${PR_MERGE_FLAGS.join(' ')}
 
-Runs npm run pr:gates:check first and refuses to arm auto-merge unless it exits 0.`);
+Runs npm run pr:gates:check --pre-arm first (all gates except auto-merge/branch-fresh, which arming itself resolves) and refuses to arm auto-merge unless it exits 0.`);
     process.exit(0);
   }
   if (!hasGh()) {

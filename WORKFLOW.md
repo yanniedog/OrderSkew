@@ -55,8 +55,9 @@ required. Required conversation resolution supplies the native backstop.
 npm run pr:arm-and-park -- --pr <n>
 ```
 
-This one-shot command verifies the PR targets the default branch, syncs when
-safe, arms squash auto-merge with head-branch deletion, and classifies:
+This one-shot command verifies the PR targets the default branch, evaluates
+merge gates, and only when they pass syncs when safe and arms squash
+auto-merge with head-branch deletion; it then classifies:
 
 - exit 0 — gates green;
 - exit 2 — CI is still settling; keep ownership without polling;

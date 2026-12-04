@@ -14,7 +14,7 @@ import { isBotNoise } from './lib/bot-noise.mjs';
 import { readReviewActivity } from './lib/pr-review-activity.mjs';
 import { reviewActivityEvents } from './lib/bot-wait-presence.mjs';
 import { fetchReviewHistory } from './lib/pr-review-history.mjs';
-import { execSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as sleepMs } from 'node:timers/promises';
@@ -34,9 +34,9 @@ const QUIET_WINDOW_SEC = Number(process.env.BOT_WAIT_QUIET_SEC || 90);
 const MIN_WAIT_SEC = Number(process.env.BOT_WAIT_MIN_SEC || 60);
 const MAX_WAIT_MIN = Number(process.env.BOT_WAIT_MAX_MIN || 28);
 
-function sh(cmd) {
+function sh(file, args) {
   try {
-    return execSync(cmd, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    return execFileSync(file, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
   } catch {
     return '';
   }
@@ -64,11 +64,11 @@ function hasGh() {
 }
 
 function repoRoot() {
-  return sh('git rev-parse --show-toplevel') || process.cwd();
+  return sh('git', ['rev-parse', '--show-toplevel']) || process.cwd();
 }
 
 function currentBranch() {
-  return sh('git rev-parse --abbrev-ref HEAD');
+  return sh('git', ['rev-parse', '--abbrev-ref', 'HEAD']);
 }
 
 function isTopicBranch(b) {

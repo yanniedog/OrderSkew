@@ -31,6 +31,7 @@ export function parseGateArgs(argv) {
     json: false,
     quiet: false,
     skipFeedbackPlan: false,
+    preArm: false,
     timeoutMin: normalizePositiveNumber(
       process.env.PR_GATES_WATCH_MAX_MIN,
       DEFAULT_TIMEOUT_MIN,
@@ -45,6 +46,7 @@ export function parseGateArgs(argv) {
     else if (a === '--json') out.json = true;
     else if (a === '--quiet' || a === '-q') out.quiet = true;
     else if (a === '--skip-feedback-plan') out.skipFeedbackPlan = true;
+    else if (a === '--pre-arm') out.preArm = true;
     else if (a === '--pr' && argv[i + 1]) out.pr = Number(argv[++i]);
     else if (a.startsWith('--pr=')) out.pr = Number(a.slice(5));
     else if (a === '--timeout-min' && argv[i + 1]) {
@@ -330,14 +332,20 @@ export function evaluateGates(prNumber, options = {}) {
     };
   }
 
+  // Pre-arm evaluation (before enabling auto-merge): auto-merge and
+  // branch-fresh are resolved by the arming/sync step itself, so requiring
+  // them up front would deadlock. Everything else must already pass.
+  const preArm = Boolean(options.preArm);
   let branchFresh = { id: 'branch-fresh', pass: true, skipped: true };
   let autoMergeGate = { id: 'auto-merge', pass: true, skipped: true };
-  try {
-    const meta = fetchPrMergeMeta(prNumber);
-    branchFresh = gateBranchFreshMeta(meta);
-    autoMergeGate = gateAutoMergeEnabled(meta);
-  } catch (e) {
-    branchFresh = { id: 'branch-fresh', pass: false, detail: e.message };
+  if (!preArm) {
+    try {
+      const meta = fetchPrMergeMeta(prNumber);
+      branchFresh = gateBranchFreshMeta(meta);
+      autoMergeGate = gateAutoMergeEnabled(meta);
+    } catch (e) {
+      branchFresh = { id: 'branch-fresh', pass: false, detail: e.message };
+    }
   }
 
   const ci = gateCiRequired(prNumber);
