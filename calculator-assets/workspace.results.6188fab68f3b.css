@@ -20,9 +20,8 @@
 
 .metrics-grid {
     display:grid;
-    grid-auto-flow:column;
-    grid-auto-columns:minmax(0,1fr);
-    gap:12px;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));
+    gap:8px 12px;
 }
 
 .metric {
@@ -37,9 +36,7 @@
     font-size:14px;
     color:var(--color-text-muted);
     margin:0 0 4px;
-    white-space:nowrap;
-    overflow:hidden;
-    text-overflow:ellipsis;
+    overflow-wrap:anywhere;
 }
 
 .metric strong {
@@ -68,7 +65,8 @@
 }
 
 .chart-unit {
-    width:100%;
+    flex:none;
+    width:auto;
 }
 
 .chart-unit button {
@@ -81,10 +79,25 @@
     display:flex;
     justify-content:space-between;
     align-items:center;
-    flex-wrap:wrap;
     gap:12px;
     flex:none;
 }
+
+.chart-mode-cycle {
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    min-height:44px;
+    padding:0 12px;
+    color:var(--color-text);
+    background:var(--color-card-alt);
+    border:1px solid var(--color-border);
+    border-radius:8px;
+    font:600 16px var(--font-body);
+    cursor:pointer;
+}
+.chart-mode-cycle:hover { border-color:var(--color-primary); }
+.mode-cycle-icon { width:18px; height:18px; flex:none; color:var(--color-text-muted); }
 
 .chart-legend {
     display:flex;
@@ -400,9 +413,6 @@ tbody tr:last-child:has(td:only-child:empty) {
     visibility:visible;
 }
 
-.chart-settings { order:2; }
-.chart-legend { order:1; }
-.chart-display-options { flex-direction:column; align-items:flex-start; gap:12px; font-size:16px; }
 .chart-legend .subtle-label { display:none; }
 .table-card table { min-width:620px; }
 .table-options { font-size:16px; }
