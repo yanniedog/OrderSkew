@@ -107,9 +107,23 @@ test('the starting price is named consistently and the dial label fits its colum
 
 test('phone chrome stays compact so the combined chart keeps its room', () => {
     const responsive = fs.readFileSync('workspace.responsive.css', 'utf8');
-    assert.match(responsive, /\.metrics-grid \{ grid-template-columns:repeat\(3,minmax\(0,1fr\)\); \}/);
-    assert.match(responsive, /body\.buy-only-mode-active \.metrics-grid \{ grid-template-columns:repeat\(4/);
+    assert.match(responsive, /\.metrics-grid \{ grid-template-columns:repeat\(4,minmax\(0,1fr\)\); \}/);
+    assert.match(responsive, /body:not\(\.buy-only-mode-active\) \.metrics-grid \{ grid-template-columns:repeat\(4,auto\); \}/);
+    assert.match(responsive, /body:not\(\.buy-only-mode-active\) \.metric-detail \{ display:none; \}/);
     assert.match(fs.readFileSync('workspace.layout.css', 'utf8'), /#depth-wrapper \{ flex:1 1 auto; height:auto; min-height:140px; \}/);
     assert.match(fs.readFileSync('workspace.mobile-controls.css', 'utf8'), /height:110px; padding-block:33px;/);
     assert.match(fs.readFileSync('main.mobile-workspace.js', 'utf8'), /\+ 16px \+ env\(safe-area-inset-bottom\)/);
+});
+
+test('phones keep the stats on one row and move chart commentary out of the chart view', () => {
+    const html = fs.readFileSync('index.html', 'utf8');
+    const responsive = fs.readFileSync('workspace.responsive.css', 'utf8');
+    const ui = fs.readFileSync('main.ui.js', 'utf8');
+    assert.match(html, /class="metric metric-detail"><p><span class="metric-full">Asset quantity/);
+    assert.match(html, /class="metric metric-detail"><p><span class="metric-full">Total fees/);
+    assert.match(responsive, /@media\(max-width:700px\) \{[\s\S]*\.chart-footnote \{ display:none; \}/);
+    assert.match(html, /id="orders-summary-quantity"/);
+    assert.match(ui, /'orders-summary-fees': Utils\.fmtCurrDisplay\(s\.totalFees\)/);
+    assert.match(html, /Projected profit assumes every order fills and includes all trading fees\./);
+    assert.match(html, /Sell-only plans need an Average Cost Basis\./);
 });
