@@ -65,6 +65,15 @@
         }
         return { min, max, step };
     }
+    // Wider scale for a value pinned at a soft end of the slider; null when mid-range or at a true bound.
+    function expandedBounds(control, value, bounds) {
+        if (!bounds || !Number.isFinite(value) || BINARY[control.name]) return null;
+        const next = limits(control, value);
+        const top = bounds.min + Math.floor((bounds.max - bounds.min) / bounds.step + 1e-9) * bounds.step;
+        const atMax = value >= top - bounds.step / 2 && next.max > bounds.max;
+        const atMin = value <= bounds.min + bounds.step / 2 && next.min < bounds.min;
+        return atMax || atMin ? next : null;
+    }
     function displayValue(control, value) {
         if (!Number.isFinite(value) || field(control.sourceId).value.trim() === '') return 'Check input';
         const text = Number(value.toPrecision(8)).toLocaleString(undefined, { maximumSignificantDigits: 8 });
@@ -104,6 +113,6 @@
     }
     window.OrderSkewSliderModel = {
         BINARY, BINARY_OPTION_IDS, MAJOR_DIVISIONS, SELECT_PULSE_MS, MAJOR_PULSE_MS,
-        describe, limits, displayValue, pulse, crossesMajorInterval, boundsKey, writeValue,
+        describe, limits, expandedBounds, displayValue, pulse, crossesMajorInterval, boundsKey, writeValue,
     };
 }

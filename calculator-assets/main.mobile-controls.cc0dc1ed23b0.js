@@ -1,7 +1,7 @@
 // Mobile shortcuts use the full form events and validation as the source of truth.
 {
     const field = id => document.getElementById(id);
-    const { BINARY, BINARY_OPTION_IDS, SELECT_PULSE_MS, MAJOR_PULSE_MS, describe, limits, displayValue,
+    const { BINARY, BINARY_OPTION_IDS, SELECT_PULSE_MS, MAJOR_PULSE_MS, describe, limits, expandedBounds, displayValue,
         pulse, crossesMajorInterval, boundsKey, writeValue } = window.OrderSkewSliderModel;
     function bindStepButton(button, step) {
         let timer, activePointer;
@@ -122,6 +122,13 @@
             if (BINARY[model.selected.name]) sync();
         };
         slider.addEventListener('input', () => apply(Number(slider.value)));
+        const settle = () => {
+            const next = expandedBounds(model.selected, describe(model.selected), model.bounds);
+            if (!next) return;
+            model.bounds = next;
+            sync();
+        };
+        ['change', 'pointerup', 'pointercancel', 'touchend', 'keyup'].forEach(type => slider.addEventListener(type, settle));
         [-1, 1].forEach(direction => stops.push(bindStepButton(field(direction < 0 ? 'mobile-step-down' : 'mobile-step-up'), () => {
             const value = describe(model.selected);
             const fine = limits(model.selected, value);
