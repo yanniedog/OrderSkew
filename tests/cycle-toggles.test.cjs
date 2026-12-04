@@ -125,3 +125,16 @@ test('phone chrome stays compact and the chart keeps one mode-independent size',
     assert.match(charts, /const compact = !!window\.matchMedia\?\.\('\(max-width:700px\)'\)\.matches;/);
     assert.match(charts, /if \(!compact\) \{\s+svg\.append\("text"\)/);
 });
+
+test('phones keep the stats on one row and move chart commentary out of the chart view', () => {
+    const html = fs.readFileSync('index.html', 'utf8');
+    const responsive = fs.readFileSync('workspace.responsive.css', 'utf8');
+    const ui = fs.readFileSync('main.ui.js', 'utf8');
+    assert.match(html, /class="metric metric-detail"><p><span class="metric-full">Asset quantity/);
+    assert.match(html, /class="metric metric-detail"><p><span class="metric-full">Total fees/);
+    assert.match(responsive, /@media\(max-width:700px\) \{[\s\S]*\.chart-footnote \{ display:none; \}/);
+    assert.match(html, /id="orders-summary-quantity"/);
+    assert.match(ui, /'orders-summary-fees': Utils\.fmtCurrDisplay\(s\.totalFees\)/);
+    assert.match(html, /Projected profit assumes every order fills and includes all trading fees\./);
+    assert.match(html, /Sell-only plans need an Average Cost Basis\./);
+});

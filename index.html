@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="calculator-assets/workspace.controls.e46b85b6f2f4.css">
     <link rel="stylesheet" href="calculator-assets/workspace.results.5f4e9dc49240.css">
     <link rel="stylesheet" href="calculator-assets/workspace.layout.d12588c8bbf8.css">
-    <link rel="stylesheet" href="calculator-assets/workspace.responsive.031f7940c157.css">
+    <link rel="stylesheet" href="calculator-assets/workspace.responsive.7f61df02777f.css">
     <link rel="stylesheet" href="calculator-assets/workspace.dialogs.53c75db46751.css">
     <link rel="stylesheet" href="calculator-assets/workspace.session.9ff73bc27f8c.css">
     <link rel="stylesheet" href="calculator-assets/workspace.mobile-controls.323f427d7213.css">
@@ -110,6 +110,8 @@
 <div class="guide-detail-content">
 <ul class="guide-risk-list">
 <li>Confirm total capital and fees before sizing up.</li>
+<li>Projected profit assumes every order fills and includes all trading fees.</li>
+<li>Buy-only plans show no profit until you add an exit price. Sell-only plans need an Average Cost Basis.</li>
 <li>Validate floor/ceiling so no rung sits outside your thesis.</li>
 <li>Check spacing mode because geometric spacing widens quickly.</li>
 <li>Use smaller size while testing and refine after real fills.</li>
@@ -310,9 +312,9 @@
             <section id="chart-summary-overlay" class="plan-overview" aria-label="Plan overview">
                 <div class="metrics-grid">
                     <div class="metric"><p><span id="plan-primary-label">Buy order value</span><span id="plan-primary-short" class="metric-short" aria-hidden="true">Value</span></p><strong id="plan-primary-value">—</strong></div>
-                    <div class="metric"><p><span class="metric-full">Asset quantity</span><span class="metric-short" aria-hidden="true">Qty</span></p><strong id="chart-summary-total-quantity">—</strong></div>
+                    <div class="metric metric-detail"><p><span class="metric-full">Asset quantity</span><span class="metric-short" aria-hidden="true">Qty</span></p><strong id="chart-summary-total-quantity">—</strong></div>
                     <div class="metric"><p><span id="plan-average-label">Average entry</span><span id="plan-average-short" class="metric-short" aria-hidden="true">Avg entry</span></p><strong id="plan-average-value">—</strong></div>
-                    <div class="metric"><p><span class="metric-full">Total fees</span><span class="metric-short" aria-hidden="true">Fees</span></p><strong id="chart-summary-total-fees">—</strong></div>
+                    <div class="metric metric-detail"><p><span class="metric-full">Total fees</span><span class="metric-short" aria-hidden="true">Fees</span></p><strong id="chart-summary-total-fees">—</strong></div>
                     <div class="metric sell-only-content"><p>Net profit</p><strong id="chart-summary-net-profit">—</strong></div>
                     <div class="metric sell-only-content"><p>Return</p><strong id="chart-summary-roi">—</strong></div>
                     <div class="metric buy-only-fill"><p>Orders</p><strong id="plan-order-total">—</strong></div>
@@ -330,6 +332,7 @@
                 <div class="chart-footnote"><span id="plan-order-count"></span><span id="plan-range"></span><span id="profit-note" class="profit-note"></span></div>
             </section>
             <section id="data-tables-card" class="table-card" aria-label="Orders" hidden>
+                <p class="orders-summary"><span id="orders-summary-count"></span><span class="orders-summary-detail">Quantity <strong id="orders-summary-quantity">—</strong></span><span class="orders-summary-detail">Fees <strong id="orders-summary-fees">—</strong></span></p>
                 <div class="table-controls"><div id="table-tabs" class="table-tab-strip"><button id="tab-buy" type="button" class="table-tab-btn buy-only-content"><span id="tab-buy-label">Buy Orders</span></button><button id="tab-sell" type="button" class="table-tab-btn sell-only-content"><span id="tab-sell-label">Sell Orders</span></button></div><details class="view-settings table-settings"><summary>Table options <svg class="disclosure-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 9l6 6 6-6"/></svg></summary><div class="view-settings-content"><div id="table-options" class="table-options"><label><input id="show-fees-toggle" type="checkbox">Show fees</label><label>Copy decimals <input id="copy-decimal-places" type="number" min="0" max="8" value="8" class="form-input compact-input"></label></div></div></details><button id="download-csv-btn" type="button" class="toolbar-button export-button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-4-4l4 4 4-4M4 16v5h16v-5"/></svg><span>Export CSV</span></button></div>
                 <div class="table-scroll" role="region" aria-label="Order tables" tabindex="0"><div id="panel-buy" class=""><table><thead><tr><th scope="col">#</th><th scope="col">Price</th><th scope="col">Quantity</th><th scope="col">Order value</th><th class="fee-col hidden" scope="col">Fee</th><th id="buy-table-last-col" scope="col">Avg Price</th></tr></thead><tbody id="buy-ladder-body"></tbody></table></div><div id="panel-sell" class="hidden"><table><thead><tr><th scope="col">#</th><th scope="col">Price</th><th scope="col">Quantity</th><th scope="col">Order value</th><th class="fee-col hidden" scope="col">Fee</th><th id="sell-table-last-col" scope="col">Profit</th></tr></thead><tbody id="sell-ladder-body"></tbody></table></div></div>
                 <p id="table-help" class="table-help">Select a price or quantity to copy it.</p>
@@ -365,7 +368,7 @@
 <script src="calculator-assets/wizard.98b64a606c87.js"></script>
 <script src="calculator-assets/charts.563a50f1cdcb.js"></script>
 <script src="calculator-assets/charts-how-it-works.ac5b0b2dcf37.js"></script>
-<script src="calculator-assets/main.ui.eeb21da53610.js"></script>
+<script src="calculator-assets/main.ui.f12233a8bcf3.js"></script>
 <script src="calculator-assets/main.config.e3c328518611.js"></script>
 <script src="calculator-assets/main.accessibility.8cd06a59db28.js"></script>
 <script src="calculator-assets/main.calculator.10a932d14707.js"></script>
