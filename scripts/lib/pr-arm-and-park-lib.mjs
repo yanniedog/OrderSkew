@@ -128,17 +128,52 @@ export function armAndParkOnce(prNumber, opts = {}) {
     };
   }
 
+  // Phase 1 (no arming yet): promote and sync. A real sync changes the
+  // head and resets CI/bot checks, so gates must be re-evaluated on the
+  // new head before auto-merge is armed in phase 2.
   let progression = null;
   let progressionError = null;
   try {
     progression = progress(prNumber, {
       dryRun: Boolean(opts.dryRun),
       syncBranch: !opts.skipSync,
-      enableAuto: !opts.skipArm,
+      enableAuto: false,
       markReady: true,
     });
   } catch (error) {
     progressionError = error;
+  }
+  if (!progressionError && !progression?.blocked && progression?.sync?.action === 'updated') {
+    const postSync = evaluate(prNumber, { preArm: true });
+    const postSyncClass = classifyWorkMode(postSync);
+    if (postSyncClass.mode !== 'ready') {
+      return {
+        mode: postSyncClass.mode,
+        progression,
+        gates: postSync,
+        classification: postSyncClass,
+        baseGuard,
+        autoMergeArmed: false,
+      };
+    }
+  }
+  if (!progressionError && !progression?.blocked && !opts.skipArm) {
+    try {
+      const armed = progress(prNumber, {
+        dryRun: Boolean(opts.dryRun),
+        syncBranch: false,
+        enableAuto: true,
+        markReady: false,
+      });
+      progression = {
+        ...progression,
+        autoMerge: armed.autoMerge,
+        ok: Boolean(progression.ok && armed.ok),
+        blocked: armed.blocked,
+      };
+    } catch (error) {
+      progressionError = error;
+    }
   }
 
   let postProgress = null;

@@ -51,3 +51,35 @@ test('arm-and-park arms when pre-arm gates pass', async () => {
     assert.equal(result.autoMergeArmed, true);
     assert.equal(result.mode, 'ready');
 });
+
+test('unresolved short human threads are still gate violations', async () => {
+    const { classifyThreads } = await import('../scripts/lib/gh-pr-review-threads.mjs');
+    const threads = [{
+        isResolved: false,
+        comments: { nodes: [{ author: { login: 'yanniedog', __typename: 'User' }, body: 'Please add a test.', createdAt: '2026-12-04T10:00:00Z' }] },
+    }];
+    assert.equal(classifyThreads(threads).length, 1);
+});
+
+test('arm-and-park rechecks gates after a head sync before arming', async () => {
+    const { armAndParkOnce } = await import('../scripts/lib/pr-arm-and-park-lib.mjs');
+    const calls = [];
+    let gateCalls = 0;
+    const result = armAndParkOnce(99, {
+        fetchPrMergeMeta: () => ({ number: 99, state: 'OPEN', baseRefName: 'main' }),
+       evaluateGates: (n, opts) => {
+            gateCalls += 1;
+            if (gateCalls === 1) return { prNumber: n, pass: true, gates: [] };
+            return { prNumber: n, pass: false, gates: [{ id: 'ci-required', pass: false, detail: 'pending', pending: true }] };
+        },
+        progressPullRequest: (n, opts) => {
+            calls.push(opts);
+            if (!opts.enableAuto) return { ok: true, sync: { ok: true, action: 'updated' } };
+            return { ok: true, autoMerge: { ok: true } };
+        },
+    });
+    assert.equal(calls.length, 1); // phase 2 never ran
+    assert.equal(calls[0].enableAuto, false);
+    assert.equal(result.autoMergeArmed, false);
+    assert.equal(result.mode, 'waiting');
+});

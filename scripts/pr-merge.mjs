@@ -66,7 +66,7 @@ Runs npm run pr:gates:check --pre-arm first (all gates except auto-merge/branch-
 
   const gates = spawnSync(
     process.execPath,
-    [fileURLToPath(new URL('./pr-gates-check.mjs', import.meta.url)), '--pr', String(args.pr), '--quiet'],
+    [fileURLToPath(new URL('./pr-gates-check.mjs', import.meta.url)), '--pr', String(args.pr), '--quiet', '--pre-arm'],
     { stdio: 'inherit' },
   );
   if (gates.status !== 0) {
