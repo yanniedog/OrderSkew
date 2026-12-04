@@ -22,7 +22,8 @@ function wireSources(h, Element) {
     const fields = { startCap: 'starting_capital', currPrice: 'current_price', currPriceSell: 'current_price_sell',
         existQty: 'existing_quantity', rungsInput: 'number_of_rungs_input', depthInput: 'depth_input',
         skew: 'skew_value', priceRangeMode: 'price_range_mode', buyFloor: 'buy_floor', sellCeiling: 'sell_ceiling',
-        feeValue: 'fee_value', feeType: 'fee_type' };
+        feeValue: 'fee_value', feeType: 'fee_type',
+        existAvg: 'existing_avg_price', spacingMode: 'spacing_mode' };
     Object.entries(fields).forEach(([key, id]) => {
         const source = Object.assign(new Element(), h.els[key]);
         if (key === 'rungsInput') source.max = '50';
@@ -45,6 +46,7 @@ function mobileHarness() {
         setAttribute(name, value) { this.attributes[name] = value; }
         getAttribute(name) { return this.attributes[name] || null; }
         focus() {}
+        click() { this.dispatchEvent(new Event('click')); }
         setPointerCapture(id) { captures.set(id, this); }
         getClientRects() { return [{}]; }
         getBoundingClientRect() {
@@ -58,9 +60,16 @@ function mobileHarness() {
         }
     }
     const ids = wireSources(h, Element);
+    const options = { price_range_width: ['priceRangeMode', 'width'], price_range_floor: ['priceRangeMode', 'floor'],
+        spacing_mode_absolute: ['spacingMode', 'absolute'], spacing_mode_relative: ['spacingMode', 'relative'],
+        fee_type_percent: ['feeType', 'percent'], fee_type_fixed: ['feeType', 'fixed'] };
+    Object.entries(options).forEach(([id, [key, value]]) => {
+        ids[id] = new Element();
+        ids[id].addEventListener('click', () => { h.els[key].value = value; h.App.calculatePlan(); });
+    });
     ['mobile-controls', 'mobile-parameter-picker', 'mobile-control-slider', 'mobile-controls-status',
         'mobile-slider-panel', 'mobile-control-value', 'mobile-step-down', 'mobile-step-up'].forEach(id => { ids[id] = new Element(); });
-    const doc = { getElementById: id => ids[id], createElement: () => new Element(), addEventListener: (event, cb) => { if (event === 'DOMContentLoaded') cb(); } };
+    const doc = { getElementById: id => ids[id], createElement: () => new Element(), querySelector: () => null, addEventListener: (event, cb) => { if (event === 'DOMContentLoaded') cb(); } };
     h.context.window = Object.assign(new EventTarget(), h.context.window);
     const clock = fakeClock(h.context);
     Object.assign(h.context, { document: doc, Event, App: h.App });
