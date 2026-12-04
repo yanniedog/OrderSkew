@@ -12,16 +12,22 @@ test('only open-ended positive parameters use the geometric scale', () => {
     const h = mobileHarness();
     const scales = {};
     const kind = name => { h.select(name); scales[name] = h.isLog() ? 'log' : 'linear'; };
-    ['amount', 'price', 'orders', 'range', 'skew', 'fee', 'bounds', 'spacing', 'feetype'].forEach(kind);
+    ['amount', 'price', 'orders', 'range', 'skew', 'fee', 'spacing', 'feetype'].forEach(kind);
     h.els.priceRangeMode.value = 'floor';
     h.App.calculatePlan();
-    kind('low');
-    assert.deepEqual(scales, { amount: 'log', price: 'log', low: 'log', orders: 'linear', range: 'linear', skew: 'linear',
-        fee: 'linear', bounds: 'linear', spacing: 'linear', feetype: 'linear' });
+    assert.deepEqual(scales, { amount: 'log', price: 'log', orders: 'linear', range: 'linear', skew: 'linear',
+        fee: 'linear', spacing: 'linear', feetype: 'linear' });
+    kind('range');
+    assert.equal(scales.range, 'log', 'the range row is the lowest order once fixed prices are chosen');
     h.State.tradingMode = 'sell-only';
+    h.els.priceRangeMode.value = 'width';
     h.App.calculatePlan();
-    ['amount', 'basis', 'high'].forEach(kind);
-    assert.deepEqual([scales.amount, scales.basis, scales.high], ['linear', 'linear', 'log']);
+    ['amount', 'basis', 'range'].forEach(kind);
+    assert.deepEqual([scales.amount, scales.basis, scales.range], ['linear', 'linear', 'linear']);
+    h.els.priceRangeMode.value = 'floor';
+    h.App.calculatePlan();
+    assert.equal(h.slider.getAttribute('aria-label'), 'Highest order');
+    assert.equal(h.isLog(), true);
 });
 
 test('log scale is monotonic, hits both endpoints exactly and multiplies by one factor per equal travel', () => {
@@ -158,7 +164,7 @@ test('hard price ceilings and floors stay pinned on the log scale', () => {
     h.els.currPrice.value = '100';
     h.els.buyFloor.value = '50';
     h.App.calculatePlan();
-    h.select('low');
+    h.select('range');
     h.slidePosition(POSITIONS);
     release(h);
     assert.ok(h.valueScale().max < 100);
@@ -167,7 +173,6 @@ test('hard price ceilings and floors stay pinned on the log scale', () => {
     h.els.currPriceSell.value = '100';
     h.els.sellCeiling.value = '150';
     h.App.calculatePlan();
-    h.select('high');
     h.slidePosition(0);
     release(h);
     assert.ok(h.valueScale().min > 100);

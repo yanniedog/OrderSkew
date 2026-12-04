@@ -93,13 +93,15 @@ test('a quantity the app prefilled follows a changed buy plan, but an edited one
     assert.equal(Calculator.suggestSellQuantity({ held: '5', previous: first, plan: large }), null);
 });
 
-test('the starting price is named consistently and the dial label fits its column', () => {
+test('the first order is named consistently and the dial label fits its column', () => {
     const html = fs.readFileSync('index.html', 'utf8');
     assert.doesNotMatch(html, /[Rr]eference price/);
-    assert.match(html, /<label for="current_price">Starting price<\/label>/);
-    assert.match(html, /<label for="current_price_sell">Starting price<\/label>/);
-    assert.match(fs.readFileSync('main.accessibility.js', 'utf8'), /current_price: 'Starting price',\s+current_price_sell: 'Starting price'/);
-    assert.match(fs.readFileSync('main.mobile-dial.js', 'utf8'), /\['price', 'Starting price', 'current_price'\]/);
+    assert.match(html, /<label for="current_price">First order<\/label>/);
+    assert.match(html, /<label for="current_price_sell">First order<\/label>/);
+    assert.match(html, /<label for="buy_floor">Lowest order<\/label>/);
+    assert.match(html, /<label for="sell_ceiling">Highest order<\/label>/);
+    assert.match(fs.readFileSync('main.accessibility.js', 'utf8'), /current_price: 'First order',\s+current_price_sell: 'First order'/);
+    assert.match(fs.readFileSync('main.mobile-dial.js', 'utf8'), /\['price', 'First order', 'current_price'\]/);
     const css = fs.readFileSync('workspace.mobile-controls.css', 'utf8');
     assert.match(css, /grid-template-columns:112px minmax\(0,1fr\)/);
     assert.match(css, /white-space:nowrap/);

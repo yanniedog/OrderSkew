@@ -102,3 +102,7 @@ body:has(#setup-wizard.open) .mobile-controls { display:none; }
     .mobile-controls:not([hidden]) { display:none; }
 }
 .desktop-settings-toggle { display:none; }
+.mobile-parameter-picker button[data-switchable=true][aria-selected=true] .dial-value::after { content:' \21C4'; color:var(--color-primary); }
+.mobile-slider-panel[data-locked=true] output { flex-direction:column; }
+.mobile-slider-panel[data-locked=true] output::after { content:'Locked by Buys filled'; font-size:14px; font-weight:400; letter-spacing:0; color:var(--color-text-secondary); }
+#mobile-control-slider:disabled, .mobile-slider-value button:disabled { opacity:.4; }

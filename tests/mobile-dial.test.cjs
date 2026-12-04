@@ -13,7 +13,9 @@ test('every row shows its parameter label and live value, kept in sync', () => {
     assert.equal(label(h, 'amount'), 'Capital');
     assert.equal(summary(h, 'amount'), '$50,000');
     assert.equal(summary(h, 'fee'), '0.1%');
-    assert.equal(summary(h, 'bounds'), 'width');
+    assert.equal(label(h, 'range'), 'Range');
+    assert.equal(summary(h, 'range'), '20%');
+    assert.equal(label(h, 'price'), 'First order');
     assert.equal(summary(h, 'orders'), String(h.els.rungsInput.value));
     h.slide(h.valueScale().max);
     assert.equal(summary(h, 'amount'), h.ids['mobile-control-value'].textContent);
@@ -39,20 +41,26 @@ test('invalid values show a short message in their row and the mode changes labe
     h.App.calculatePlan();
     assert.equal(label(h, 'amount'), 'Quantity');
     assert.equal(h.buttons.basis.hidden, false);
-    assert.equal(rows(h).includes(h.buttons.low), false);
+    assert.equal(h.buttons.high.hidden, true);
+    assert.equal(h.buttons.filled.hidden, true);
 });
 
 test('hidden rows are skipped by the keyboard and the selection moves to the first visible row', () => {
     const h = mobileHarness();
+    assert.equal(h.buttons.basis.hidden, true);
+    assert.equal(h.buttons.high.hidden, true);
+    h.select('orders');
+    key(h, 'ArrowUp');
+    assert.equal(selectedName(h), 'Range', 'Cost basis sits above Range but is hidden when buying');
+    key(h, 'ArrowUp');
+    assert.equal(selectedName(h), 'First order');
+    h.State.tradingMode = 'buy-sell';
     h.els.priceRangeMode.value = 'floor';
     h.App.calculatePlan();
-    assert.equal(h.buttons.range.hidden, true);
-    h.select('skew');
-    key(h, 'ArrowUp');
-    assert.equal(selectedName(h), 'Orders');
+    assert.equal(h.buttons.high.hidden, false);
+    h.select('range');
     key(h, 'ArrowDown');
-    assert.equal(selectedName(h), 'Skew', 'Range is hidden in fixed-bounds mode');
-    h.select('low');
+    assert.equal(selectedName(h), 'Highest order');
     h.els.priceRangeMode.value = 'width';
     h.App.calculatePlan();
     assert.equal(selectedName(h), 'Capital');
@@ -63,8 +71,8 @@ test('keyboard moves by row, by page and to either end, with a roving tabindex',
     const h = mobileHarness();
     const visible = rows(h).length;
     key(h, 'PageDown');
-    assert.equal(rows(h).indexOf(h.buttons.range), 3);
-    assert.equal(selectedName(h), 'Range');
+    assert.equal(rows(h).indexOf(h.buttons.orders), 3);
+    assert.equal(selectedName(h), 'Orders');
     key(h, 'PageUp');
     assert.equal(selectedName(h), 'Capital');
     key(h, 'End');
@@ -114,13 +122,11 @@ test('a tap on any row selects it and the up and down cues point only where rows
     assert.deepEqual([wrap.dataset.up, wrap.dataset.down], ['false', 'true']);
     h.select('skew');
     assert.deepEqual([wrap.dataset.up, wrap.dataset.down], ['true', 'true']);
-    h.select('high');
     h.State.tradingMode = 'sell-only';
-    h.els.priceRangeMode.value = 'floor';
     h.App.calculatePlan();
-    h.buttons.high.click();
+    h.buttons.feetype.click();
     assert.deepEqual([wrap.dataset.up, wrap.dataset.down], ['true', 'false']);
-    assert.equal(h.buttons.high.getAttribute('aria-selected'), 'true');
+    assert.equal(h.buttons.feetype.getAttribute('aria-selected'), 'true');
 });
 
 test('the first interaction marks the dial as used so its cue stops nudging', () => {

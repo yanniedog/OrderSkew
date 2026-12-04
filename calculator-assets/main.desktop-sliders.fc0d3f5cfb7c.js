@@ -2,7 +2,7 @@
 // both write through the same input events, so validation and calculation are unchanged.
 {
     const field = id => document.getElementById(id);
-    const { sliderScale, sliderAttributes, fromPosition, boundsKey, writeValue, displayValue } = window.OrderSkewSliderModel;
+    const { sliderScale, sliderAttributes, fromPosition, boundsKey, writeValue, displayValue, boundsLocked } = window.OrderSkewSliderModel;
     const SLIDERS = [
         ['amount', 'starting_capital'], ['amount', 'existing_quantity'],
         ['price', 'current_price'], ['price', 'current_price_sell'], ['basis', 'existing_avg_price'],
@@ -34,6 +34,7 @@
         const blank = source.value.trim() === '';
         const effective = control.name === 'filled' && blank ? control.bounds.max : (Number.isFinite(raw) && !blank ? raw : control.bounds.min);
         Object.assign(slider, sliderAttributes(control.bounds, effective));
+        slider.disabled = boundsLocked(control);
         slider.setAttribute('aria-invalid', source.getAttribute('aria-invalid') || 'false');
         slider.setAttribute('aria-valuetext', control.name === 'filled' ? displayValue(control, effective) : source.value);
     }

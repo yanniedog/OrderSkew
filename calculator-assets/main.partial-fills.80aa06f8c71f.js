@@ -27,14 +27,35 @@
                 : `Switch to Sell only using ${count} filled buy orders`);
             button.hidden = false;
         };
+        const startingPrice = () => Number(Utils.stripCommas(els.currPrice?.value));
+        const rangeDepth = () => {
+            const raw = Number(Utils.stripCommas(els.depthInput?.value));
+            return Number.isFinite(raw) && raw >= 0.1 && raw <= 99 ? raw : 20;
+        };
+        // Turns the percentage range into the same two prices, so switching to fixed prices never changes the plan.
+        App.fixedBoundsFromRange = () => {
+            const price = startingPrice(), depth = rangeDepth();
+            if (!(Number.isFinite(price) && price > 0)) return;
+            if (els.buyFloor) els.buyFloor.value = formatExact(price * (1 - depth / 100));
+            if (els.sellCeiling) els.sellCeiling.value = formatExact(price * (1 + depth / 100));
+        };
+        // With buys partly filled the buy ladder is pinned, so the lowest order (or the range that sets it) is read-only.
+        const syncBoundsLock = () => {
+            const locked = Boolean(window.OrderSkewSliderModel?.partialFillActive?.());
+            const message = 'Locked while Buys filled is set. Set Buys filled to All to change it.';
+            [els.depthInput, els.buyFloor].forEach(input => {
+                if (!input) return;
+                input.readOnly = locked;
+                if (locked) input.title = message; else input.removeAttribute?.('title');
+            });
+            const widthButton = typeof document !== 'undefined' ? document.getElementById?.('price_range_width') : null;
+            if (widthButton) widthButton.disabled = locked && els.priceRangeMode?.value === 'floor';
+        };
         const anchorBoundsForPartialSell = () => {
-            const price = Number(Utils.stripCommas(els.currPrice?.value));
-            const rawDepth = Number(Utils.stripCommas(els.depthInput?.value));
-            const depth = Number.isFinite(rawDepth) && rawDepth >= 0.1 && rawDepth <= 99 ? rawDepth : 20;
+            const price = startingPrice(), depth = rangeDepth();
             if (!(Number.isFinite(price) && price > 0)) return;
             if (els.priceRangeMode?.value !== 'floor') {
-                if (els.buyFloor) els.buyFloor.value = formatExact(price * (1 - depth / 100));
-                if (els.sellCeiling) els.sellCeiling.value = formatExact(price * (1 + depth / 100));
+                App.fixedBoundsFromRange();
                 const floorBtn = typeof document !== 'undefined' ? document.getElementById?.('price_range_floor') : null;
                 if (floorBtn) floorBtn.click();
                 else if (els.priceRangeMode) { els.priceRangeMode.value = 'floor'; App.togglePriceMode?.(); }
@@ -61,8 +82,10 @@
             clampOnOrderCountChange();
             baseCalculate(...args);
             syncPartialFillAction(State.currentPlanData);
+            syncBoundsLock();
         };
         App.syncPartialFillAction = syncPartialFillAction;
+        App.syncBoundsLock = syncBoundsLock;
         App.prefillPartialSellBasis = mode => {
             if (mode !== 'sell-only' || State.tradingMode === 'sell-only' || !els.existAvg) return;
             const suggested = Calculator.suggestSellBasis({

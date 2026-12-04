@@ -124,6 +124,7 @@
                 if (els.priceRangeMode) { els.priceRangeMode.value = 'width'; els.priceRangeMode.dispatchEvent(new Event('change')); }
             });
             if (priceRangeFloor) priceRangeFloor.addEventListener('click', () => {
+                if (els.priceRangeMode?.value !== 'floor') App.fixedBoundsFromRange?.();
                 if (els.priceRangeMode) { els.priceRangeMode.value = 'floor'; els.priceRangeMode.dispatchEvent(new Event('change')); }
             });
             updateRangeTypeUI(els.priceRangeMode?.value || 'floor');

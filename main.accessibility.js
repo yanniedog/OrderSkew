@@ -3,12 +3,12 @@
 {
     const labelFields = () => {
         const labels = {
-            starting_capital: 'Initial Capital', current_price: 'Starting price',
-            current_price_sell: 'Starting price', existing_quantity: 'Held Quantity',
+            starting_capital: 'Initial Capital', current_price: 'First order',
+            current_price_sell: 'First order', existing_quantity: 'Held Quantity',
             existing_avg_price: 'Average Cost Basis', number_of_rungs: 'Number of Orders slider',
             number_of_rungs_input: 'Orders per side', executed_rungs_input: 'Buys filled', depth: 'Range percentage slider', depth_input: 'Price range (%)',
             skew_value: 'Capital Skew', fee_value: 'Trading Fee', fee_settlement: 'Fee Settlement',
-            buy_floor: 'Buy Range Low', sell_ceiling: 'Sell Range High', 'donation-chain': 'Blockchain'
+            buy_floor: 'Lowest order', sell_ceiling: 'Highest order', 'donation-chain': 'Blockchain'
         };
         Object.entries(labels).forEach(([id, label]) => document.getElementById(id)?.setAttribute('aria-label', label));
         document.querySelectorAll('.helper-tooltip').forEach(button => {

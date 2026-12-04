@@ -23,9 +23,9 @@ test('linear scales get ten even divisions on the step grid plus both ends', () 
 
 test('binary options have no detents', () => {
     const h = mobileHarness();
-    ['bounds', 'spacing', 'feetype'].forEach(name => assert.deepEqual(detents(h, name, { min: 0, max: 1, step: 1 }), []));
+    ['spacing', 'feetype'].forEach(name => assert.deepEqual(detents(h, name, { min: 0, max: 1, step: 1 }), []));
     const pulses = pulsing(h);
-    h.select('bounds');
+    h.select('spacing');
     pulses.length = 0;
     h.slide(1);
     h.slide(0);

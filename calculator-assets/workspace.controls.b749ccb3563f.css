@@ -59,6 +59,7 @@ h2 { font-size:20px; font-weight:700; letter-spacing:-.4px; margin:0; }
     border-color:var(--color-primary); box-shadow:0 0 0 2px color-mix(in srgb,var(--color-primary) 16%,transparent);
 }
 .form-input::placeholder { color:var(--color-text-muted); }
+.form-input[readonly], .segmented-control button:disabled, .param-slider:disabled { opacity:.55; cursor:not-allowed; }
 .input-helper-text { color:var(--color-text-muted); font-size:14px; line-height:1.6; margin:10px 0 0; }
 .compact-input { width:68px; min-height:44px; padding:8px; text-align:center; font-size:16px; }
 input[type="range"] {
