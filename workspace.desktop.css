@@ -76,7 +76,8 @@
     .mobile-controls summary { padding:0 20px; gap:12px; }
     .mobile-control-dock { grid-template-columns:132px minmax(0,1fr); gap:24px; padding:0 20px 12px; }
     .mobile-slider-value { grid-template-columns:56px minmax(0,1fr) 56px; }
-    .mobile-slider-value output { font-size:24px; }
+    .mobile-slider-value output, .mobile-value-input { font-size:24px; }
+    .mobile-value-input { height:48px; }
     .desktop-settings-toggle { display:inline-flex; pointer-events:auto; cursor:pointer; font-weight:600; }
     .desktop-settings-toggle[aria-expanded=true] { color:var(--color-primary); border-color:var(--color-primary); }
 }

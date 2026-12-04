@@ -4,6 +4,7 @@
     const { BINARY, BINARY_OPTION_IDS, SELECT_PULSE_MS, MAJOR_PULSE_MS, describe, limits, sliderScale, sliderAttributes, fromPosition, expandedBounds,
         displayValue, pulse, boundsKey, writeValue, FEE_PERCENT_HARD_MAX } = window.OrderSkewSliderModel;
     const { captureDetent, detentAt } = window.OrderSkewSliderDetents;
+    const { bind: bindValueEditor } = window.OrderSkewValueEditor;
     function bindStepButton(button, step) {
         let timer, activePointer;
         let suppressClick = false;
@@ -80,13 +81,14 @@
         controls.forEach(describe);
         if (!model.selected || model.selected.button.hidden) {
             model.stops.forEach(stop => stop());
+            model.editor?.cancel();
             model.selected = controls.find(control => !control.button.hidden);
             model.bounds = null;
             model.selected.button.scrollIntoView?.({ block: 'center', inline: 'nearest' });
         }
         const selected = model.selected, value = describe(selected);
         const key = boundsKey(selected);
-        if (model.key && model.key !== key) model.stops.forEach(stop => stop());
+        if (model.key && model.key !== key) { model.stops.forEach(stop => stop()); model.editor?.cancel(); }
         if (!model.bounds || model.key !== key || value < model.bounds.min || value > model.bounds.max) {
             model.bounds = sliderScale(selected, value);
             model.landed = null;
@@ -105,6 +107,7 @@
         slider.setAttribute('aria-invalid', field(selected.sourceId).getAttribute('aria-invalid') || 'false');
         field('mobile-slider-panel').setAttribute('aria-labelledby', selected.button.id);
         field('mobile-control-value').textContent = displayValue(selected, value);
+        field('mobile-value-edit').setAttribute('aria-disabled', String(Boolean(BINARY[selected.name])));
         field('mobile-controls-status').textContent = State.currentPlanData ? 'Live' : 'Check inputs';
         field('mobile-controls').classList.toggle('is-invalid', !State.currentPlanData);
     }
@@ -116,6 +119,7 @@
         const select = (control, center) => {
             const changed = model.selected && model.selected !== control;
             stops.forEach(stop => stop());
+            model.editor?.cancel();
             model.selected = control;
             model.bounds = null;
             model.landed = null;
@@ -124,6 +128,22 @@
             if (changed) pulse(SELECT_PULSE_MS);
         };
         const controls = model.controls = buildPicker(picker, select);
+        model.editor = bindValueEditor({
+            wrapper: field('mobile-value-edit'), output: field('mobile-control-value'),
+            editable: () => !BINARY[model.selected.name],
+            current: () => { const text = Utils.stripCommas(field(model.selected.sourceId).value).trim(); return Number.isFinite(Number(text)) ? text : ''; },
+            start: () => stops.forEach(stop => stop()),
+            commit: value => {
+                model.landed = null;
+                if (value !== describe(model.selected)) writeValue(model.selected, value);
+                sync();
+            },
+            invalid: () => {
+                field('mobile-controls-status').textContent = 'Not a number';
+                field('mobile-controls').classList.toggle('is-invalid', true);
+                setTimeout(sync, 1600);
+            },
+        });
         // One pulse each time the thumb lands on a detent; leaving the detent re-arms it.
         const land = detent => {
             if (detent === model.landed) return;
@@ -170,6 +190,7 @@
         // The dock is always available: it cannot be collapsed.
         panel.addEventListener('toggle', () => {
             stops.forEach(stop => stop());
+            model.editor.cancel();
             if (!panel.open) panel.open = true;
             model.selected.button.scrollIntoView?.({ block: 'center', inline: 'nearest' });
         });

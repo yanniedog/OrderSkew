@@ -48,7 +48,9 @@ function mobileHarness() {
         append(child) { this.children.push(child); child.parent = this; }
         setAttribute(name, value) { this.attributes[name] = value; }
         getAttribute(name) { return this.attributes[name] || null; }
-        focus() {}
+        focus() { this.focused = true; }
+        blur() { this.focused = false; this.dispatchEvent(new Event('blur')); }
+        select() { this.selected = true; }
         closest() { this.host ||= { after: sibling => { this.sibling = sibling; } }; return this.host; }
         click() { this.dispatchEvent(new Event('click')); }
         setPointerCapture(id) { captures.set(id, this); }
@@ -72,14 +74,14 @@ function mobileHarness() {
         ids[id].addEventListener('click', () => { h.els[key].value = value; h.App.calculatePlan(); });
     });
     ['mobile-controls', 'mobile-parameter-picker', 'mobile-control-slider', 'mobile-controls-status',
-        'mobile-slider-panel', 'mobile-control-value', 'trading-plan-form', 'mobile-step-down', 'mobile-step-up'].forEach(id => { ids[id] = new Element(); });
+        'mobile-slider-panel', 'mobile-control-value', 'trading-plan-form', 'mobile-step-down', 'mobile-step-up', 'mobile-value-edit'].forEach(id => { ids[id] = new Element(); });
     const doc = { getElementById: id => ids[id], createElement: () => new Element(), querySelector: () => null, addEventListener: (event, cb) => { if (event === 'DOMContentLoaded') cb(); } };
     h.context.window = Object.assign(new EventTarget(), h.context.window);
     const clock = fakeClock(h.context);
     Object.assign(h.context, { document: doc, Event, App: h.App });
     h.context.window.App = h.App;
     h.calculate();
-    ['main.slider-model.js', 'main.slider-detents.js', 'main.mobile-controls.js'].forEach(file => vm.runInContext(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), h.context));
+    ['main.slider-model.js', 'main.slider-detents.js', 'main.mobile-value-editor.js', 'main.mobile-controls.js'].forEach(file => vm.runInContext(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), h.context));
     const picker = ids['mobile-parameter-picker'], slider = ids['mobile-control-slider'];
     const buttons = Object.fromEntries(picker.children.map(button => [button.id.replace('mobile-parameter-', ''), button]));
     const loadDesktop = () => {
@@ -92,7 +94,13 @@ function mobileHarness() {
         const clamped = Math.min(max, Math.max(min, value));
         return Math.round(Number(slider.max) * Math.log(clamped / min) / Math.log(max / min));
     };
-    return { ...h, ...clock, loadDesktop, ids, slider, picker, buttons, captures,
+    const edit = ids['mobile-value-edit'], editor = edit.children[0];
+    const press = (target, key) => { const event = Object.assign(new Event('keydown', { cancelable: true }), { key }); target.dispatchEvent(event); return event; };
+    return { ...h, ...clock, loadDesktop, edit, editor,
+        press,
+        openEditor() { edit.dispatchEvent(new Event('dblclick')); },
+        typeExact(text, key = 'Enter') { editor.value = text; press(editor, key); },
+        tap(time, x = 10, y = 10) { edit.dispatchEvent(Object.defineProperties(new Event('pointerup'), { timeStamp: { value: time }, clientX: { value: x }, clientY: { value: y } })); }, ids, slider, picker, buttons, captures,
         select(name) { buttons[name].dispatchEvent(new Event('click')); },
         scroll(name) { picker.scrollTop = picker.children.filter(button => !button.hidden).indexOf(buttons[name]) * 44; picker.dispatchEvent(new Event('scroll')); },
         // Slides to a parameter value, converting it to a thumb position on geometric scales.
