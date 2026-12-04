@@ -31,7 +31,6 @@
             || (control.name === 'low' && (!fixed || sell))
             || (control.name === 'high' && (!fixed || State.tradingMode === 'buy-only'))
             || (control.name === 'basis' && !sell);
-        control.button.textContent = control.title;
         if (BINARY[control.name]) return field(control.sourceId).value === BINARY[control.name][1] ? 1 : 0;
         return Number(Utils.stripCommas(field(control.sourceId).value));
     }

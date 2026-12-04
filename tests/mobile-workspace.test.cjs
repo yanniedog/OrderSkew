@@ -76,7 +76,7 @@ test('single-column phones use a fixed shell with the dock as the only settings 
 test('the dock cannot be collapsed and keeps every plan parameter reachable', () => {
     const js = fs.readFileSync('main.mobile-controls.js', 'utf8');
     assert.match(js, /if \(!panel\.open\) panel\.open = true;/);
-    assert.match(js, /\['fee', 'Fee', 'fee_value'\]/);
+    assert.match(fs.readFileSync('main.mobile-dial.js', 'utf8'), /\['fee', 'Fee', 'fee_value'\]/);
     const css = fs.readFileSync('workspace.mobile-controls.css', 'utf8');
     assert.match(css, /pointer-events:none;/);
     assert.doesNotMatch(css, /summary::after/);

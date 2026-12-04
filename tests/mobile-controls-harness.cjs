@@ -41,7 +41,7 @@ function mobileHarness() {
     const h = harness({}, 'buy-only');
     const captures = new Map();
     class Element extends EventTarget {
-        constructor() { super(); this.value = ''; this.attributes = {}; this.children = []; this.scrollTop = 0; this.clientHeight = 88;
+        constructor() { super(); this.value = ''; this.attributes = {}; this.dataset = {}; this.children = []; this.scrollTop = 0; this.clientHeight = 88;
             const classes = new Set();
             this.classList = { contains: name => classes.has(name), toggle: (name, on = !classes.has(name)) => { classes[on ? 'add' : 'delete'](name); return on; } };
         }
@@ -75,13 +75,14 @@ function mobileHarness() {
     });
     ['mobile-controls', 'mobile-parameter-picker', 'mobile-control-slider', 'mobile-controls-status',
         'mobile-slider-panel', 'mobile-control-value', 'trading-plan-form', 'mobile-step-down', 'mobile-step-up', 'mobile-value-edit'].forEach(id => { ids[id] = new Element(); });
+    ids['mobile-parameter-picker'].parentElement = new Element();
     const doc = { getElementById: id => ids[id], createElement: () => new Element(), querySelector: () => null, addEventListener: (event, cb) => { if (event === 'DOMContentLoaded') cb(); } };
     h.context.window = Object.assign(new EventTarget(), h.context.window);
     const clock = fakeClock(h.context);
     Object.assign(h.context, { document: doc, Event, App: h.App });
     h.context.window.App = h.App;
     h.calculate();
-    ['main.slider-model.js', 'main.slider-detents.js', 'main.mobile-value-editor.js', 'main.mobile-controls.js'].forEach(file => vm.runInContext(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), h.context));
+    ['main.slider-model.js', 'main.slider-detents.js', 'main.mobile-value-editor.js', 'main.mobile-dial.js', 'main.mobile-controls.js'].forEach(file => vm.runInContext(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), h.context));
     const picker = ids['mobile-parameter-picker'], slider = ids['mobile-control-slider'];
     const buttons = Object.fromEntries(picker.children.map(button => [button.id.replace('mobile-parameter-', ''), button]));
     const loadDesktop = () => {
