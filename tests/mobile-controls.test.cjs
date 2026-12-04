@@ -240,14 +240,35 @@ test('binary plan modes and cost basis are reachable from the mobile dial', () =
     const h = mobileHarness();
     assert.ok(h.buttons.bounds && h.buttons.spacing && h.buttons.feetype && h.buttons.basis);
     assert.equal(h.buttons.basis.hidden, true); // cost basis only matters for sell-only
-    h.select('bounds');
-    assert.equal(h.slider.max, 1);
-    assert.equal(h.slider.value, '0'); // width
+    [['bounds', 'priceRangeMode', 'floor', 'width'], ['spacing', 'spacingMode', 'relative', 'absolute'],
+        ['feetype', 'feeType', 'fixed', 'percent']].forEach(([name, key, on, off]) => {
+        h.select(name);
+        assert.equal(h.slider.max, 1);
+        assert.equal(h.slider.value, '0');
+        h.slide(1);
+        assert.equal(h.els[key].value, on, `${name} switches ${key}`);
+        h.slide(0);
+        assert.equal(h.els[key].value, off, `${name} restores ${key}`);
+    });
+});
+
+test('binary step buttons stop at their bounds and do not alter other groups', () => {
+    const h = mobileHarness();
     h.select('feetype');
-    assert.equal(h.slider.max, 1);
-    assert.equal(h.slider.value, '0'); // percent
-    h.select('spacing');
-    assert.equal(h.slider.value, '0'); // absolute
+    h.click(1);
+    assert.equal(h.els.feeType.value, 'fixed');
+    assert.equal(h.els.priceRangeMode.value, 'width');
+    h.click(1);
+    assert.equal(h.els.feeType.value, 'fixed');
+    assert.equal(h.timers.size, 0);
+});
+
+test('cost basis allows zero', () => {
+    const h = mobileHarness();
+    h.State.tradingMode = 'sell-only';
+    h.App.calculatePlan();
+    h.select('basis');
+    assert.equal(h.slider.min, 0);
 });
 
 test('fee slider allows the full percent range and cent-level fixed fees', () => {

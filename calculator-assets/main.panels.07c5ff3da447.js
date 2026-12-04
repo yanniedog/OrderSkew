@@ -16,7 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
         window.dispatchEvent(new CustomEvent('orderskew:panel', { detail: { id } }));
     };
     const dialForField = {
-        starting_capital: 'amount', current_price: 'price', current_price_sell: 'price',
+        starting_capital: 'amount', existing_quantity: 'amount', current_price: 'price', current_price_sell: 'price',
         number_of_rungs_input: 'orders', depth_input: 'range', skew_value: 'skew',
         fee_value: 'fee', fee_type: 'feetype', price_range_mode: 'bounds', spacing_mode: 'spacing',
         existing_avg_price: 'basis', buy_floor: 'low', sell_ceiling: 'high',

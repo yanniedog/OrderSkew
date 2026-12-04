@@ -37,6 +37,11 @@
         spacing: ['absolute', 'relative'],
         feetype: ['percent', 'fixed'],
     };
+    const BINARY_OPTION_IDS = {
+        bounds: ['price_range_width', 'price_range_floor'],
+        spacing: ['spacing_mode_absolute', 'spacing_mode_relative'],
+        feetype: ['fee_type_percent', 'fee_type_fixed'],
+    };
     function describe(control) {
         const sell = State.tradingMode === 'sell-only';
         const fixed = field('price_range_mode').value === 'floor';
@@ -77,7 +82,7 @@
         }
         const anchor = anchorValue(control, value);
         const step = Number((10 ** (Math.floor(Math.log10(anchor)) - 2)).toPrecision(12));
-        let min = control.sourceId === 'existing_quantity' ? 0 : step;
+        let min = control.sourceId === 'existing_quantity' || control.name === 'basis' ? 0 : step;
         let max = Number((anchor * 2).toPrecision(12));
         const price = Number(Utils.stripCommas(field('current_price').value));
         if (control.name === 'low' && price > step) max = price - step;
@@ -184,8 +189,7 @@
         const controls = model.controls = buildPicker(picker, select);
         const apply = value => {
             if (BINARY[model.selected.name]) {
-                const target = value >= 1 ? BINARY[model.selected.name][1] : BINARY[model.selected.name][0];
-                const button = document.querySelector(`#config-column [data-value="${target}"]`);
+                const button = field(BINARY_OPTION_IDS[model.selected.name][value >= 1 ? 1 : 0]);
                 if (button) button.click();
                 sync();
                 return;
@@ -198,7 +202,7 @@
         [-1, 1].forEach(direction => stops.push(bindStepButton(field(direction < 0 ? 'mobile-step-down' : 'mobile-step-up'), () => {
             const value = describe(model.selected);
             const fine = limits(model.selected, value);
-            const max = ['orders', 'range', 'skew', 'fee', 'low'].includes(model.selected.name) ? fine.max : Infinity;
+            const max = ['orders', 'range', 'skew', 'fee', 'low', ...Object.keys(BINARY)].includes(model.selected.name) ? fine.max : Infinity;
             const next = Math.min(max, Math.max(fine.min, value + direction * fine.step));
             if (!Number.isFinite(next) || next === value) return false;
             apply(next);
