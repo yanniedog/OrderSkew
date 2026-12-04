@@ -11,6 +11,17 @@ OrderSkew is the standalone Trading Plan Calculator. Former tools are preserved 
 - The production suite verifies www/apex calculator availability and asset MIME types, hashes and local parity on each origin, plus real 404/410 responses for retired tool/hub routes and supported API method/path pairs. It has no skip flags or backend/tool tests.
 - Browser QA must cover desktop/mobile calculator edits, light/dark themes, live graph/table updates and console errors.
 
+## Pull request review and merge gates
+
+The same profile as AR-app and AR-local; the canonical steps are in `WORKFLOW.md` and `.github/MERGE_POLICY.md`.
+
+- Required checks on `main`: `calculator` and `bot-feedback-gate`, squash-only merges, conversation resolution required. Reviewers (CodeRabbit, Sourcery, Codex connector, Copilot, Gemini) are advisory and never block merge liveness, but their substantive feedback is not.
+- Every agent must read all bot and human review threads on its PR, post one `## Feedback plan`, implement the valid findings in one push, reply in-thread with `Implemented`, `Deferred` or `Declined` plus evidence, and resolve each thread. Check with `npm run pr:bot-feedback-check -- --pr <n>`.
+- Monitor gates once per turn (`gh pr checks <n> --required`; no watch or sleep loops). Squash merge only when both required checks are green on the current head and the task authorizes merging: `npm run pr:arm-and-park -- --pr <n>`.
+- Late (post-merge) bot feedback must be prevented by waiting for gates and reviews first. If it still appears, run `npm run pr:bot-feedback-audit` and fix every substantive thread in a follow-up PR.
+- Settings (admin token, outside the PR): `npm run repo-merge-settings:apply` and `npm run branch-protection:apply`. Keep exactly one Codex-equivalent reviewer path enabled.
+- `scripts/*.mjs` and `scripts/lib/` are vendored from `cursor-global-workflow`; mirror any local fix back to that repo, and keep them exempt from the file-size limits. Local fixes over the vendored baseline: admin enforcement always on, no shell interpolation of branch names, `pr:merge` runs the gates first, full review-thread comment pagination, quota/noise bot threads ignored by the gate.
+
 ## Hosting
 
 Production: https://www.orderskew.com. Static deploys follow main pushes. Root `404.html` prevents the static host's SPA fallback from serving the calculator at former tool paths. Do not restore redirects to the tools hub.

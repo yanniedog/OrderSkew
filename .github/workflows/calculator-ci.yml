@@ -3,7 +3,6 @@ on:
   push:
     paths: ['*.js', '*.css', '*.html', 'functions/**', '_headers', '_redirects', 'scripts/*.cjs', 'tests/**', 'calculator-assets/**', 'package.json', '.github/workflows/calculator-ci.yml']
   pull_request:
-    paths: ['*.js', '*.css', '*.html', 'functions/**', '_headers', '_redirects', 'scripts/*.cjs', 'tests/**', 'calculator-assets/**', 'package.json', '.github/workflows/calculator-ci.yml']
 permissions:
   contents: read
 jobs:
