@@ -83,7 +83,7 @@
     flex:none;
 }
 
-.chart-mode-cycle {
+.chart-toolbar .chart-mode-cycle {
     display:inline-flex;
     align-items:center;
     gap:10px;

@@ -15,9 +15,19 @@ document.addEventListener('DOMContentLoaded', () => {
         panels.forEach(panel => { panel.hidden = panel.id !== id; });
         window.dispatchEvent(new CustomEvent('orderskew:panel', { detail: { id } }));
     };
+    const dialForField = {
+        starting_capital: 'amount', current_price: 'price', current_price_sell: 'price',
+        number_of_rungs_input: 'orders', depth_input: 'range', skew_value: 'skew',
+        fee_value: 'fee', fee_type: 'feetype', price_range_mode: 'bounds', spacing_mode: 'spacing',
+        existing_avg_price: 'basis', buy_floor: 'low', sell_ceiling: 'high',
+    };
     App.revealField = target => {
         const panel = target.closest('.settings-panel');
         if (panel?.hidden) App.showPanel(panel.id);
+        // On single-column layouts the form is hidden; select the dock dial
+        // item so the invalid field is editable on the visible control.
+        const dial = dialForField[target.id] && field(`mobile-parameter-${dialForField[target.id]}`);
+        if (dial && !dial.hidden) dial.click();
     };
     tabs.forEach((tab, index) => {
         tab.addEventListener('click', () => App.showPanel(tab.dataset.panel));

@@ -235,3 +235,28 @@ test('fixed bounds can recover through the slider after a large reference-price 
     assert.ok(Number(h.els.sellCeiling.value) > 10000);
     assert.ok(h.State.currentPlanData);
 });
+
+test('binary plan modes and cost basis are reachable from the mobile dial', () => {
+    const h = mobileHarness();
+    assert.ok(h.buttons.bounds && h.buttons.spacing && h.buttons.feetype && h.buttons.basis);
+    assert.equal(h.buttons.basis.hidden, true); // cost basis only matters for sell-only
+    h.select('bounds');
+    assert.equal(h.slider.max, 1);
+    assert.equal(h.slider.value, '0'); // width
+    h.select('feetype');
+    assert.equal(h.slider.max, 1);
+    assert.equal(h.slider.value, '0'); // percent
+    h.select('spacing');
+    assert.equal(h.slider.value, '0'); // absolute
+});
+
+test('fee slider allows the full percent range and cent-level fixed fees', () => {
+    const h = mobileHarness();
+    h.select('fee');
+    assert.equal(h.slider.max, 99.99);
+    assert.equal(h.slider.step, 0.01);
+    h.els.feeType.value = 'fixed';
+    h.App.calculatePlan();
+    assert.equal(h.slider.step, 0.01);
+    assert.ok(h.slider.max >= 1000);
+});

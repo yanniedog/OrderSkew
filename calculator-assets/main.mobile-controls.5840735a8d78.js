@@ -32,6 +32,11 @@
         document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
         return stop;
     }
+    const BINARY = {
+        bounds: ['width', 'floor'],
+        spacing: ['absolute', 'relative'],
+        feetype: ['percent', 'fixed'],
+    };
     function describe(control) {
         const sell = State.tradingMode === 'sell-only';
         const fixed = field('price_range_mode').value === 'floor';
@@ -42,8 +47,10 @@
         if (control.name === 'price') control.sourceId = sell ? 'current_price_sell' : 'current_price';
         control.button.hidden = (control.name === 'range' && fixed)
             || (control.name === 'low' && (!fixed || sell))
-            || (control.name === 'high' && (!fixed || State.tradingMode === 'buy-only'));
+            || (control.name === 'high' && (!fixed || State.tradingMode === 'buy-only'))
+            || (control.name === 'basis' && !sell);
         control.button.textContent = control.title;
+        if (BINARY[control.name]) return field(control.sourceId).value === BINARY[control.name][1] ? 1 : 0;
         return Number(Utils.stripCommas(field(control.sourceId).value));
     }
     function anchorValue(control, value) {
@@ -62,10 +69,11 @@
         if (control.name === 'orders') return { min: 2, max: 50, step: 1 };
         if (control.name === 'range') return { min: 0.1, max: 99, step: 0.1 };
         if (control.name === 'skew') return { min: 0, max: 100, step: 1 };
+        if (BINARY[control.name]) return { min: 0, max: 1, step: 1 };
         if (control.name === 'fee') {
             return field('fee_type').value === 'fixed'
-                ? { min: 0, max: Math.max(100, value || 0), step: 0.5 }
-                : { min: 0, max: Math.max(5, value || 0), step: 0.01 };
+                ? { min: 0, max: Math.max(1000, (value || 0) * 2), step: 0.01 }
+                : { min: 0, max: 99.99, step: 0.01 };
         }
         const anchor = anchorValue(control, value);
         const step = Number((10 ** (Math.floor(Math.log10(anchor)) - 2)).toPrecision(12));
@@ -83,14 +91,18 @@
     function displayValue(control, value) {
         if (!Number.isFinite(value) || field(control.sourceId).value.trim() === '') return 'Check input';
         const text = Number(value.toPrecision(8)).toLocaleString(undefined, { maximumSignificantDigits: 8 });
+        if (BINARY[control.name]) return value >= 1 ? BINARY[control.name][1] : BINARY[control.name][0];
         if (control.name === 'range') return `${text}%`;
         if (control.name === 'fee') return field('fee_type').value === 'fixed' ? `$${text}` : `${text}%`;
-        return ['amount', 'price', 'low', 'high'].includes(control.name) && control.sourceId !== 'existing_quantity' ? `$${text}` : text;
+        return ['amount', 'price', 'low', 'high', 'basis'].includes(control.name) && control.sourceId !== 'existing_quantity' ? `$${text}` : text;
     }
     function buildPicker(picker, select) {
         return [['amount', 'Capital', 'starting_capital'], ['price', 'Price', 'current_price'],
             ['orders', 'Orders', 'number_of_rungs_input'], ['range', 'Range', 'depth_input'],
-            ['skew', 'Skew', 'skew_value'], ['fee', 'Fee', 'fee_value'], ['low', 'Buy low', 'buy_floor'], ['high', 'Sell high', 'sell_ceiling']]
+            ['skew', 'Skew', 'skew_value'], ['fee', 'Fee', 'fee_value'],
+            ['bounds', 'Bounds', 'price_range_mode'], ['spacing', 'Spacing', 'spacing_mode'], ['feetype', 'Fee type', 'fee_type'],
+            ['basis', 'Cost basis', 'existing_avg_price'],
+            ['low', 'Buy low', 'buy_floor'], ['high', 'Sell high', 'sell_ceiling']]
             .map(([name, title, sourceId]) => {
                 const button = document.createElement('button');
                 button.type = 'button';
@@ -137,7 +149,7 @@
         const usesReference = ['low', 'high'].includes(selected.name) || selected.sourceId === 'existing_quantity';
         const references = usesReference ? ['current_price', 'current_price_sell']
             .map(id => Number(Utils.stripCommas(field(id).value))).join(':') : '';
-        const key = `${selected.sourceId}:${State.tradingMode}:${field('price_range_mode').value}:${references}`;
+        const key = `${selected.sourceId}:${State.tradingMode}:${field('price_range_mode').value}:${field('fee_type').value}:${field('spacing_mode').value}:${references}`;
         if (model.key && model.key !== key) model.stops.forEach(stop => stop());
         if (!model.bounds || model.key !== key || value < model.bounds.min || value > model.bounds.max) model.bounds = limits(selected, value);
         model.key = key;
@@ -171,6 +183,13 @@
         };
         const controls = model.controls = buildPicker(picker, select);
         const apply = value => {
+            if (BINARY[model.selected.name]) {
+                const target = value >= 1 ? BINARY[model.selected.name][1] : BINARY[model.selected.name][0];
+                const button = document.querySelector(`#config-column [data-value="${target}"]`);
+                if (button) button.click();
+                sync();
+                return;
+            }
             const source = field(model.selected.sourceId);
             source.value = String(Number(value.toPrecision(12)));
             source.dispatchEvent(new Event('input', { bubbles: true }));

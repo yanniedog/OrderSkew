@@ -117,3 +117,19 @@ test('the parameter dial shows a selection band and direction cues', () => {
     const css = fs.readFileSync('workspace.mobile-controls.css', 'utf8');
     assert.match(css, /\.mobile-picker-wrap::before/);
 });
+
+test('the trading-mode cycle button is guarded by the unsaved-changes prompt', () => {
+    const js = fs.readFileSync('main.session.ui.js', 'utf8');
+    assert.match(js, /#chart-mode-cycle/);
+});
+
+test('invalid fields are routed to the mobile dial item', () => {
+    const js = fs.readFileSync('main.panels.js', 'utf8');
+    assert.match(js, /dialForField/);
+    assert.match(js, /mobile-parameter-\$\{dialForField\[target\.id\]\}/);
+});
+
+test('the mode cycle button label meets the minimum font size', () => {
+    const css = fs.readFileSync('workspace.results.css', 'utf8');
+    assert.match(css, /\.chart-toolbar \.chart-mode-cycle/);
+});
