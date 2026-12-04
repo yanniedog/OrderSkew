@@ -281,3 +281,16 @@ test('fee slider allows the full percent range and cent-level fixed fees', () =>
     assert.equal(h.slider.step, 0.01);
     assert.ok(h.slider.max >= 1000);
 });
+
+test('slider pulses softly only when crossing a major interval', () => {
+    const h = mobileHarness(), pulses = [];
+    h.context.navigator = { vibrate: duration => pulses.push(duration) };
+    h.select('orders');
+    pulses.length = 0;
+    h.slide(11);
+    assert.deepEqual(pulses, [], 'orders 10 to 11 share one tenth of the 2 to 50 range');
+    h.slide(30);
+    assert.deepEqual(pulses, [4]);
+    h.slide(29);
+    assert.deepEqual(pulses, [4]);
+});

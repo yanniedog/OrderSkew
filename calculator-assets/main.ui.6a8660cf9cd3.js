@@ -244,6 +244,8 @@
             
             const summaryMap = {
                 'plan-primary-label': State.tradingMode === 'sell-only' ? 'Sell order value' : 'Buy order value',
+                'plan-primary-short': 'Value',
+                'plan-average-short': State.tradingMode === 'sell-only' ? 'Avg exit' : 'Avg entry',
                 'plan-primary-value': displayCurrency(State.tradingMode === 'sell-only' ? s.sellTotalValue : s.buyTotalValue),
                 'plan-average-label': State.tradingMode === 'sell-only' ? 'Avg. net exit' : 'Average entry',
                 'plan-average-value': displayCurrency(State.tradingMode === 'sell-only' ? s.avgSell : s.avgBuy),

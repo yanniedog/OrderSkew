@@ -12,12 +12,13 @@
     <link rel="stylesheet" href="calculator-assets/tailwind.generated.af494d9db00b.css">
     <link rel="stylesheet" href="calculator-assets/workspace.2f3bc2b1b0a2.css">
     <link rel="stylesheet" href="calculator-assets/workspace.controls.29d2c64c468a.css">
-    <link rel="stylesheet" href="calculator-assets/workspace.results.c41120628e6d.css">
+    <link rel="stylesheet" href="calculator-assets/workspace.results.cb255b3e89d4.css">
     <link rel="stylesheet" href="calculator-assets/workspace.layout.af058b406452.css">
-    <link rel="stylesheet" href="calculator-assets/workspace.responsive.84cc340bcd40.css">
+    <link rel="stylesheet" href="calculator-assets/workspace.responsive.30e52e64ce3f.css">
     <link rel="stylesheet" href="calculator-assets/workspace.dialogs.53c75db46751.css">
     <link rel="stylesheet" href="calculator-assets/workspace.session.9ff73bc27f8c.css">
     <link rel="stylesheet" href="calculator-assets/workspace.mobile-controls.7f73f54c676a.css">
+    <link rel="stylesheet" href="calculator-assets/workspace.desktop.e3774238554c.css">
     <script src="calculator-assets/main.mobile-workspace.670396463490.js"></script>
 </head>
 <body class="theme-light design-overhaul workspace-design">
@@ -293,7 +294,7 @@
             </section>
             <section id="allocation-settings" class="settings-panel" role="tabpanel" aria-labelledby="tab-allocation" hidden>
                 <div class="panel-heading"><p id="allocation-settings-summary" class="panel-caption">Moderate weighting</p></div>
-                <div class="panel-body"><div class="field"><div class="field-label"><label for="skew_value">Capital skew</label><span id="skew_label" class="value-tag">Moderate</span></div><input id="skew_value" type="range" min="0" max="100" value="50"><div class="range-endpoints"><span>Equal amounts</span><span>More at the far end</span></div><p class="input-helper-text">Increase the skew to allocate more to orders farther from the reference price.</p></div><input id="skew_value_input" type="number" min="0" max="100" value="50" class="hidden"></div>
+                <div class="panel-body"><div class="field"><div class="field-label"><label for="skew_value">Capital skew</label><span id="skew_label" class="value-tag">Moderate</span></div><input id="skew_value" class="param-slider" type="range" min="0" max="100" value="50"><div class="range-endpoints"><span>Equal amounts</span><span>More at the far end</span></div><p class="input-helper-text">Increase the skew to allocate more to orders farther from the reference price.</p></div><input id="skew_value_input" type="number" min="0" max="100" value="50" class="hidden"></div>
             </section>
             <section id="fee-settings" class="settings-panel" role="tabpanel" aria-labelledby="tab-fees" hidden>
                 <div class="panel-heading"><p id="fee-settings-summary" class="panel-caption">0.1% · deducted from orders</p></div>
@@ -306,10 +307,10 @@
         <div id="graph-column" class="viz-column">
             <section id="chart-summary-overlay" class="plan-overview" aria-label="Plan overview">
                 <div class="metrics-grid">
-                    <div class="metric"><p id="plan-primary-label">Buy order value</p><strong id="plan-primary-value">—</strong></div>
-                    <div class="metric"><p>Asset quantity</p><strong id="chart-summary-total-quantity">—</strong></div>
-                    <div class="metric"><p id="plan-average-label">Average entry</p><strong id="plan-average-value">—</strong></div>
-                    <div class="metric"><p>Total fees</p><strong id="chart-summary-total-fees">—</strong></div>
+                    <div class="metric"><p><span id="plan-primary-label">Buy order value</span><span id="plan-primary-short" class="metric-short" aria-hidden="true">Value</span></p><strong id="plan-primary-value">—</strong></div>
+                    <div class="metric"><p><span class="metric-full">Asset quantity</span><span class="metric-short" aria-hidden="true">Qty</span></p><strong id="chart-summary-total-quantity">—</strong></div>
+                    <div class="metric"><p><span id="plan-average-label">Average entry</span><span id="plan-average-short" class="metric-short" aria-hidden="true">Avg entry</span></p><strong id="plan-average-value">—</strong></div>
+                    <div class="metric"><p><span class="metric-full">Total fees</span><span class="metric-short" aria-hidden="true">Fees</span></p><strong id="chart-summary-total-fees">—</strong></div>
                     <div class="metric sell-only-content"><p>Net profit</p><strong id="chart-summary-net-profit">—</strong></div>
                     <div class="metric sell-only-content"><p>Return</p><strong id="chart-summary-roi">—</strong></div>
                 </div>
@@ -357,10 +358,10 @@
 <script src="calculator-assets/calculator.plan.977ce21b99b1.js"></script>
 <script src="calculator-assets/wizard-questions.c390e9a339ad.js"></script>
 <script src="calculator-assets/wizard.98b64a606c87.js"></script>
-<script src="calculator-assets/charts.73c9f434df0f.js"></script>
+<script src="calculator-assets/charts.89f6de1d1797.js"></script>
 <script src="calculator-assets/charts-how-it-works.ac5b0b2dcf37.js"></script>
-<script src="calculator-assets/main.ui.c7f3d7dac2ca.js"></script>
-<script src="calculator-assets/main.config.3c3c083c2644.js"></script>
+<script src="calculator-assets/main.ui.6a8660cf9cd3.js"></script>
+<script src="calculator-assets/main.config.e3c328518611.js"></script>
 <script src="calculator-assets/main.accessibility.051e86a4b841.js"></script>
 <script src="calculator-assets/main.calculator.0054ab82937a.js"></script>
 <script src="calculator-assets/main.events.chart.222274c3369a.js"></script>
@@ -369,8 +370,8 @@
 <script src="calculator-assets/main.565a517a1e57.js"></script>
 <script src="calculator-assets/main.disclosure.88bba81e5b26.js"></script>
 <script src="calculator-assets/main.session.4127ea2984ff.js"></script>
-<script src="calculator-assets/main.panels.07c5ff3da447.js"></script>
-<script src="calculator-assets/main.session.ui.db7745930a0a.js"></script>
+<script src="calculator-assets/main.panels.38ac4e49d738.js"></script>
+<script src="calculator-assets/main.session.ui.4be05b3e7afd.js"></script>
 <details id="mobile-controls" class="mobile-controls" aria-label="Quick plan controls" open>
     <summary>Adjust plan <span id="mobile-controls-status" class="mobile-controls-status" role="status" aria-live="polite">Live</span></summary>
     <div class="mobile-control-dock">
@@ -381,7 +382,9 @@
         </div>
     </div>
 </details>
-<script src="calculator-assets/main.mobile-controls.c3377b0cc238.js"></script>
+<script src="calculator-assets/main.slider-model.703ff94bde5a.js"></script>
+<script src="calculator-assets/main.desktop-sliders.411a20eb0890.js"></script>
+<script src="calculator-assets/main.mobile-controls.2c2528ba4349.js"></script>
 </body>
 </html>
 

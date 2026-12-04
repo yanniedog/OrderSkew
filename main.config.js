@@ -99,7 +99,6 @@
             App.calculatePlan();
             if (!State.currentPlanData) return;
             download(Config.csv(State.currentPlanData, Config.capture(els)), 'text/csv;charset=utf-8', 'orderskew_plan.csv');
-            window.dispatchEvent(new Event('orderskew:copied'));
         };
         App.applyConfig = config => {
             for (const [key, ref] of Object.entries(fields)) if (key in config && els[ref]) els[ref].value = config[key];
