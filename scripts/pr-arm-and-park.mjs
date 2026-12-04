@@ -37,8 +37,10 @@ function main() {
   if (args.help) {
     console.log(`Usage: npm run pr:arm-and-park -- [--pr N] [--json] [--dry-run]
 
-One shot: verify the default base, sync when behind, arm squash auto-merge,
-and classify the remaining state.
+One shot: verify the default base, evaluate merge gates, then (only when
+they pass) sync when behind, arm squash auto-merge, and classify the
+remaining state. Auto-merge is never armed while CI or feedback gates are
+still failing or settling.
 
 Exit 0 ready; 2 waiting on CI; 3 actionable; 1 hard error.
 Agents never use --watch or sleep-poll loops.`);

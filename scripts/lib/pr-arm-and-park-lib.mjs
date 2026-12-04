@@ -87,9 +87,12 @@ export function progressionAutoMergeSucceeded(progression) {
 }
 
 export function armAndParkOnce(prNumber, opts = {}) {
+  const evaluate = opts.evaluateGates || evaluateGates;
+  const progress = opts.progressPullRequest || progressPullRequest;
+  const fetchMeta = opts.fetchPrMergeMeta || fetchPrMergeMeta;
   let meta;
   try {
-    meta = fetchPrMergeMeta(prNumber);
+    meta = fetchMeta(prNumber);
   } catch (error) {
     return { mode: 'error', error: error.message, autoMergeArmed: false };
   }
@@ -108,22 +111,74 @@ export function armAndParkOnce(prNumber, opts = {}) {
     };
   }
 
+  // Evaluate merge gates before arming: auto-merge must never be armed
+  // while CI, bot-feedback, or other gates are still failing/settling.
+  // Pre-arm mode skips the auto-merge and branch-fresh gates, which the
+  // progression step below resolves itself (arm + sync).
+  const preArmGates = evaluate(prNumber, { preArm: true });
+  const preArm = classifyWorkMode(preArmGates);
+  if (preArm.mode !== 'ready' && !opts.dryRun) {
+    return {
+      mode: preArm.mode,
+      progression: null,
+      gates: preArmGates,
+      classification: preArm,
+      baseGuard,
+      autoMergeArmed: false,
+    };
+  }
+
+  // Phase 1 (no arming yet): promote and sync. A real sync changes the
+  // head and resets CI/bot checks, so gates must be re-evaluated on the
+  // new head before auto-merge is armed in phase 2.
   let progression = null;
   let progressionError = null;
   try {
-    progression = progressPullRequest(prNumber, {
+    progression = progress(prNumber, {
       dryRun: Boolean(opts.dryRun),
       syncBranch: !opts.skipSync,
-      enableAuto: !opts.skipArm,
+      enableAuto: false,
       markReady: true,
     });
   } catch (error) {
     progressionError = error;
   }
+  if (!progressionError && !progression?.blocked && progression?.sync?.action === 'updated') {
+    const postSync = evaluate(prNumber, { preArm: true });
+    const postSyncClass = classifyWorkMode(postSync);
+    if (postSyncClass.mode !== 'ready') {
+      return {
+        mode: postSyncClass.mode,
+        progression,
+        gates: postSync,
+        classification: postSyncClass,
+        baseGuard,
+        autoMergeArmed: false,
+      };
+    }
+  }
+  if (!progressionError && !progression?.blocked && !opts.skipArm) {
+    try {
+      const armed = progress(prNumber, {
+        dryRun: Boolean(opts.dryRun),
+        syncBranch: false,
+        enableAuto: true,
+        markReady: false,
+      });
+      progression = {
+        ...progression,
+        autoMerge: armed.autoMerge,
+        ok: Boolean(progression.ok && armed.ok),
+        blocked: armed.blocked,
+      };
+    } catch (error) {
+      progressionError = error;
+    }
+  }
 
   let postProgress = null;
   try {
-    postProgress = fetchPrMergeMeta(prNumber, { requireOpen: false });
+    postProgress = fetchMeta(prNumber, { requireOpen: false });
   } catch {
     // Gate evaluation below reports a hard API/auth failure if the PR is still open.
   }
@@ -182,10 +237,10 @@ export function armAndParkOnce(prNumber, opts = {}) {
     };
   }
 
-  const gates = evaluateGates(prNumber);
+  const gates = evaluate(prNumber);
   let refreshed = postProgress || meta;
   try {
-    refreshed = fetchPrMergeMeta(prNumber, { requireOpen: false });
+    refreshed = fetchMeta(prNumber, { requireOpen: false });
   } catch {
     // The progression result still proves whether the arm command succeeded.
   }

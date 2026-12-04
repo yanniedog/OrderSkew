@@ -45,7 +45,7 @@ async function main() {
     process.exit(1);
   }
   if (args.help) {
-    console.log(`Usage: npm run pr:gates:check -- [--pr N] [--watch] [--json] [--quiet] [--skip-feedback-plan] [--timeout-min M]
+    console.log(`Usage: npm run pr:gates:check -- [--pr N] [--watch] [--json] [--quiet] [--skip-feedback-plan] [--pre-arm] [--timeout-min M]
 
 Gates enforced:
   branch-fresh               PR head up to date with base (no BEHIND / conflicts)
@@ -77,7 +77,7 @@ Use this script for merge-readiness, not closeout idle detection.`);
   const prNumber = prMeta.pr.number;
   const deadline = Date.now() + args.timeoutMin * 60 * 1000;
 
-  const runOnce = () => evaluateGates(prNumber, { skipFeedbackPlan: args.skipFeedbackPlan });
+  const runOnce = () => evaluateGates(prNumber, { skipFeedbackPlan: args.skipFeedbackPlan, preArm: args.preArm });
 
   if (!args.watch) {
     const result = runOnce();

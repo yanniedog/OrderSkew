@@ -25,6 +25,8 @@ const QUOTA_PATTERNS = [
   /^\s*(?:>\s*)?(?:#{1,6}\s*)?(?:review )?rate[ -]limit(?:ed| reached| exceeded)?[.!\s]*$/im,
   /^\s*(?:>\s*)?(?:sorry[,!\s-]*)?(?:i |we )?(?:couldn.t|could not|cannot|unable to|failed to)\s+(?:review|process|complete)\b/im,
   /\b(?:your|our|we(?:.ve| have) (?:hit|reached))\b[^\n]{0,70}\b(?:quota|limit|credits|trial)\b/i,
+  /\b(?:review budget|usage limits?|reached (?:your|the) (?:usage |review )?limits?)\b/i,
+  /\b(?:has used|used up|exhausted)\b[^\n]{0,60}\b(?:review budget|quota|credits|allowance)\b/i,
   /^\s*(?:ERROR:|Review outcome:\s*failed\b)/im,
   /\breview activity has ceased\b/i,
   /\bconsumer version (?:has been )?(?:sunset|retired|deprecated)\b/i,

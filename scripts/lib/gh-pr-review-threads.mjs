@@ -193,6 +193,7 @@ export function classifyThreads(threads, opts = {}) {
         : false;
 
     if (!t.isResolved) {
+      if (starterIsBot && isLowSignalBotThread(comments)) continue;
       if (mergedAudit && (hasClosure || !starterIsBot)) continue;
       violations.push({
         threadIndex: i + 1,
