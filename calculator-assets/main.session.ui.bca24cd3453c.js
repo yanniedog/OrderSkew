@@ -128,6 +128,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const RESET_MESSAGE = 'Resetting restores the default plan. Save your current plan first?';
     const resetPlan = () => {
+        window.State.sellOnlyHighestExecuted = null;
         App.applyConfig(defaults);
         [els.startCap, els.currPrice, els.currPriceSell].forEach(el => { el.value = Utils.formatNumberWithCommas(el.value); });
         setMeta({});
