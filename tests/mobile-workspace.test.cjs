@@ -76,6 +76,16 @@ test('single-column phones use a fixed shell with a Settings view instead of sta
     assert.match(panels, /App\.setView\('settings'\)/);
 });
 
+test('the reserved dock space includes the safe-area inset and narrow two-pane grids keep the asset input usable', () => {
+    const js = fs.readFileSync('main.mobile-workspace.js', 'utf8');
+    assert.match(js, /env\(safe-area-inset-bottom\)/);
+    const css = fs.readFileSync('workspace.layout.css', 'utf8').replace(/\s+/g, ' ');
+    assert.match(css, /@media \(min-width:600px\) and \(max-width:760px\) and \(max-height:660px\)/);
+    assert.match(css, /grid-template-columns:minmax\(280px,40%\) minmax\(0,1fr\)/);
+    assert.match(css, /\.view-switch button \{ min-width:64px;/);
+    assert.match(css, /\.plan-tag \.form-input \{ flex-basis:80px;/);
+});
+
 test('the parameter dial shows a selection band and direction cues', () => {
     const html = fs.readFileSync('index.html', 'utf8');
     assert.match(html, /class="picker-cue picker-cue-up"/);

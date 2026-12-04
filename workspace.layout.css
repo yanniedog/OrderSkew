@@ -118,3 +118,11 @@ body:has(#main-content-grid[data-view=settings]) .mobile-controls { display:none
     .metrics-grid { grid-auto-columns:minmax(0,1fr); overflow:visible; }
     .metric { padding:14px 16px; }
 }
+
+@media (min-width:600px) and (max-width:760px) and (max-height:660px) {
+    #main-content-grid { grid-template-columns:minmax(280px,40%) minmax(0,1fr); gap:16px; }
+    .pane-toolbar { gap:8px; }
+    .view-switch button { min-width:64px; padding-inline:8px; }
+    .plan-tag label { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+    .plan-tag .form-input { flex-basis:80px; }
+}
