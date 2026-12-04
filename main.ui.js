@@ -188,7 +188,8 @@
                 'chart-summary-buy-volume',
                 'chart-summary-sell-value',
                 'chart-summary-sell-volume',
-                'plan-primary-value', 'plan-average-value', 'plan-order-count', 'plan-range'
+                'plan-primary-value', 'plan-average-value', 'plan-order-count', 'plan-range',
+                'orders-summary-count', 'orders-summary-quantity', 'orders-summary-fees'
             ];
             summaryIds.forEach((id) => {
                 const el = document.getElementById(id);
@@ -242,6 +243,7 @@
             const setTxt = (id, val) => { const el = document.getElementById(id); if(el) el.textContent = val; };
             const setCls = (id, cls) => { const el = document.getElementById(id); if(el) el.className = cls; };
             
+            const orderCount = `${plan.buyLadder.length + plan.sellLadder.length} orders`;
             const summaryMap = {
                 'plan-primary-label': State.tradingMode === 'sell-only' ? 'Sell order value' : 'Buy order value',
                 'plan-primary-short': 'Value',
@@ -249,7 +251,10 @@
                 'plan-primary-value': displayCurrency(State.tradingMode === 'sell-only' ? s.sellTotalValue : s.buyTotalValue),
                 'plan-average-label': State.tradingMode === 'sell-only' ? 'Avg. net exit' : 'Average entry',
                 'plan-average-value': displayCurrency(State.tradingMode === 'sell-only' ? s.avgSell : s.avgBuy),
-                'plan-order-count': `${plan.buyLadder.length + plan.sellLadder.length} orders`,
+                'plan-order-count': orderCount,
+                'orders-summary-count': orderCount,
+                'orders-summary-quantity': Utils.fmtNumDisplay(s.totalQuantity),
+                'orders-summary-fees': Utils.fmtCurrDisplay(s.totalFees),
                 'plan-range': `${Utils.fmtCurrDisplay(Math.min(...[...plan.buyLadder, ...plan.sellLadder].map(r => r.price)))} – ${Utils.fmtCurrDisplay(Math.max(...[...plan.buyLadder, ...plan.sellLadder].map(r => r.price)))}`,
                 'chart-summary-net-profit': displayCurrency(s.netProfit),
                 'chart-summary-roi': s.roi === null ? '—' : Utils.fmtPct(s.roi),

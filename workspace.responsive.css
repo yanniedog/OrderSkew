@@ -3,6 +3,8 @@
     .workspace { padding-inline:28px; }
     .brand-descriptor,.brand-divider { display:none; }
 }
+/* The quantity and fee totals leave the stats strip in profit modes on phones; the Orders view lists them. */
+.orders-summary { display:none; }
 /* One connected stats strip, shared by phones and the wide dock layout (matches DOCK_DESKTOP in workspace.desktop.css). */
 @media(max-width:700px), (min-width:981px) and (min-height:661px) {
     .metrics-grid {
@@ -18,22 +20,24 @@
     .plan-tag { grid-template-columns:minmax(0,1fr); }
     .plan-tag .form-input { max-width:none; }
     .plan-tag label { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
-    .metrics-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
-    body.buy-only-mode-active .metrics-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
-    .metric { padding:4px 8px; }
-    .metric:nth-child(3n+1) { border-left:0; }
-    .metric:nth-child(n+4) { border-top:1px solid var(--color-border); }
-    body.buy-only-mode-active .metric:nth-child(n+4) { border-top:0; }
-    body.buy-only-mode-active .metric:nth-child(4) { border-left:1px solid var(--color-border); }
+    .metrics-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+    body:not(.buy-only-mode-active) .metrics-grid { grid-template-columns:repeat(4,auto); }
+    body:not(.buy-only-mode-active) .metric-detail { display:none; }
+    .metrics-grid .metric { padding:4px 6px; }
     .metric>p .metric-full,.metric>p #plan-primary-label,.metric>p #plan-average-label {
         position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap;
     }
     .metric-short { display:block; }
     .metric strong { font-size:16px; letter-spacing:-.8px; line-height:1.2; }
     .chart-card { padding:4px 12px 0; }
-    .chart-footnote { display:block; padding-block:4px 6px; line-height:1.3; }
-    .chart-footnote #plan-order-count:not(:empty)::after { content:' · '; }
-    .chart-footnote > #plan-range { display:none; }
+    .chart-footnote { display:none; }
+    .orders-summary {
+        display:flex; flex:none; flex-wrap:wrap; align-items:baseline; gap:2px 16px;
+        margin:0; padding:8px 12px; border-bottom:1px solid var(--color-border);
+        color:var(--color-text-muted); font-size:14px;
+    }
+    .orders-summary strong { color:var(--color-text); font:500 16px/1.3 var(--font-mono); letter-spacing:-.8px; }
+    body.buy-only-mode-active .orders-summary { display:none; }
     .table-controls { flex-wrap:wrap; padding-inline:12px; gap:4px 12px; }
     .table-help { padding-inline:12px; }
     .workspace-footer { flex-direction:column; gap:4px; }
