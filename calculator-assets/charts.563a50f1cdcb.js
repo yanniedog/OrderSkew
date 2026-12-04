@@ -21,7 +21,8 @@ function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice 
 
     const width  = container.clientWidth;
     const height = svgNode.clientHeight;
-    const margin = { top: 24, right: 24, bottom: 48, left: 72 };
+    const compact = !!window.matchMedia?.('(max-width:700px)').matches;
+    const margin = compact ? { top: 10, right: 16, bottom: 26, left: 72 } : { top: 24, right: 24, bottom: 48, left: 72 };
 
     const svg = svgSel
         .attr("width", width)
@@ -276,15 +277,16 @@ function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice 
         .call(g => g.selectAll("line").remove())
         .call(g => g.selectAll("text").attr("fill", "var(--color-text-secondary)"));
 
-    // X-axis label
-    const unitLabel = isValue ? "Value ($)" : "Quantity";
-    svg.append("text")
-        .attr("x", (width + margin.left - margin.right) / 2)
-        .attr("y", height - 5)
-        .attr("fill", "currentColor")
-        .attr("text-anchor", "middle")
-        .attr("font-size", "14px")
-        .text(unitLabel);
+    // Phones drop the axis title: the unit button above the chart already names the unit.
+    if (!compact) {
+        svg.append("text")
+            .attr("x", (width + margin.left - margin.right) / 2)
+            .attr("y", height - 5)
+            .attr("fill", "currentColor")
+            .attr("text-anchor", "middle")
+            .attr("font-size", "14px")
+            .text(isValue ? "Value ($)" : "Quantity");
+    }
 
     // Tooltip and hover zones
     const tooltip = d3.select("#tooltip");

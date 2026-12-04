@@ -8,7 +8,7 @@ const harness = require('./calculator-harness.cjs');
 function overview(mode) {
     const h = harness({ startCap: 1000, rungsInput: 2, skew: 0, feeValue: 1 }, mode);
     const ids = ['plan-primary-label', 'plan-primary-value', 'plan-average-label', 'plan-average-value',
-        'plan-order-count', 'plan-range', 'chart-summary-total-quantity', 'chart-summary-total-fees',
+        'plan-order-count', 'plan-range', 'plan-order-total', 'plan-low-value', 'chart-summary-total-quantity', 'chart-summary-total-fees',
         'chart-summary-net-profit', 'chart-summary-roi', 'chart-summary-overlay', 'profit-note'];
     const nodes = Object.fromEntries(ids.map(id => {
         const classes = new Set();
@@ -34,6 +34,7 @@ test('sell overview shows sale proceeds and net exit, without reusing the hidden
     assert.equal(h.text('chart-summary-total-fees'), '$11');
     assert.equal(h.text('chart-summary-net-profit'), '$289');
     assert.equal(h.text('plan-range'), '$100 – $120');
+    assert.equal(h.text('plan-low-value'), '—');
 });
 
 test('buy-only overview excludes hypothetical sell orders from its count and range', () => {
@@ -42,6 +43,8 @@ test('buy-only overview excludes hypothetical sell orders from its count and ran
     assert.equal(h.text('plan-primary-value'), '$1,000');
     assert.equal(h.text('plan-order-count'), '2 orders');
     assert.equal(h.text('plan-range'), '$80 – $100');
+    assert.equal(h.text('plan-order-total'), '2');
+    assert.equal(h.text('plan-low-value'), '$80');
     assert.equal(h.text('chart-summary-net-profit'), '—');
 });
 
@@ -58,7 +61,7 @@ test('invalid edits clear new overview values and the chart range instead of lea
     h.els.rungsInput.value = '2.5';
     assert.equal(h.calculate(), null);
     assert.ok(h.nodes['chart-summary-overlay'].classList.contains('hidden'));
-    for (const id of ['plan-primary-value', 'plan-average-value', 'plan-order-count', 'plan-range'])
+    for (const id of ['plan-primary-value', 'plan-average-value', 'plan-order-count', 'plan-range', 'plan-order-total', 'plan-low-value'])
         assert.equal(h.text(id), '-');
     h.els.rungsInput.value = '2';
     assert.ok(h.calculate());

@@ -42,8 +42,8 @@
 .mobile-parameter-picker button[hidden] { display:none; }
 .mobile-parameter-picker button[aria-selected=true] { color:var(--color-primary); font-weight:700; }
 .mobile-slider-panel { min-width:0; }
-.mobile-slider-value { display:grid; grid-template-columns:52px minmax(0,1fr) 52px; align-items:center; text-align:center; }
-.mobile-slider-value output { min-width:0; font-size:19px; font-weight:700; letter-spacing:-.4px; text-align:center; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.mobile-slider-value { display:grid; grid-template-columns:52px minmax(0,1fr) 52px; grid-template-rows:52px; align-items:center; text-align:center; }
+.mobile-slider-value output { display:flex; align-items:center; justify-content:center; max-height:52px; overflow:hidden; line-height:1.1; min-width:0; font-size:19px; font-weight:700; letter-spacing:-.4px; text-align:center; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
 .mobile-slider-value button {
     min-height:52px; min-width:52px; font-size:26px; color:var(--color-primary); touch-action:none;
     user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
@@ -52,6 +52,16 @@
 #mobile-control-slider[aria-invalid=true] { outline:2px solid var(--color-invalid); }
 body:has(.qr-modal.open) .mobile-controls,
 body:has(#setup-wizard.open) .mobile-controls { display:none; }
+/* Phones: the "Adjust plan" title row gives its 44px to the chart. The status stays available to assistive tech and a
+   red frame marks invalid settings. */
+.mobile-controls.is-invalid:not([hidden]) { border-color:var(--color-invalid); }
+.mobile-controls.is-invalid .mobile-slider-value output { color:var(--color-invalid); }
+@media(max-width:700px) {
+    .mobile-controls summary {
+        position:absolute; width:1px; height:1px; min-height:0; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap;
+    }
+    .mobile-controls .mobile-control-dock { padding-top:8px; }
+}
 @media(max-height:660px) {
     .mobile-controls summary { display:none; }
     .picker-cue { display:none; }

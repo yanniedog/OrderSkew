@@ -40,6 +40,7 @@
 }
 
 .metric-short { display:none; }
+.metric.buy-only-fill { display:none; }
 
 .metric strong {
     display:block;

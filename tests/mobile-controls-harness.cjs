@@ -41,7 +41,10 @@ function mobileHarness() {
     const h = harness({}, 'buy-only');
     const captures = new Map();
     class Element extends EventTarget {
-        constructor() { super(); this.value = ''; this.attributes = {}; this.children = []; this.scrollTop = 0; this.clientHeight = 88; }
+        constructor() { super(); this.value = ''; this.attributes = {}; this.children = []; this.scrollTop = 0; this.clientHeight = 88;
+            const classes = new Set();
+            this.classList = { contains: name => classes.has(name), toggle: (name, on = !classes.has(name)) => { classes[on ? 'add' : 'delete'](name); return on; } };
+        }
         append(child) { this.children.push(child); child.parent = this; }
         setAttribute(name, value) { this.attributes[name] = value; }
         getAttribute(name) { return this.attributes[name] || null; }

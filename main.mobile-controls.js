@@ -99,6 +99,7 @@
         field('mobile-slider-panel').setAttribute('aria-labelledby', selected.button.id);
         field('mobile-control-value').textContent = displayValue(selected, value);
         field('mobile-controls-status').textContent = State.currentPlanData ? 'Live' : 'Check inputs';
+        field('mobile-controls').classList.toggle('is-invalid', !State.currentPlanData);
     }
     function setup(panel) {
         const picker = field('mobile-parameter-picker'), slider = field('mobile-control-slider');
