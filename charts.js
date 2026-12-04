@@ -9,7 +9,7 @@
  *  - In sell-only mode, only shows sell orders
  *  - In buy-only mode, only shows buy orders
  */
-function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice = null) {
+function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice = null, unfilledBuys = []) {
     const svgSel = d3.select(selector);
     const svgNode = svgSel.node();
     if (!svgNode) return;
@@ -50,16 +50,18 @@ function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice 
     };
     
     const buySeries = isSellOnly ? [] : (buys || []).slice().sort((a, b) => b.price - a.price);
+    const ghostSeries = isBuyOnly ? (unfilledBuys || []).slice().sort((a, b) => b.price - a.price) : [];
     const sellSeries = isBuyOnly ? [] : (sells || []).slice().sort((a, b) => a.price - b.price);
-    computeCumulatives(buySeries, 'netCapital');
+    computeCumulatives([...buySeries, ...ghostSeries], 'netCapital');
     computeCumulatives(sellSeries, 'netRevenue');
 
     // Value accessors
     const getIndividualValue = (d) => isValue ? d.individualVal : d.individualQty;
     const getCumulativeValue = (d) => isValue ? d.cumulativeVal : d.cumulativeQty;
 
-    const allData = [...buySeries, ...sellSeries];
-    if (!allData.length) return;
+    const activeData = [...buySeries, ...sellSeries];
+    const allData = [...activeData, ...ghostSeries];
+    if (!activeData.length) return;
 
     // Calculate price range
     const prices = allData.map(d => d.price);
@@ -72,7 +74,7 @@ function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice 
 
     // Calculate bar heights based on number of orders and available space
     const chartHeight = height - margin.top - margin.bottom;
-    const totalBars = buySeries.length + sellSeries.length;
+    const totalBars = allData.length;
     const barPadding = 0.15;
     const barHeight = Math.min(chartHeight / (totalBars + 1), 25);
     const effectiveBarHeight = barHeight * (1 - barPadding);
@@ -88,7 +90,7 @@ function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice 
 
     // X scale - account for both individual and cumulative max
     const maxIndividual = d3.max(allData, getIndividualValue) || 1;
-    const maxCumulative = d3.max(allData, getCumulativeValue) || 1;
+    const maxCumulative = d3.max(activeData, getCumulativeValue) || 1;
     const maxValue = Math.max(maxIndividual, showCumulative ? maxCumulative : 0);
 
     const x = d3.scaleLinear()
@@ -178,6 +180,18 @@ function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice 
         };
         drawBars(buySeries, "buy-bar", "--color-chart-buy-start");
         drawBars(sellSeries, "sell-bar", "--color-chart-sell-start");
+        if (ghostSeries.length) {
+            const ghostColor = getComputedStyle(document.body).getPropertyValue("--color-chart-buy-start").trim();
+            barsGroup.selectAll(".buy-bar-unfilled")
+                .data(ghostSeries).enter().append("rect")
+                .attr("class", "buy-bar-unfilled")
+                .attr("x", margin.left)
+                .attr("y", d => y(d.price) - effectiveBarHeight / 2)
+                .attr("height", effectiveBarHeight)
+                .attr("fill", ghostColor).attr("opacity", 0.2)
+                .attr("stroke", ghostColor).attr("stroke-dasharray", "3 2").attr("rx", 2)
+                .attr("width", d => Math.max(0, x(getIndividualValue(d)) - margin.left));
+        }
     }
 
     // Mid price line (only show in buy+sell mode)
@@ -291,8 +305,9 @@ function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice 
     // Tooltip and hover zones
     const tooltip = d3.select("#tooltip");
     const allBarsData = [
-        ...buySeries.map(d => ({ ...d, isBuy: true })),
-        ...sellSeries.map(d => ({ ...d, isBuy: false }))
+        ...buySeries.map(d => ({ ...d, isBuy: true, isUnfilled: false })),
+        ...ghostSeries.map(d => ({ ...d, isBuy: true, isUnfilled: true })),
+        ...sellSeries.map(d => ({ ...d, isBuy: false, isUnfilled: false }))
     ];
 
     svg.selectAll(".hover-zone")
@@ -335,7 +350,7 @@ function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice 
                 : '';
             const html = `
                 <div class="font-bold ${d.isBuy ? "text-red-400" : "text-green-400"}">
-                    ${d.isBuy ? "Buy" : "Sell"} Order #${d.rung}
+                    ${d.isBuy ? "Buy" : "Sell"} Order #${d.rung}${d.isUnfilled ? " (Unfilled)" : ""}
                 </div>
                 <div>Price: ${fmtPrice(d.price)}</div>
                 <div class="border-t border-gray-600 mt-1 pt-1">

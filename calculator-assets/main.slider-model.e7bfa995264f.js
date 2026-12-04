@@ -19,6 +19,11 @@
         spacing: ['spacing_mode_absolute', 'spacing_mode_relative'],
         feetype: ['fee_type_percent', 'fee_type_fixed'],
     };
+    const validOrderCount = () => {
+        const raw = Number(Utils.stripCommas(field('number_of_rungs_input')?.value));
+        return Number.isInteger(raw) && raw >= 2 && raw <= 50 ? raw : null;
+    };
+    const orderCount = () => validOrderCount() ?? 2;
     function describe(control) {
         const sell = State.tradingMode === 'sell-only';
         const fixed = field('price_range_mode').value === 'floor';
@@ -30,8 +35,13 @@
         control.button.hidden = (control.name === 'range' && fixed)
             || (control.name === 'low' && (!fixed || sell))
             || (control.name === 'high' && (!fixed || State.tradingMode === 'buy-only'))
-            || (control.name === 'basis' && !sell);
+            || (control.name === 'basis' && !sell)
+            || (control.name === 'filled' && sell);
         if (BINARY[control.name]) return field(control.sourceId).value === BINARY[control.name][1] ? 1 : 0;
+        if (control.name === 'filled') {
+            const raw = field(control.sourceId)?.value.trim() ?? '';
+            return raw === '' ? orderCount() : Number(Utils.stripCommas(raw));
+        }
         return Number(Utils.stripCommas(field(control.sourceId).value));
     }
     function anchorValue(control, value) {
@@ -52,6 +62,7 @@
     }
     function limits(control, value) {
         if (control.name === 'orders') return { min: 2, max: 50, step: 1 };
+        if (control.name === 'filled') return { min: 1, max: orderCount(), step: 1 };
         if (control.name === 'range') return { min: 0.1, max: 99, step: 0.1 };
         if (control.name === 'skew') return { min: 0, max: 100, step: 1 };
         if (BINARY[control.name]) return { min: 0, max: 1, step: 1 };
@@ -118,6 +129,12 @@
         return atMax || atMin ? next : null;
     }
     function displayValue(control, value) {
+        if (control.name === 'filled') {
+            const total = validOrderCount();
+            if (!total) return field(control.sourceId)?.value.trim() === '' ? 'All' : 'Check input';
+            if (!Number.isInteger(value) || value < 1 || value > total) return 'Check input';
+            return value >= total ? `All ${total}` : `${value} of ${total}`;
+        }
         if (!Number.isFinite(value) || field(control.sourceId).value.trim() === '') return 'Check input';
         const text = Number(value.toPrecision(8)).toLocaleString(undefined, { maximumSignificantDigits: 8 });
         if (BINARY[control.name]) return value >= 1 ? BINARY[control.name][1] : BINARY[control.name][0];
@@ -132,7 +149,8 @@
     function boundsKey(control, value) {
         const usesReference = ['low', 'high'].includes(control.name) || control.sourceId === 'existing_quantity';
         const references = usesReference ? ['current_price', 'current_price_sell']
-            .map(id => Number(Utils.stripCommas(field(id).value))).join(':') : '';
+            .map(id => Number(Utils.stripCommas(field(id).value))).join(':')
+            : control.name === 'filled' ? String(orderCount()) : '';
         return `${control.sourceId}:${State.tradingMode}:${field('price_range_mode').value}:${field('fee_type').value}:${field('spacing_mode').value}:${references}`;
     }
     function writeValue(control, value) {
@@ -142,6 +160,12 @@
             return;
         }
         const source = field(control.sourceId);
+        if (control.name === 'filled') {
+            const total = orderCount(), next = Math.round(value);
+            source.value = next >= total ? '' : String(Math.max(1, next));
+            source.dispatchEvent(new Event('input', { bubbles: true }));
+            return;
+        }
         source.value = String(Number(value.toPrecision(12)));
         source.dispatchEvent(new Event('input', { bubbles: true }));
     }

@@ -1,0 +1,96 @@
+// Partial buy execution: inspect partial ladder fills and convert executed buys into a sell ladder.
+(function () {
+    const formatExact = value => String(value);
+    window.OrderSkewModules = window.OrderSkewModules || {};
+
+    window.OrderSkewModules.attachPartialFillMethods = (App, els) => {
+        let autoBasis = null, lastValidOrders = null;
+        const clampOnOrderCountChange = () => {
+            const rawN = Number(Utils.stripCommas((els.rungsInput || els.rungs)?.value));
+            if (!Number.isInteger(rawN) || rawN < 2 || rawN > 50) return;
+            if (lastValidOrders !== null && rawN !== lastValidOrders && els.executedRungs?.value.trim()) {
+                const filled = Number(Utils.stripCommas(els.executedRungs.value));
+                if (Number.isInteger(filled) && filled >= rawN) els.executedRungs.value = '';
+            }
+            lastValidOrders = rawN;
+        };
+        const syncPartialFillAction = (plan = State.currentPlanData) => {
+            const button = typeof document !== 'undefined' ? document.getElementById?.('partial-fill-action') : null;
+            if (!button) return;
+            if (!plan?.isPartialBuy || State.tradingMode === 'sell-only') { button.hidden = true; return; }
+            const count = plan.executedBuyCount, toBuySell = State.tradingMode === 'buy-only';
+            const full = button.querySelector?.('.partial-fill-full'), short = button.querySelector?.('.partial-fill-short');
+            if (full) full.textContent = toBuySell ? `Create sell ladder (${count} fills)` : `Sell ${count} fills only`;
+            if (short) short.textContent = toBuySell ? `Add sells (${count})` : `Sell only (${count})`;
+            button.setAttribute('aria-label', toBuySell
+                ? `Use ${count} filled buy orders to create a sell ladder`
+                : `Switch to Sell only using ${count} filled buy orders`);
+            button.hidden = false;
+        };
+        const anchorBoundsForPartialSell = () => {
+            const price = Number(Utils.stripCommas(els.currPrice?.value));
+            const rawDepth = Number(Utils.stripCommas(els.depthInput?.value));
+            const depth = Number.isFinite(rawDepth) && rawDepth >= 0.1 && rawDepth <= 99 ? rawDepth : 20;
+            if (!(Number.isFinite(price) && price > 0)) return;
+            if (els.priceRangeMode?.value !== 'floor') {
+                if (els.buyFloor) els.buyFloor.value = formatExact(price * (1 - depth / 100));
+                if (els.sellCeiling) els.sellCeiling.value = formatExact(price * (1 + depth / 100));
+                const floorBtn = typeof document !== 'undefined' ? document.getElementById?.('price_range_floor') : null;
+                if (floorBtn) floorBtn.click();
+                else if (els.priceRangeMode) { els.priceRangeMode.value = 'floor'; App.togglePriceMode?.(); }
+            } else if (els.sellCeiling && !(Number(Utils.stripCommas(els.sellCeiling.value)) > price)) {
+                els.sellCeiling.value = formatExact(price * (1 + depth / 100));
+            }
+        };
+        const writeHoldingsFromPartial = plan => {
+            const qty = plan.summary.buyTotalVolume;
+            const basis = qty > 0 ? plan.summary.buyTotalValue / qty : NaN;
+            if (els.existQty && qty > 0) els.existQty.value = formatExact(qty);
+            if (els.existAvg && Number.isFinite(basis)) {
+                autoBasis = formatExact(basis);
+                els.existAvg.value = autoBasis;
+            }
+        };
+        const activateMode = mode => {
+            const option = typeof document !== 'undefined' ? document.querySelector?.(`.mode-dropdown-option[data-mode="${mode}"]`) : null;
+            if (option) option.click();
+            else App.setTradingMode?.(mode);
+        };
+        const baseCalculate = App.calculatePlan;
+        App.calculatePlan = (...args) => {
+            clampOnOrderCountChange();
+            baseCalculate(...args);
+            syncPartialFillAction(State.currentPlanData);
+        };
+        App.syncPartialFillAction = syncPartialFillAction;
+        App.prefillPartialSellBasis = mode => {
+            if (mode !== 'sell-only' || State.tradingMode === 'sell-only' || !els.existAvg) return;
+            const suggested = Calculator.suggestSellBasis({
+                basis: els.existAvg.value.trim(), previous: autoBasis, plan: State.currentPlanData });
+            if (suggested !== null) { autoBasis = suggested; els.existAvg.value = suggested; }
+            const plan = State.currentPlanData, volume = plan?.summary?.buyTotalVolume;
+            if (plan?.isPartialBuy && els.existQty && volume > 0 && els.existQty.value === String(Number(volume.toPrecision(10)))) {
+                els.existQty.value = formatExact(volume);
+            }
+        };
+        App.applyPartialFillToSell = () => {
+            const plan = State.currentPlanData;
+            if (!plan?.isPartialBuy || State.tradingMode === 'sell-only') return false;
+            writeHoldingsFromPartial(plan);
+            if (State.tradingMode === 'buy-only') {
+                anchorBoundsForPartialSell();
+                activateMode('buy-sell');
+                const highDial = typeof document !== 'undefined' ? document.getElementById?.('mobile-parameter-high') : null;
+                if (highDial && !highDial.hidden) highDial.click();
+                return true;
+            }
+            if (els.currPriceSell && els.currPrice) els.currPriceSell.value = els.currPrice.value;
+            activateMode('sell-only');
+            return true;
+        };
+        els.executedRungs?.addEventListener?.('input', () => App.debouncedCalc());
+        if (typeof document !== 'undefined') {
+            document.getElementById?.('partial-fill-action')?.addEventListener?.('click', () => App.applyPartialFillToSell());
+        }
+    };
+})();

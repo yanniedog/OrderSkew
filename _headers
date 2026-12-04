@@ -41,6 +41,8 @@
   Cache-Control: no-cache, must-revalidate
 /main.calculator.js
   Cache-Control: no-cache, must-revalidate
+/main.partial-fills.js
+  Cache-Control: no-cache, must-revalidate
 /main.events.chart.js
   Cache-Control: no-cache, must-revalidate
 /main.events.intro.js

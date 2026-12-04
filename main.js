@@ -12,6 +12,7 @@ document.addEventListener('DOMContentLoaded', function () {
         rungs: document.getElementById('number_of_rungs'),
         rungsInput: document.getElementById('number_of_rungs_input'),
         rungsDisplay: document.getElementById('number_of_rungs_display'),
+        executedRungs: document.getElementById('executed_rungs_input'),
         depth: document.getElementById('depth'),
         depthInput: document.getElementById('depth_input'),
         depthDisplayLabel: document.getElementById('depth_display_label'),
@@ -85,6 +86,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const moduleAttachOrder = [
         'attachUIMethods',
         'attachCalculatorMethods',
+        'attachPartialFillMethods',
         'attachConfigMethods',
         'attachEventMethods'
     ];

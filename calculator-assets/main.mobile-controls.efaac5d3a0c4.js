@@ -99,7 +99,14 @@
         model.editor = bindValueEditor({
             wrapper: field('mobile-value-edit'), output: field('mobile-control-value'),
             editable: () => !BINARY[model.selected.name],
-            current: () => { const text = Utils.stripCommas(field(model.selected.sourceId).value).trim(); return Number.isFinite(Number(text)) ? text : ''; },
+            current: () => {
+                if (model.selected.name === 'filled') {
+                    const currentVal = describe(model.selected);
+                    return Number.isFinite(currentVal) ? String(currentVal) : '';
+                }
+                const text = Utils.stripCommas(field(model.selected.sourceId).value).trim();
+                return Number.isFinite(Number(text)) ? text : '';
+            },
             start: () => stops.forEach(stop => stop()),
             commit: value => {
                 model.landed = null;
@@ -146,7 +153,7 @@
             const fine = limits(model.selected, value);
             const percentFee = model.selected.name === 'fee' && field('fee_type').value !== 'fixed';
             const max = percentFee ? FEE_PERCENT_HARD_MAX
-                : ['orders', 'range', 'skew', 'fee', 'low', ...Object.keys(BINARY)].includes(model.selected.name) ? fine.max : Infinity;
+                : ['orders', 'filled', 'range', 'skew', 'fee', 'low', ...Object.keys(BINARY)].includes(model.selected.name) ? fine.max : Infinity;
             const next = Math.min(max, Math.max(fine.min, value + direction * fine.step));
             if (!Number.isFinite(next) || next === value) return false;
             apply(next);

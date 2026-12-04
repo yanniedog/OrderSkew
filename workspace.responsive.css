@@ -20,6 +20,9 @@
     .plan-tag { grid-template-columns:minmax(0,1fr); }
     .plan-tag .form-input { max-width:none; }
     .plan-tag label { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+    .partial-fill-full { display:none; }
+    .partial-fill-short { display:inline; }
+    .partial-fill-btn { padding:0 10px; }
     /* The same six cells in every mode, in fixed rows, so the chart below never changes size. */
     .metrics-grid {
         grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(2,38px);
@@ -68,6 +71,7 @@
     #config-column { padding:12px; }
     .settings-tab { padding-inline:0; }
     .capital-fields { grid-template-columns:1fr 1fr; gap:16px 12px; }
+    .pane-toolbar { gap:8px; }
     .view-switch button { min-width:0; padding-inline:10px; }
 }
 @media(max-width:360px) {

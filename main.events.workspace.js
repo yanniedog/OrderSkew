@@ -172,7 +172,7 @@
                 App.calculatePlan();
             };
             App.setTradingMode = setTradingMode;
-            const chooseMode = (mode) => { prefillSellQuantity(mode); setTradingMode(mode); };
+            const chooseMode = (mode) => { prefillSellQuantity(mode); App.prefillPartialSellBasis?.(mode); setTradingMode(mode); };
             modeOptions.forEach((option, index) => {
                 option.addEventListener('click', () => chooseMode(option.dataset.mode));
                 option.addEventListener('keydown', event => {
