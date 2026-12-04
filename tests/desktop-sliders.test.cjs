@@ -29,12 +29,23 @@ test('typing in a box moves its slider and widens bounds when the value is outsi
     assert.equal(capital.value, String(capital.min));
 });
 
-test('percent fee slider is practical for typical fees and grows for large typed fees', () => {
+test('percent fee slider starts at 0-3% and grows for loaded or typed fees', () => {
     const h = mobileHarness(), sliderFor = h.loadDesktop();
     const fee = sliderFor('fee_value');
-    assert.ok(fee.max <= 1 && fee.max >= 0.2);
+    assert.deepEqual([fee.min, fee.max, fee.step], [0, 3, 0.01]);
     h.els.feeValue.value = '5';
     h.els.feeValue.dispatchEvent(new Event('input'));
     assert.equal(fee.value, '5');
     assert.ok(fee.max >= 5);
+    h.els.feeValue.value = '400';
+    h.els.feeValue.dispatchEvent(new Event('input'));
+    assert.equal(fee.max, 99.99);
+});
+
+test('desktop fee slider opens wide enough for a loaded fee above 3%', () => {
+    const h = mobileHarness();
+    h.els.feeValue.value = '7';
+    const fee = h.loadDesktop()('fee_value');
+    assert.equal(fee.value, '7');
+    assert.ok(fee.max >= 7 && fee.min === 0);
 });

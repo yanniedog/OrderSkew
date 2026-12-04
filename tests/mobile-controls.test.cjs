@@ -273,15 +273,59 @@ test('cost basis allows zero', () => {
     assert.equal(h.slider.min, 0);
 });
 
-test('fee slider allows the full percent range and cent-level fixed fees', () => {
+test('percent fee slider starts at 0-3% and fixed fees keep cent-level steps', () => {
     const h = mobileHarness();
     h.select('fee');
-    assert.equal(h.slider.max, 99.99);
-    assert.equal(h.slider.step, 0.01);
+    assert.deepEqual([h.slider.min, h.slider.max, h.slider.step], [0, 3, 0.01]);
     h.els.feeType.value = 'fixed';
     h.App.calculatePlan();
     assert.equal(h.slider.step, 0.01);
     assert.ok(h.slider.max >= 1000);
+});
+
+test('percent fee scale widens for loaded, typed and stepped values above 3%', () => {
+    const h = mobileHarness();
+    h.els.feeValue.value = '5';
+    h.App.calculatePlan();
+    h.select('fee');
+    assert.equal(h.slider.min, 0);
+    assert.ok(h.slider.max >= 5 && h.slider.max <= 99.99);
+    assert.equal(h.slider.value, '5');
+
+    const typed = mobileHarness();
+    typed.select('fee');
+    assert.equal(typed.slider.max, 3);
+    typed.els.feeValue.value = '12.5';
+    typed.els.feeValue.dispatchEvent(new Event('input'));
+    assert.ok(typed.slider.max >= 12.5);
+    assert.equal(typed.slider.value, '12.5');
+
+    const stepped = mobileHarness();
+    stepped.select('fee');
+    stepped.els.feeValue.value = '3';
+    stepped.els.feeValue.dispatchEvent(new Event('input'));
+    assert.equal(stepped.slider.max, 3);
+    stepped.click(1);
+    assert.equal(stepped.els.feeValue.value, '3.01');
+    assert.ok(stepped.slider.max > 3.01);
+    stepped.els.feeValue.value = '500';
+    stepped.els.feeValue.dispatchEvent(new Event('input'));
+    assert.equal(stepped.slider.max, 99.99);
+});
+
+test('fee slider scale never changes the fee input validation bounds', () => {
+    const h = mobileHarness();
+    h.select('fee');
+    h.els.feeValue.value = '100';
+    h.App.calculatePlan();
+    assert.equal(h.State.currentPlanData, null);
+    assert.equal(h.slider.max, 99.99);
+    h.els.feeValue.value = '99.5';
+    h.App.calculatePlan();
+    assert.ok(h.State.currentPlanData);
+    h.els.feeValue.value = '-1';
+    h.App.calculatePlan();
+    assert.equal(h.State.currentPlanData, null);
 });
 
 test('slider pulses softly only when crossing a major interval', () => {

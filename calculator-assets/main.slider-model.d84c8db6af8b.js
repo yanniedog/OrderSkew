@@ -8,6 +8,7 @@
         feetype: ['percent', 'fixed'],
     };
     const MAJOR_DIVISIONS = 10;
+    const FEE_PERCENT_START_MAX = 3, FEE_PERCENT_HARD_MAX = 99.99;
     const SELECT_PULSE_MS = 8, MAJOR_PULSE_MS = 4;
     const BINARY_OPTION_IDS = {
         bounds: ['price_range_width', 'price_range_floor'],
@@ -42,6 +43,10 @@
         if (control.name === 'price') return 1;
         return 100;
     }
+    function feePercentMax(value) {
+        if (!(value > FEE_PERCENT_START_MAX)) return FEE_PERCENT_START_MAX;
+        return Math.min(FEE_PERCENT_HARD_MAX, Number((value * 2).toPrecision(12)));
+    }
     function limits(control, value) {
         if (control.name === 'orders') return { min: 2, max: 50, step: 1 };
         if (control.name === 'range') return { min: 0.1, max: 99, step: 0.1 };
@@ -50,7 +55,7 @@
         if (control.name === 'fee') {
             return field('fee_type').value === 'fixed'
                 ? { min: 0, max: Math.max(1000, (value || 0) * 2), step: 0.01 }
-                : { min: 0, max: 99.99, step: 0.01 };
+                : { min: 0, max: feePercentMax(value), step: 0.01 };
         }
         const anchor = anchorValue(control, value);
         const step = Number((10 ** (Math.floor(Math.log10(anchor)) - 2)).toPrecision(12));
@@ -103,7 +108,7 @@
         source.dispatchEvent(new Event('input', { bubbles: true }));
     }
     window.OrderSkewSliderModel = {
-        BINARY, BINARY_OPTION_IDS, MAJOR_DIVISIONS, SELECT_PULSE_MS, MAJOR_PULSE_MS,
+        FEE_PERCENT_HARD_MAX, BINARY, BINARY_OPTION_IDS, MAJOR_DIVISIONS, SELECT_PULSE_MS, MAJOR_PULSE_MS,
         describe, limits, displayValue, pulse, crossesMajorInterval, boundsKey, writeValue,
     };
 }
