@@ -3,6 +3,8 @@
  * Enable squash auto-merge for a PR (WORKFLOW.md step 7).
  * Syncs branch when behind, then enables gh pr merge --auto --squash --delete-branch.
  */
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { fetchPrMergeMeta, progressPullRequest } from './lib/pr-branch-sync.mjs';
 import { checkDefaultBase } from './lib/pr-base-guard.mjs';
 import { mergeCommandLine, PR_MERGE_FLAGS } from './lib/pr-merge.mjs';
@@ -33,7 +35,7 @@ function main() {
 Default merge: ${mergeCommandLine('<n>')}
 Flags: ${PR_MERGE_FLAGS.join(' ')}
 
-Requires gates green (npm run pr:gates:check -- --pr <n>).`);
+Runs npm run pr:gates:check first and refuses to arm auto-merge unless it exits 0.`);
     process.exit(0);
   }
   if (!hasGh()) {
@@ -60,6 +62,16 @@ Requires gates green (npm run pr:gates:check -- --pr <n>).`);
   if (!baseGuard.covered) {
     console.error(`pr-merge: ${baseGuard.detail}`);
     process.exit(3);
+  }
+
+  const gates = spawnSync(
+    process.execPath,
+    [fileURLToPath(new URL('./pr-gates-check.mjs', import.meta.url)), '--pr', String(args.pr), '--quiet'],
+    { stdio: 'inherit' },
+  );
+  if (gates.status !== 0) {
+    console.error('pr-merge: gates are not green (npm run pr:gates:check); refusing to arm auto-merge');
+    process.exit(gates.status === 2 ? 2 : 3);
   }
 
   const syncBranch = !args.noSync && !args.enableOnly;

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { resolveRequiredKeys } from './lib/bot-wait-config.mjs';
 import { checkRequiredBotsOnPr } from './lib/bot-wait-presence.mjs';
 import {
@@ -9,9 +9,9 @@ import {
   repoSlug,
 } from './lib/gh-pr-review-threads.mjs';
 
-function sh(cmd) {
+function sh(file, args) {
   try {
-    return execSync(cmd, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+    return execFileSync(file, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
   } catch (e) {
     return (e.stdout || e.stderr || '').trim();
   }
@@ -49,13 +49,13 @@ function parseArgs(argv) {
 }
 
 function prForBranch(branch) {
-  const json = sh(`gh pr list --state open --head ${branch} --json number --jq ".[0].number"`);
+  const json = sh('gh', ['pr', 'list', '--state', 'open', '--head', branch, '--json', 'number', '--jq', '.[0].number']);
   const n = Number(json);
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 
 function mergedPrs(limit) {
-  const raw = sh(`gh pr list --state merged --limit ${limit} --json number,title,mergedAt`);
+  const raw = sh('gh', ['pr', 'list', '--state', 'merged', '--limit', String(limit), '--json', 'number,title,mergedAt']);
   return raw ? JSON.parse(raw) : [];
 }
 
@@ -119,7 +119,7 @@ function main() {
 
   let prNumber = args.pr;
   if (!prNumber) {
-    const branch = sh('git rev-parse --abbrev-ref HEAD');
+    const branch = sh('git', ['rev-parse', '--abbrev-ref', 'HEAD']);
     if (!branch || branch === 'main') {
       if (!args.quiet) console.log('pr-bot-feedback-check: on main with no --pr; skip');
       process.exit(0);

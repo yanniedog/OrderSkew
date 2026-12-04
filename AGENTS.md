@@ -20,7 +20,7 @@ The same profile as AR-app and AR-local; the canonical steps are in `WORKFLOW.md
 - Monitor gates once per turn (`gh pr checks <n> --required`; no watch or sleep loops). Squash merge only when both required checks are green on the current head and the task authorizes merging: `npm run pr:arm-and-park -- --pr <n>`.
 - Late (post-merge) bot feedback must be prevented by waiting for gates and reviews first. If it still appears, run `npm run pr:bot-feedback-audit` and fix every substantive thread in a follow-up PR.
 - Settings (admin token, outside the PR): `npm run repo-merge-settings:apply` and `npm run branch-protection:apply`. Keep exactly one Codex-equivalent reviewer path enabled.
-- `scripts/*.mjs` and `scripts/lib/` are vendored from `cursor-global-workflow`; change them there and re-sync rather than refactoring locally, so they are exempt from the file-size limits.
+- `scripts/*.mjs` and `scripts/lib/` are vendored from `cursor-global-workflow`; mirror any local fix back to that repo, and keep them exempt from the file-size limits. Local fixes over the vendored baseline: admin enforcement always on, no shell interpolation of branch names, `pr:merge` runs the gates first, full review-thread comment pagination, quota/noise bot threads ignored by the gate.
 
 ## Hosting
 

@@ -72,8 +72,9 @@ Run `Merge to main (static host deploys automatically)` so the active runtime ma
 
 ## 9. Verify
 
-Run `npm run test:calculator` against `https://www.orderskew.com` when applicable. Report the
-current exit code and production evidence; fix forward until it passes.
+Run `npm run test:calculator` locally before merge. After deployment run
+`npm run test:production:all` against `https://www.orderskew.com`. Report the exact
+command, exit code and results by check group; fix forward until it passes.
 
 ## Repository settings
 

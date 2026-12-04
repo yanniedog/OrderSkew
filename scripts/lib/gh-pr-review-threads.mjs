@@ -2,6 +2,7 @@
  * Fetch and classify PR review threads via GitHub GraphQL (gh api).
  */
 import { spawnSync } from 'node:child_process';
+import { isBotNoise } from './bot-noise.mjs';
 
 const BOT_LOGIN_RE =
   /(?:gemini|codex|sourcery|coderabbit|copilot|greptile|chatgpt|github-actions\[bot\])/i;
@@ -24,8 +25,10 @@ query($owner: String!, $name: String!, $number: Int!, $after: String) {
       reviewThreads(first: 100, after: $after) {
         pageInfo { hasNextPage endCursor }
         nodes {
+          id
           isResolved
           comments(first: 50) {
+            pageInfo { hasNextPage endCursor }
             nodes {
               author { login __typename }
               body
@@ -33,6 +36,19 @@ query($owner: String!, $name: String!, $number: Int!, $after: String) {
             }
           }
         }
+      }
+    }
+  }
+}
+`;
+
+const THREAD_COMMENTS_QUERY = `
+query($id: ID!, $after: String) {
+  node(id: $id) {
+    ... on PullRequestReviewThread {
+      comments(first: 100, after: $after) {
+        pageInfo { hasNextPage endCursor }
+        nodes { author { login __typename } body createdAt }
       }
     }
   }
@@ -73,7 +89,23 @@ export function isLowSignalBotThread(comments) {
   const body = (first.body || '').trim();
   if (body.length < 40) return true;
   if (/^Useful\?\s*React with/m.test(body) && body.length < 200) return true;
-  return false;
+  return isBotNoise(body);
+}
+
+function completeThreadComments(thread) {
+  let page = thread.comments?.pageInfo;
+  while (page?.hasNextPage) {
+    const data = ghJson([
+      'api', 'graphql',
+      '-f', `id=${thread.id}`,
+      '-f', `after=${page.endCursor}`,
+      '-f', `query=${THREAD_COMMENTS_QUERY.replace(/\s+/g, ' ').trim()}`,
+    ]);
+    const next = data?.data?.node?.comments;
+    if (!next) throw new Error(`Could not read remaining comments for review thread ${thread.id}`);
+    thread.comments.nodes.push(...(next.nodes || []));
+    page = next.pageInfo;
+  }
 }
 
 export function fetchPullRequestThreads(owner, name, prNumber) {
@@ -111,7 +143,10 @@ export function fetchPullRequestThreads(owner, name, prNumber) {
       };
     }
 
-    threads.push(...(pr.reviewThreads?.nodes || []));
+    for (const thread of pr.reviewThreads?.nodes || []) {
+      completeThreadComments(thread);
+      threads.push(thread);
+    }
     const page = pr.reviewThreads?.pageInfo;
     if (!page?.hasNextPage) break;
     after = page.endCursor;

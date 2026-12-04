@@ -59,7 +59,7 @@ function protectionPayload(existing, contexts) {
       strict: true,
       contexts,
     },
-    enforce_admins: existing?.enforce_admins?.enabled ?? true,
+    enforce_admins: true,
     required_pull_request_reviews: {
       dismiss_stale_reviews: reviews?.dismiss_stale_reviews ?? true,
       require_code_owner_reviews: reviews?.require_code_owner_reviews ?? false,
