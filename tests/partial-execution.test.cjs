@@ -188,3 +188,29 @@ test('config save and parse preserve optional executedRungs while keeping defaul
         assert.throws(() => Config.parse(JSON.stringify({ ...captured, executedRungs: bad })));
     }
 });
+
+test('applyPartialFillToSell replaces a stale sell ceiling at or below the starting price', () => {
+    for (const stale of ['100', '90']) {
+        const h = mobileHarness();
+        h.els.priceRangeMode.value = 'floor';
+        h.els.buyFloor.value = '85';
+        h.els.sellCeiling.value = stale;
+        h.select('filled');
+        h.slide(4);
+        h.App.applyPartialFillToSell();
+        assert.equal(h.State.tradingMode, 'buy-sell');
+        assert.equal(h.els.sellCeiling.value, '120');
+        assert.equal(h.State.currentPlanData.sellLadder.length, 10);
+    }
+});
+
+test('partial conversion transfers full-precision quantity and cost basis', () => {
+    const h = mobileHarness();
+    h.select('filled');
+    h.slide(5);
+    const { buyTotalVolume, buyTotalValue } = h.State.currentPlanData.summary;
+    h.App.applyPartialFillToSell();
+    h.App.applyPartialFillToSell();
+    assert.equal(h.els.existQty.value, String(buyTotalVolume));
+    assert.equal(h.els.existAvg.value, String(buyTotalValue / buyTotalVolume));
+});

@@ -42,7 +42,7 @@
         const untouched = basis === '' || (previous !== null && basis === previous);
         const qty = plan?.summary?.buyTotalVolume, spent = plan?.summary?.buyTotalValue;
         const perUnit = qty > 0 ? spent / qty : NaN;
-        return untouched && plan?.isPartialBuy && Number.isFinite(perUnit) ? String(Number(perUnit.toPrecision(10))) : null;
+        return untouched && plan?.isPartialBuy && Number.isFinite(perUnit) ? String(perUnit) : null;
     };
     window.OrderSkewModules = window.OrderSkewModules || {};
     window.OrderSkewModules.attachCalculatorMethods = (App, els) => {

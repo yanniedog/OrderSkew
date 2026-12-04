@@ -1,6 +1,6 @@
 // Partial buy execution: inspect partial ladder fills and convert executed buys into a sell ladder.
 (function () {
-    const formatExact = value => String(Number(value.toPrecision(10)));
+    const formatExact = value => String(value);
     window.OrderSkewModules = window.OrderSkewModules || {};
 
     window.OrderSkewModules.attachPartialFillMethods = (App, els) => {
@@ -38,7 +38,7 @@
                 const floorBtn = typeof document !== 'undefined' ? document.getElementById?.('price_range_floor') : null;
                 if (floorBtn) floorBtn.click();
                 else if (els.priceRangeMode) { els.priceRangeMode.value = 'floor'; App.togglePriceMode?.(); }
-            } else if (els.sellCeiling && !els.sellCeiling.value.trim()) {
+            } else if (els.sellCeiling && !(Number(Utils.stripCommas(els.sellCeiling.value)) > price)) {
                 els.sellCeiling.value = formatExact(price * (1 + depth / 100));
             }
         };
@@ -68,6 +68,10 @@
             const suggested = Calculator.suggestSellBasis({
                 basis: els.existAvg.value.trim(), previous: autoBasis, plan: State.currentPlanData });
             if (suggested !== null) { autoBasis = suggested; els.existAvg.value = suggested; }
+            const plan = State.currentPlanData, volume = plan?.summary?.buyTotalVolume;
+            if (plan?.isPartialBuy && els.existQty && volume > 0 && els.existQty.value === String(Number(volume.toPrecision(10)))) {
+                els.existQty.value = formatExact(volume);
+            }
         };
         App.applyPartialFillToSell = () => {
             const plan = State.currentPlanData;
