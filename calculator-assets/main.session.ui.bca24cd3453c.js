@@ -7,6 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const saveInput = field('save-asset'), saveError = field('save-error');
     const signature = () => JSON.stringify([Config.capture(els), Config.sanitizeAsset(assetInput.value)]);
     const tracker = Session.create(signature());
+    const defaults = Config.capture(els);
     let afterDecision = null;
 
     const formatSaved = iso => new Date(iso).toLocaleString(undefined,
@@ -56,9 +57,10 @@ document.addEventListener('DOMContentLoaded', () => {
     field('save-cancel').addEventListener('click', () => { afterDecision = null; saveDialog.close(); });
     field('quick-save-config-btn').addEventListener('click', () => openSave());
 
-    const askToSave = (message, then) => {
+    const askToSave = (message, then, title = 'Save before changing?') => {
         if (unsavedDialog.open || saveDialog.open) return;
         afterDecision = then || null;
+        field('unsaved-dialog-title').textContent = title;
         field('unsaved-message').textContent = message;
         unsavedDialog.showModal();
     };
@@ -123,6 +125,24 @@ document.addEventListener('DOMContentLoaded', () => {
         event.stopImmediatePropagation();
         askToSave(message, () => startOver.click());
     }, true);
+
+    const RESET_MESSAGE = 'Resetting restores the default plan. Save your current plan first?';
+    const resetPlan = () => {
+        window.State.sellOnlyHighestExecuted = null;
+        App.applyConfig(defaults);
+        [els.startCap, els.currPrice, els.currPriceSell].forEach(el => { el.value = Utils.formatNumberWithCommas(el.value); });
+        setMeta({});
+        App.resetCopyCellHighlights();
+        App.setView('chart');
+        tracker.markSaved(signature());
+        notify('Plan reset');
+    };
+    field('reset-plan-btn').addEventListener('click', event => {
+        const message = event.isTrusted && (tracker.needsSaveBeforeChange(signature()) || tracker.hasUnsavedChanges(signature()))
+            ? RESET_MESSAGE : null;
+        if (message) askToSave(message, resetPlan, 'Save before resetting?');
+        else resetPlan();
+    });
 
     window.addEventListener('orderskew:copied', () => tracker.expose(signature()));
     window.addEventListener('orderskew:loaded', event => {
