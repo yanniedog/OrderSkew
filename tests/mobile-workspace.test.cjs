@@ -132,7 +132,7 @@ test('invalid fields are routed to the mobile dial item', () => {
 
 test('the mode cycle button label meets the minimum font size', () => {
     const css = fs.readFileSync('workspace.results.css', 'utf8');
-    assert.match(css, /\.chart-toolbar \.chart-mode-cycle/);
+    assert.match(css, /\.cycle-button \{/);
 });
 
 test('the more-options menu offers a reset that asks to save unsaved plans first', () => {

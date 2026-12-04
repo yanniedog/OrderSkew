@@ -85,7 +85,7 @@
     flex:none;
 }
 
-.chart-toolbar .chart-mode-cycle {
+.cycle-button {
     display:inline-flex;
     align-items:center;
     gap:10px;
@@ -98,8 +98,11 @@
     font:600 16px var(--font-body);
     cursor:pointer;
 }
-.chart-mode-cycle:hover { border-color:var(--color-primary); }
-.mode-cycle-icon { width:18px; height:18px; flex:none; color:var(--color-text-muted); }
+.cycle-button:hover { border-color:var(--color-primary); }
+.mode-cycle-icon {
+    width:18px; height:18px; flex:none; color:var(--color-text-muted);
+    fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;
+}
 
 .chart-legend {
     display:flex;

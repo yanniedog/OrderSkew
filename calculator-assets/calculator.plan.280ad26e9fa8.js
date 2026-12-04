@@ -2,7 +2,7 @@
 (function () {
     const sum = (rows, key) => rows.reduce((total, row) => total + row[key], 0);
     const prices = (start, end, count, spacing) => Array.from({ length: count }, (_, i) => {
-        const fraction = (i + 0.5) / count;
+        const fraction = count > 1 ? i / (count - 1) : 0;
         return spacing === 'relative' ? start * Math.pow(end / start, fraction) : start + (end - start) * fraction;
     });
     const feeFor = (value, settings) => settings.feeType === 'percent'

@@ -33,7 +33,7 @@ test('sell overview shows sale proceeds and net exit, without reusing the hidden
     assert.equal(h.text('chart-summary-total-quantity'), '10');
     assert.equal(h.text('chart-summary-total-fees'), '$11');
     assert.equal(h.text('chart-summary-net-profit'), '$289');
-    assert.equal(h.text('plan-range'), '$105 – $115');
+    assert.equal(h.text('plan-range'), '$100 – $120');
 });
 
 test('buy-only overview excludes hypothetical sell orders from its count and range', () => {
@@ -41,7 +41,7 @@ test('buy-only overview excludes hypothetical sell orders from its count and ran
     h.calculate();
     assert.equal(h.text('plan-primary-value'), '$1,000');
     assert.equal(h.text('plan-order-count'), '2 orders');
-    assert.equal(h.text('plan-range'), '$85 – $95');
+    assert.equal(h.text('plan-range'), '$80 – $100');
     assert.equal(h.text('chart-summary-net-profit'), '—');
 });
 
@@ -49,7 +49,7 @@ test('combined overview counts both ladders and spans actual buy and sell prices
     const h = overview('buy-sell');
     h.calculate();
     assert.equal(h.text('plan-order-count'), '4 orders');
-    assert.equal(h.text('plan-range'), '$85 – $115');
+    assert.equal(h.text('plan-range'), '$80 – $120');
 });
 
 test('invalid edits clear new overview values and the chart range instead of leaving stale figures', () => {

@@ -1,6 +1,6 @@
 .mobile-controls { display:none; }
 .mobile-controls:not([hidden]) {
-    display:block; position:fixed; z-index:40; bottom:calc(12px + env(safe-area-inset-bottom));
+    display:block; position:fixed; z-index:40; bottom:calc(10px + env(safe-area-inset-bottom));
     left:12px; right:12px; max-width:460px; margin-inline:auto;
     color:var(--color-text); background:var(--color-card);
     border:1px solid var(--color-border-strong); border-radius:14px;
@@ -12,7 +12,7 @@
 }
 .mobile-controls summary::-webkit-details-marker { display:none; }
 .mobile-controls-status { margin-left:auto; font-size:14px; color:var(--color-text-secondary); }
-.mobile-control-dock { display:grid; grid-template-columns:92px minmax(0,1fr); gap:14px; padding:0 12px 10px; }
+.mobile-control-dock { display:grid; grid-template-columns:112px minmax(0,1fr); gap:12px; padding:0 12px 10px; }
 .mobile-picker-wrap { position:relative; }
 .mobile-picker-wrap::before {
     content:''; position:absolute; z-index:0; left:0; right:4px; top:50%; height:44px; margin-top:-22px;
@@ -29,14 +29,14 @@
 .picker-cue-down { bottom:0; }
 .picker-cue-down::after { bottom:6px; transform:rotate(45deg); }
 .mobile-parameter-picker {
-    position:relative; z-index:1; height:132px; padding-block:44px; overflow-y:auto; overscroll-behavior:contain;
+    position:relative; z-index:1; height:110px; padding-block:33px; overflow-y:auto; overscroll-behavior:contain;
     scroll-snap-type:y mandatory; scrollbar-width:none; border-right:1px solid var(--color-border-strong);
     mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);
 }
 .mobile-parameter-picker::-webkit-scrollbar { display:none; }
 .mobile-parameter-picker button {
     display:block; width:100%; min-height:44px; scroll-snap-align:center; scroll-snap-stop:always;
-    color:var(--color-text-secondary); font-size:16px; text-align:center; padding-inline:6px;
+    color:var(--color-text-secondary); font-size:16px; text-align:center; padding-inline:4px; white-space:nowrap;
     user-select:none; -webkit-user-select:none;
 }
 .mobile-parameter-picker button[hidden] { display:none; }
@@ -58,7 +58,7 @@ body:has(#setup-wizard.open) .mobile-controls { display:none; }
     .mobile-parameter-picker { height:88px; padding-block:22px; }
     .mobile-parameter-picker button { text-align:left; }
     .mobile-controls .mobile-control-dock {
-        grid-template-columns:88px minmax(0,1fr); gap:8px; padding:8px;
+        grid-template-columns:112px minmax(0,1fr); gap:8px; padding:8px;
     }
 }
 @media(min-width:600px) and (max-height:660px) {

@@ -145,6 +145,15 @@
             const buyModeInputs = document.getElementById('buy-mode-inputs');
             const sellModeInputs = document.getElementById('sell-mode-inputs');
             const currentPriceSell = document.getElementById('current_price_sell');
+            let autoQuantity = null;
+            const prefillSellQuantity = (mode) => {
+                if (mode !== 'sell-only' || State.tradingMode === 'sell-only' || !els.existQty) return;
+                const suggested = Calculator.suggestSellQuantity({
+                    held: els.existQty.value.trim(), previous: autoQuantity, plan: State.currentPlanData });
+                if (suggested === null) return;
+                autoQuantity = suggested;
+                els.existQty.value = suggested;
+            };
             const setTradingMode = (mode) => {
                 State.tradingMode = mode;
                 State.sellOnlyMode = mode === 'sell-only';
@@ -163,8 +172,9 @@
                 App.calculatePlan();
             };
             App.setTradingMode = setTradingMode;
+            const chooseMode = (mode) => { prefillSellQuantity(mode); setTradingMode(mode); };
             modeOptions.forEach((option, index) => {
-                option.addEventListener('click', () => setTradingMode(option.dataset.mode));
+                option.addEventListener('click', () => chooseMode(option.dataset.mode));
                 option.addEventListener('keydown', event => {
                     const direction = ['ArrowRight', 'ArrowDown'].includes(event.key) ? 1
                         : ['ArrowLeft', 'ArrowUp'].includes(event.key) ? -1 : 0;
@@ -172,7 +182,7 @@
                     event.preventDefault();
                     const next = modeOptions[(index + direction + modeOptions.length) % modeOptions.length];
                     next.focus();
-                    setTradingMode(next.dataset.mode);
+                    chooseMode(next.dataset.mode);
                 });
             });
             setTradingMode(State.tradingMode);
