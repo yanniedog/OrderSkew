@@ -39,6 +39,8 @@
     overflow-wrap:anywhere;
 }
 
+.metric-short { display:none; }
+
 .metric strong {
     display:block;
     font:500 clamp(18px,1.7vw,22px)/1.3 var(--font-mono);

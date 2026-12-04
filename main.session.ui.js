@@ -76,7 +76,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     unsavedDialog.addEventListener('cancel', () => { afterDecision = null; });
 
-    const CHANGE_MESSAGE = 'You copied values or viewed the order table for this plan, and it is not saved. '
+    const CHANGE_MESSAGE = 'You copied a value from the order table for this plan, and it is not saved. '
         + 'Save it first so you can return to exactly what you entered on your exchange.';
     const REPLACE_MESSAGE = 'This plan has unsaved changes. Save it before replacing it?';
     const settingControls = '#config-column :is(input, select, .mode-dropdown-option, .segmented-control button), '
@@ -125,7 +125,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }, true);
 
     window.addEventListener('orderskew:copied', () => tracker.expose(signature()));
-    window.addEventListener('orderskew:orders-viewed', () => tracker.expose(signature()));
     window.addEventListener('orderskew:loaded', event => {
         setMeta(event.detail);
         tracker.markSaved(signature());

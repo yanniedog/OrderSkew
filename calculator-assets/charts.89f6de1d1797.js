@@ -235,19 +235,22 @@ function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice 
     // Remove duplicates
     const uniquePrices = [...new Set(allPrices)];
     
-    // If too many prices, show every Nth one but always include first and last
-    const maxTicks = Math.max(2, Math.min(10, Math.floor(chartHeight / 34)));
-    let tickValues;
-    if (uniquePrices.length <= maxTicks) {
-        tickValues = uniquePrices;
-    } else {
-        const step = Math.ceil(uniquePrices.length / maxTicks);
-        tickValues = uniquePrices.filter((_, i) => i % step === 0);
-        // Ensure first and last are included
-        if (!tickValues.includes(uniquePrices[0])) tickValues.unshift(uniquePrices[0]);
-        if (!tickValues.includes(uniquePrices[uniquePrices.length - 1])) tickValues.push(uniquePrices[uniquePrices.length - 1]);
+    // Label as many bar prices as fit without overlapping, always keeping the lowest and highest.
+    const minTickGap = 22;
+    const tickValues = [];
+    let lastY = -Infinity;
+    [...uniquePrices].reverse().forEach(price => {
+        if (y(price) - lastY >= minTickGap) {
+            tickValues.push(price);
+            lastY = y(price);
+        }
+    });
+    const lowest = uniquePrices[0];
+    if (!tickValues.includes(lowest)) {
+        if (y(lowest) - lastY < minTickGap && tickValues.length > 1) tickValues.pop();
+        tickValues.push(lowest);
     }
-    
+
     const yAxis = d3.axisLeft(y)
         .tickValues(tickValues)
         .tickFormat(d => fmtPrice(d));

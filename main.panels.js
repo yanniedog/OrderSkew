@@ -49,8 +49,7 @@ document.addEventListener('DOMContentLoaded', () => {
             button.classList.toggle('active', view === name);
             button.setAttribute('aria-pressed', String(view === name));
         });
-        if (orders) window.dispatchEvent(new Event('orderskew:orders-viewed'));
-        else App.redrawChart();
+        if (!orders) App.redrawChart();
     };
     chartButton.addEventListener('click', () => App.setView('chart'));
     ordersButton.addEventListener('click', () => App.setView('orders'));
