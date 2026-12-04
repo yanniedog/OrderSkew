@@ -11,13 +11,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="calculator-assets/tailwind.generated.af494d9db00b.css">
     <link rel="stylesheet" href="calculator-assets/workspace.2f3bc2b1b0a2.css">
-    <link rel="stylesheet" href="calculator-assets/workspace.controls.e46b85b6f2f4.css">
+    <link rel="stylesheet" href="calculator-assets/workspace.controls.b749ccb3563f.css">
     <link rel="stylesheet" href="calculator-assets/workspace.results.cd53f1840ad9.css">
     <link rel="stylesheet" href="calculator-assets/workspace.layout.d12588c8bbf8.css">
     <link rel="stylesheet" href="calculator-assets/workspace.responsive.cde4c0608332.css">
     <link rel="stylesheet" href="calculator-assets/workspace.dialogs.53c75db46751.css">
     <link rel="stylesheet" href="calculator-assets/workspace.session.9ff73bc27f8c.css">
-    <link rel="stylesheet" href="calculator-assets/workspace.mobile-controls.15c8e76e8a2a.css">
+    <link rel="stylesheet" href="calculator-assets/workspace.mobile-controls.11b2795dc475.css">
     <link rel="stylesheet" href="calculator-assets/workspace.desktop.b713e8bcd48a.css">
     <script src="calculator-assets/main.mobile-workspace.d4e88aff5075.js"></script>
 </head>
@@ -252,7 +252,7 @@
     <div class="input-wrap"><span class="input-prefix">$</span><input id="starting_capital" type="text" value="50,000" class="form-input has-prefix" inputmode="decimal"></div>
 
 </div><div class="field">
-    <div class="field-label"><label for="current_price">Starting price</label><button type="button" class="helper-tooltip" title="The price of your first order, where the ladder begins. Enter it manually.">?</button></div>
+    <div class="field-label"><label for="current_price">First order</label><button type="button" class="helper-tooltip" title="The price of your first order, where the ladder begins. Enter it manually.">?</button></div>
     <div class="input-wrap"><span class="input-prefix">$</span><input id="current_price" type="text" value="100" class="form-input has-prefix" inputmode="decimal"></div>
 
 </div></div>
@@ -261,7 +261,7 @@
     <div class="input-wrap"><input id="existing_quantity" type="number" value="0" class="form-input" min="0" step="any"></div>
 
 </div><div class="field">
-    <div class="field-label"><label for="current_price_sell">Starting price</label></div>
+    <div class="field-label"><label for="current_price_sell">First order</label></div>
     <div class="input-wrap"><span class="input-prefix">$</span><input id="current_price_sell" type="text" value="100" class="form-input has-prefix" inputmode="decimal"></div>
 
 </div><div class="field">
@@ -280,14 +280,14 @@
 </div></div><div id="width-mode-container"><div class="field">
     <div class="field-label"><label for="depth_input">Price range (%)</label></div>
     <div class="input-wrap"><input id="depth_input" type="number" value="20" class="form-input" min="0.1" max="99" step="0.1"></div>
-    <p class="input-helper-text">From the starting price.</p>
+    <p class="input-helper-text">From the first order.</p>
 </div></div></div>
             <div id="floor-mode-container" class="capital-fields hidden"><div class="buy-only-content"><div class="field">
-    <div class="field-label"><label for="buy_floor">Buy range low</label></div>
+    <div class="field-label"><label for="buy_floor">Lowest order</label></div>
     <div class="input-wrap"><span class="input-prefix">$</span><input id="buy_floor" type="number" value="" class="form-input has-prefix" min="0" step="any" placeholder="Low"></div>
 
 </div></div><div class="sell-only-content"><div class="field">
-    <div class="field-label"><label for="sell_ceiling">Sell range high</label></div>
+    <div class="field-label"><label for="sell_ceiling">Highest order</label></div>
     <div class="input-wrap"><span class="input-prefix">$</span><input id="sell_ceiling" type="number" value="" class="form-input has-prefix" min="0" step="any" placeholder="High"></div>
 
 </div></div></div>
@@ -371,21 +371,21 @@
 <script src="calculator-assets/calculator.plan.caf4046817b1.js"></script>
 <script src="calculator-assets/wizard-questions.c390e9a339ad.js"></script>
 <script src="calculator-assets/wizard.98b64a606c87.js"></script>
-<script src="calculator-assets/charts.62bb7708a3ce.js"></script>
+<script src="calculator-assets/charts.1097b863833c.js"></script>
 <script src="calculator-assets/charts-how-it-works.ac5b0b2dcf37.js"></script>
-<script src="calculator-assets/main.ui.dfbdd29ca488.js"></script>
+<script src="calculator-assets/main.ui.c3475a0c0f5c.js"></script>
 <script src="calculator-assets/main.config.3566c4a3dfcb.js"></script>
-<script src="calculator-assets/main.accessibility.fdc019b2aee5.js"></script>
-<script src="calculator-assets/main.calculator.1dda54e5858f.js"></script>
-<script src="calculator-assets/main.partial-fills.9a98440871f2.js"></script>
+<script src="calculator-assets/main.accessibility.ace51bcf471f.js"></script>
+<script src="calculator-assets/main.calculator.bbf2ceaa75eb.js"></script>
+<script src="calculator-assets/main.partial-fills.80aa06f8c71f.js"></script>
 <script src="calculator-assets/main.cycle-toggles.ad00534a1f20.js"></script>
 <script src="calculator-assets/main.events.chart.307136038ab3.js"></script>
 <script src="calculator-assets/main.events.intro.c5e942fe8f98.js"></script>
-<script src="calculator-assets/main.events.workspace.b8cd453260fe.js"></script>
+<script src="calculator-assets/main.events.workspace.9116c84f968d.js"></script>
 <script src="calculator-assets/main.0d3f57ebf4ad.js"></script>
 <script src="calculator-assets/main.disclosure.88bba81e5b26.js"></script>
 <script src="calculator-assets/main.session.4127ea2984ff.js"></script>
-<script src="calculator-assets/main.panels.48d2f4f39cc4.js"></script>
+<script src="calculator-assets/main.panels.9d92cf5f36f9.js"></script>
 <script src="calculator-assets/main.session.ui.e401c37b2ea8.js"></script>
 <details id="mobile-controls" class="mobile-controls" aria-label="Quick plan controls" open>
     <summary>Adjust plan <span id="mobile-controls-status" class="mobile-controls-status" role="status" aria-live="polite">Live</span><button id="desktop-settings-toggle" class="toolbar-button desktop-settings-toggle" type="button" aria-controls="config-column" aria-expanded="false">All settings</button></summary>
@@ -397,12 +397,12 @@
         </div>
     </div>
 </details>
-<script src="calculator-assets/main.slider-model.e7bfa995264f.js"></script>
+<script src="calculator-assets/main.slider-model.4919edb79fdf.js"></script>
 <script src="calculator-assets/main.slider-detents.808a9508479c.js"></script>
-<script src="calculator-assets/main.desktop-sliders.c596f6b1269e.js"></script>
+<script src="calculator-assets/main.desktop-sliders.fc0d3f5cfb7c.js"></script>
 <script src="calculator-assets/main.mobile-value-editor.f1f03fcd567e.js"></script>
-<script src="calculator-assets/main.mobile-dial.bc466516ab3c.js"></script>
-<script src="calculator-assets/main.mobile-controls.efaac5d3a0c4.js"></script>
+<script src="calculator-assets/main.mobile-dial.89f78eb7ad22.js"></script>
+<script src="calculator-assets/main.mobile-controls.2b95d0ab1987.js"></script>
 <script src="calculator-assets/main.desktop-dock.3c3cafd3b84d.js"></script>
 </body>
 </html>

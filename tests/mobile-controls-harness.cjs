@@ -71,7 +71,11 @@ function mobileHarness() {
         fee_type_percent: ['feeType', 'percent'], fee_type_fixed: ['feeType', 'fixed'] };
     Object.entries(options).forEach(([id, [key, value]]) => {
         ids[id] = new Element();
-        ids[id].addEventListener('click', () => { h.els[key].value = value; h.App.calculatePlan(); });
+        ids[id].addEventListener('click', () => {
+            if (id === 'price_range_floor' && h.els.priceRangeMode.value !== 'floor') h.App.fixedBoundsFromRange?.();
+            h.els[key].value = value;
+            h.App.calculatePlan();
+        });
     });
     ['mobile-controls', 'mobile-parameter-picker', 'mobile-control-slider', 'mobile-controls-status',
         'mobile-slider-panel', 'mobile-control-value', 'trading-plan-form', 'mobile-step-down', 'mobile-step-up', 'mobile-value-edit', 'partial-fill-action'].forEach(id => { ids[id] = new Element(); });

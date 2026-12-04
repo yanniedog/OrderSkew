@@ -127,7 +127,8 @@ test('invalid fields are routed to the mobile dial item', () => {
     const js = fs.readFileSync('main.panels.js', 'utf8');
     assert.match(js, /dialForField/);
     assert.match(js, /existing_quantity: 'amount'/);
-    assert.match(js, /mobile-parameter-\$\{dialForField\[target\.id\]\}/);
+    assert.match(js, /mobile-parameter-\$\{name\}/);
+    assert.match(js, /sell_ceiling: \['high', 'range'\]/);
 });
 
 test('the mode cycle button label meets the minimum font size', () => {

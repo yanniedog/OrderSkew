@@ -11,7 +11,7 @@
         require(Number.isFinite(C) && C > 0, sellOnly ? 'existing_quantity' : 'starting_capital',
             `${sellOnly ? 'Held Quantity' : 'Initial Capital'} must be a positive number.`);
         require(Number.isFinite(currentPrice) && currentPrice > 0, sellOnly ? 'current_price_sell' : 'current_price',
-            'Starting price must be a positive number.');
+            'First order price must be a positive number.');
         require(Number.isInteger(N) && N >= 2 && N <= 50, 'number_of_rungs_input', 'Enter 2 to 50 whole orders.');
         if (!sellOnly && executedBuyRungs !== null) {
             require(Number.isInteger(executedBuyRungs) && executedBuyRungs >= 1 && (!Number.isInteger(N) || executedBuyRungs <= N),
@@ -24,9 +24,9 @@
             'existing_avg_price', 'Average Cost Basis must be zero or positive, or left blank.');
         if (rangeMode === 'floor') {
             if (!sellOnly) require(Number.isFinite(bounds.buyPriceEnd) && bounds.buyPriceEnd > 0 && bounds.buyPriceEnd < currentPrice,
-                'buy_floor', 'Buy Range Low must be positive and below Starting price.');
+                'buy_floor', 'Lowest order must be positive and below the first order.');
             if (!buyOnly) require(Number.isFinite(bounds.sellPriceEnd) && bounds.sellPriceEnd > currentPrice,
-                'sell_ceiling', 'Sell Range High must be above Starting price.');
+                'sell_ceiling', 'Highest order must be above the first order.');
         } else require(Number.isFinite(depth) && depth >= 0.1 && depth <= 99,
             'depth_input', 'Range must be from 0.1% to 99%.');
         return { isReady: !invalidIds.length, missingIds: [], missingLabels: [], invalidIds, invalidMessages };

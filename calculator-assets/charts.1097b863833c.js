@@ -50,7 +50,7 @@ function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice 
     };
     
     const buySeries = isSellOnly ? [] : (buys || []).slice().sort((a, b) => b.price - a.price);
-    const ghostSeries = isBuyOnly ? (unfilledBuys || []).slice().sort((a, b) => b.price - a.price) : [];
+    const ghostSeries = isSellOnly ? [] : (unfilledBuys || []).slice().sort((a, b) => b.price - a.price);
     const sellSeries = isBuyOnly ? [] : (sells || []).slice().sort((a, b) => a.price - b.price);
     computeCumulatives([...buySeries, ...ghostSeries], 'netCapital');
     computeCumulatives(sellSeries, 'netRevenue');
@@ -181,14 +181,14 @@ function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice 
         drawBars(buySeries, "buy-bar", "--color-chart-buy-start");
         drawBars(sellSeries, "sell-bar", "--color-chart-sell-start");
         if (ghostSeries.length) {
-            const ghostColor = getComputedStyle(document.body).getPropertyValue("--color-chart-buy-start").trim();
+            const ghostColor = getComputedStyle(document.body).getPropertyValue("--color-text-muted").trim() || "#8a948d";
             barsGroup.selectAll(".buy-bar-unfilled")
                 .data(ghostSeries).enter().append("rect")
                 .attr("class", "buy-bar-unfilled")
                 .attr("x", margin.left)
                 .attr("y", d => y(d.price) - effectiveBarHeight / 2)
                 .attr("height", effectiveBarHeight)
-                .attr("fill", ghostColor).attr("opacity", 0.2)
+                .attr("fill", ghostColor).attr("opacity", 0.3)
                 .attr("stroke", ghostColor).attr("stroke-dasharray", "3 2").attr("rx", 2)
                 .attr("width", d => Math.max(0, x(getIndividualValue(d)) - margin.left));
         }

@@ -3,7 +3,6 @@
 {
     const field = id => document.getElementById(id);
     const BINARY = {
-        bounds: ['width', 'floor'],
         spacing: ['absolute', 'relative'],
         feetype: ['percent', 'fixed'],
     };
@@ -13,9 +12,10 @@
     // Open-ended, strictly positive parameters use a geometric scale: equal thumb travel multiplies the value by a fixed factor.
     // Quantity and cost basis keep a linear scale because zero is a valid, common entry for them.
     const LOG_SPAN = 10, LOG_POSITIONS = 500, LOG_DIGITS = 4;
-    const LOG_FLOORS = { amount: 0.01, price: 1e-8, low: 1e-8, high: 1e-8 };
+    const LOG_FLOOR_CAPITAL = 0.01, LOG_FLOOR_PRICE = 1e-8;
+    const FLOOR_FIELD = 'buy_floor', CEILING_FIELD = 'sell_ceiling', RANGE_FIELD = 'depth_input';
+    const PRICE_FIELDS = ['current_price', 'current_price_sell', FLOOR_FIELD, CEILING_FIELD];
     const BINARY_OPTION_IDS = {
-        bounds: ['price_range_width', 'price_range_floor'],
         spacing: ['spacing_mode_absolute', 'spacing_mode_relative'],
         feetype: ['fee_type_percent', 'fee_type_fixed'],
     };
@@ -24,6 +24,21 @@
         return Number.isInteger(raw) && raw >= 2 && raw <= 50 ? raw : null;
     };
     const orderCount = () => validOrderCount() ?? 2;
+    // Whether the plan has fewer buy fills than orders: the buy ladder is then pinned and its lowest order cannot move.
+    function partialFillActive() {
+        if (State.tradingMode === 'sell-only') return false;
+        const raw = field('executed_rungs_input')?.value.trim() ?? '';
+        const total = validOrderCount(), filled = Number(Utils.stripCommas(raw));
+        return raw !== '' && total !== null && Number.isInteger(filled) && filled >= 1 && filled < total;
+    }
+    // The range dial row is one slider: a percentage range, or the lowest (or, selling only, highest) order price.
+    function boundsLocked(control) {
+        return partialFillActive() && [RANGE_FIELD, FLOOR_FIELD].includes(control.sourceId);
+    }
+    function rangeSource(sell, fixed) {
+        if (!fixed) return { sourceId: RANGE_FIELD, title: 'Range' };
+        return sell ? { sourceId: CEILING_FIELD, title: 'Highest order' } : { sourceId: FLOOR_FIELD, title: 'Lowest order' };
+    }
     function describe(control) {
         const sell = State.tradingMode === 'sell-only';
         const fixed = field('price_range_mode').value === 'floor';
@@ -32,9 +47,8 @@
             control.title = sell ? 'Quantity' : 'Capital';
         }
         if (control.name === 'price') control.sourceId = sell ? 'current_price_sell' : 'current_price';
-        control.button.hidden = (control.name === 'range' && fixed)
-            || (control.name === 'low' && (!fixed || sell))
-            || (control.name === 'high' && (!fixed || State.tradingMode === 'buy-only'))
+        if (control.name === 'range') Object.assign(control, rangeSource(sell, fixed));
+        control.button.hidden = (control.name === 'high' && !(fixed && State.tradingMode === 'buy-sell'))
             || (control.name === 'basis' && !sell)
             || (control.name === 'filled' && sell);
         if (BINARY[control.name]) return field(control.sourceId).value === BINARY[control.name][1] ? 1 : 0;
@@ -48,11 +62,11 @@
         const raw = Number(Utils.stripCommas(field(State.tradingMode === 'sell-only' ? 'current_price_sell' : 'current_price').value));
         const reference = Number.isFinite(raw) && raw > 0 ? raw : 1;
         const usable = Number.isFinite(value) && value > 0
-            && (control.name !== 'low' || value < reference)
-            && (control.name !== 'high' || value > reference);
+            && (control.sourceId !== FLOOR_FIELD || value < reference)
+            && (control.sourceId !== CEILING_FIELD || value > reference);
         if (usable) return value;
         if (control.sourceId === 'existing_quantity') return 100 / reference;
-        if (['low', 'high'].includes(control.name)) return reference;
+        if ([FLOOR_FIELD, CEILING_FIELD].includes(control.sourceId)) return reference;
         if (control.name === 'price') return 1;
         return 100;
     }
@@ -63,7 +77,7 @@
     function limits(control, value) {
         if (control.name === 'orders') return { min: 2, max: 50, step: 1 };
         if (control.name === 'filled') return { min: 1, max: orderCount(), step: 1 };
-        if (control.name === 'range') return { min: 0.1, max: 99, step: 0.1 };
+        if (control.sourceId === RANGE_FIELD) return { min: 0.1, max: 99, step: 0.1 };
         if (control.name === 'skew') return { min: 0, max: 100, step: 1 };
         if (BINARY[control.name]) return { min: 0, max: 1, step: 1 };
         if (control.name === 'fee') {
@@ -76,8 +90,8 @@
         let min = control.sourceId === 'existing_quantity' || control.name === 'basis' ? 0 : step;
         let max = Number((anchor * 2).toPrecision(12));
         const price = Number(Utils.stripCommas(field('current_price').value));
-        if (control.name === 'low' && price > step) max = price - step;
-        if (control.name === 'high') {
+        if (control.sourceId === FLOOR_FIELD && price > step) max = price - step;
+        if (control.sourceId === CEILING_FIELD) {
             const reference = Number(Utils.stripCommas(field(State.tradingMode === 'sell-only' ? 'current_price_sell' : 'current_price').value));
             min = Number((reference + step).toPrecision(12));
             max = Math.max(max, reference * 2);
@@ -85,7 +99,7 @@
         return { min, max, step };
     }
     function isLog(control) {
-        return control.name === 'amount' ? control.sourceId === 'starting_capital' : ['price', 'low', 'high'].includes(control.name);
+        return control.name === 'amount' ? control.sourceId === 'starting_capital' : PRICE_FIELDS.includes(control.sourceId);
     }
     const roundLog = value => Number(value.toPrecision(LOG_DIGITS));
     // Slider scale: multiplicative bounds about the value for log parameters, otherwise the linear limits.
@@ -93,10 +107,10 @@
         const linear = limits(control, value);
         if (!isLog(control)) return linear;
         const anchor = anchorValue(control, value);
-        let min = Math.max(LOG_FLOORS[control.name], roundLog(anchor / LOG_SPAN));
+        let min = Math.max(control.name === 'amount' ? LOG_FLOOR_CAPITAL : LOG_FLOOR_PRICE, roundLog(anchor / LOG_SPAN));
         let max = roundLog(anchor * LOG_SPAN);
-        if (control.name === 'low') max = Math.min(max, linear.max);
-        if (control.name === 'high') min = Math.max(min, linear.min);
+        if (control.sourceId === FLOOR_FIELD) max = Math.min(max, linear.max);
+        if (control.sourceId === CEILING_FIELD) min = Math.max(min, linear.min);
         return max > min ? { min, max, step: linear.step, log: true } : linear;
     }
     function toPosition(bounds, value) {
@@ -138,22 +152,24 @@
         if (!Number.isFinite(value) || field(control.sourceId).value.trim() === '') return 'Check input';
         const text = Number(value.toPrecision(8)).toLocaleString(undefined, { maximumSignificantDigits: 8 });
         if (BINARY[control.name]) return value >= 1 ? BINARY[control.name][1] : BINARY[control.name][0];
-        if (control.name === 'range') return `${text}%`;
+        if (control.sourceId === RANGE_FIELD) return `${text}%`;
         if (control.name === 'fee') return field('fee_type').value === 'fixed' ? `$${text}` : `${text}%`;
-        return ['amount', 'price', 'low', 'high', 'basis'].includes(control.name) && control.sourceId !== 'existing_quantity' ? `$${text}` : text;
+        const money = ['amount', 'price', 'basis'].includes(control.name) || [FLOOR_FIELD, CEILING_FIELD].includes(control.sourceId);
+        return money && control.sourceId !== 'existing_quantity' ? `$${text}` : text;
     }
     function pulse(milliseconds) {
         if (typeof navigator === 'undefined' || !navigator.vibrate) return;
         try { navigator.vibrate(milliseconds); } catch { /* Unsupported or blocked by the device. */ }
     }
     function boundsKey(control, value) {
-        const usesReference = ['low', 'high'].includes(control.name) || control.sourceId === 'existing_quantity';
+        const usesReference = [FLOOR_FIELD, CEILING_FIELD, 'existing_quantity'].includes(control.sourceId);
         const references = usesReference ? ['current_price', 'current_price_sell']
             .map(id => Number(Utils.stripCommas(field(id).value))).join(':')
             : control.name === 'filled' ? String(orderCount()) : '';
         return `${control.sourceId}:${State.tradingMode}:${field('price_range_mode').value}:${field('fee_type').value}:${field('spacing_mode').value}:${references}`;
     }
     function writeValue(control, value) {
+        if (boundsLocked(control)) return;
         if (BINARY[control.name]) {
             const button = field(BINARY_OPTION_IDS[control.name][value >= 1 ? 1 : 0]);
             if (button) button.click();
@@ -171,6 +187,6 @@
     }
     window.OrderSkewSliderModel = {
         FEE_PERCENT_HARD_MAX, BINARY, BINARY_OPTION_IDS, MAJOR_DIVISIONS, LOG_POSITIONS, SELECT_PULSE_MS, MAJOR_PULSE_MS,
-        describe, limits, sliderScale, sliderAttributes, toPosition, fromPosition, expandedBounds, displayValue, pulse, boundsKey, writeValue,
+        describe, limits, sliderScale, boundsLocked, partialFillActive, sliderAttributes, toPosition, fromPosition, expandedBounds, displayValue, pulse, boundsKey, writeValue,
     };
 }

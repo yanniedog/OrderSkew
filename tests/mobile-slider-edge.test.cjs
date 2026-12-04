@@ -68,7 +68,7 @@ test('true parameter bounds stay pinned on release', () => {
     h.slide(Number(h.slider.min));
     release(h);
     assert.equal(Number(h.slider.min), 0);
-    h.select('bounds');
+    h.select('spacing');
     h.slide(1);
     release(h);
     assert.deepEqual(scale(h), { min: 0, max: 1, step: 1 });

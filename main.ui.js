@@ -122,8 +122,8 @@
 
             const buyRangeLabel = document.getElementById('buy-range-label');
             const sellRangeLabel = document.getElementById('sell-range-label');
-            if (buyRangeLabel) buyRangeLabel.textContent = 'Buy Range Low';
-            if (sellRangeLabel) sellRangeLabel.textContent = 'Sell Range High';
+            if (buyRangeLabel) buyRangeLabel.textContent = 'Lowest order';
+            if (sellRangeLabel) sellRangeLabel.textContent = 'Highest order';
         },
 
         updateCopyCellHighlight: () => {
@@ -316,7 +316,7 @@
                      </tr>`
                 ).join('') + spacerRow;
             };
-            const buyRows = State.tradingMode === 'buy-only' && plan.unfilledBuyLadder?.length
+            const buyRows = State.tradingMode !== 'sell-only' && plan.unfilledBuyLadder?.length
                 ? [...plan.buyLadder, ...plan.unfilledBuyLadder.map(r => ({ ...r, unfilled: true }))]
                 : plan.buyLadder;
             updateTable('buy-ladder-body', buyRows, false);

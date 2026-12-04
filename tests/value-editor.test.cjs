@@ -82,7 +82,7 @@ test('non-positive entries on a log parameter go through the form validation and
 
 test('binary options are not editable', () => {
     const h = mobileHarness();
-    h.select('bounds');
+    h.select('spacing');
     assert.equal(h.edit.getAttribute('aria-disabled'), 'true');
     h.openEditor();
     assert.equal(h.editor.hidden, true);

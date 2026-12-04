@@ -16,7 +16,7 @@ test('parameter changes pulse once, while repeated selection and calculator upda
     assert.deepEqual(pulses, [8, 8]);
     h.context.navigator.vibrate = () => { throw Error('Blocked'); };
     assert.doesNotThrow(() => h.select('price'));
-    assert.equal(h.slider.getAttribute('aria-label'), 'Starting price');
+    assert.equal(h.slider.getAttribute('aria-label'), 'First order');
 });
 
 test('one shared slider switches parameters without altering the plan, then updates live results', () => {
@@ -43,6 +43,8 @@ test('vertical scrolling and arrow keys select the centered parameter for the sa
     assert.equal(h.slider.getAttribute('aria-label'), 'Range');
     h.slide(35);
     assert.equal(h.els.depthInput.value, '35');
+    h.picker.dispatchEvent(Object.assign(new Event('keydown'), { key: 'ArrowDown' }));
+    assert.equal(h.slider.getAttribute('aria-label'), 'Orders');
     h.picker.dispatchEvent(Object.assign(new Event('keydown'), { key: 'ArrowDown' }));
     assert.equal(h.slider.getAttribute('aria-label'), 'Skew');
     h.slide(75);
@@ -88,18 +90,18 @@ test('changing the wheel selection or mode cancels a held step before it can cha
 
 test('mode-aware picker exposes fixed bounds and switches sell controls to holdings', () => {
     const h = mobileHarness();
-    h.select('range');
     h.State.tradingMode = 'sell-only';
     h.els.priceRangeMode.value = 'floor';
     h.App.calculatePlan();
-    assert.ok(h.buttons.range.hidden);
-    assert.ok(h.buttons.low.hidden);
-    assert.equal(h.buttons.high.hidden, false);
+    assert.ok(h.buttons.high.hidden, 'selling only, the range row itself edits the highest order');
+    assert.equal(h.buttons.range.children[0].textContent, 'Highest order');
+    h.select('amount');
     assert.equal(h.slider.getAttribute('aria-label'), 'Quantity');
     h.slide(15);
     assert.equal(h.els.existQty.value, '15');
     assert.equal(h.els.startCap.value, '50000');
-    h.select('high');
+    h.select('range');
+    assert.equal(h.slider.getAttribute('aria-label'), 'Highest order');
     assert.ok(h.valueScale().min > 100);
     h.slide(150);
     const ceiling = Number(h.els.sellCeiling.value);
@@ -132,7 +134,8 @@ test('tiny prices keep precision and fixed-bound limits follow reference-price c
     h.els.currPrice.value = '100';
     h.els.priceRangeMode.value = 'floor';
     h.App.calculatePlan();
-    h.select('low');
+    h.select('range');
+    assert.equal(h.slider.getAttribute('aria-label'), 'Lowest order');
     assert.ok(h.valueScale().max < 100);
     h.els.currPrice.value = '90';
     h.App.calculatePlan();
@@ -191,7 +194,7 @@ test('blank fixed-price bounds derive usable precision from a sub-dollar referen
     h.els.buyFloor.value = '';
     h.els.priceRangeMode.value = 'floor';
     h.App.calculatePlan();
-    h.select('low');
+    h.select('range');
     assert.ok(h.valueScale().min < h.valueScale().max);
     h.click(1);
     assert.equal(Number(h.els.buyFloor.value), 0.0000001);
@@ -201,7 +204,7 @@ test('blank fixed-price bounds derive usable precision from a sub-dollar referen
     h.els.currPriceSell.value = '0.00001';
     h.els.sellCeiling.value = '';
     h.App.calculatePlan();
-    h.select('high');
+    assert.equal(h.slider.getAttribute('aria-label'), 'Highest order');
     assert.ok(h.valueScale().min > 0.00001 && h.valueScale().min < h.valueScale().max);
     h.click(1);
     assert.equal(Number(h.els.sellCeiling.value), 0.0000101);
@@ -232,14 +235,13 @@ test('fixed bounds can recover through the slider after a large reference-price 
     h.els.priceRangeMode.value = 'floor';
     h.App.calculatePlan();
     assert.equal(h.State.currentPlanData, null);
-    h.select('low');
+    h.select('range');
     assert.ok(h.valueScale().min < h.valueScale().max && h.valueScale().max < 0.00001);
     h.click(-1);
     assert.ok(h.State.currentPlanData);
     h.State.tradingMode = 'sell-only';
     h.els.currPriceSell.value = '10000';
     h.App.calculatePlan();
-    h.select('high');
     h.click(1);
     assert.ok(Number(h.els.sellCeiling.value) > 10000);
     assert.ok(h.State.currentPlanData);
@@ -247,9 +249,10 @@ test('fixed bounds can recover through the slider after a large reference-price 
 
 test('binary plan modes and cost basis are reachable from the mobile dial', () => {
     const h = mobileHarness();
-    assert.ok(h.buttons.bounds && h.buttons.spacing && h.buttons.feetype && h.buttons.basis);
+    assert.equal(h.buttons.bounds, undefined, 'bounds is no longer a dial row');
+    assert.ok(h.buttons.spacing && h.buttons.feetype && h.buttons.basis);
     assert.equal(h.buttons.basis.hidden, true); // cost basis only matters for sell-only
-    [['bounds', 'priceRangeMode', 'floor', 'width'], ['spacing', 'spacingMode', 'relative', 'absolute'],
+    [['spacing', 'spacingMode', 'relative', 'absolute'],
         ['feetype', 'feeType', 'fixed', 'percent']].forEach(([name, key, on, off]) => {
         h.select(name);
         assert.equal(h.slider.max, 1);
