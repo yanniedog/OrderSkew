@@ -89,12 +89,18 @@ document.addEventListener('DOMContentLoaded', () => {
         const typing = control.matches('input:not([type=range]):not([type=checkbox])');
         return !(typing && caretKeys.includes(event.key));
     };
+    const clickableControls = 'button, [role=option], .mode-dropdown-option, input[type=checkbox], input[type=radio]';
+    const replayBlockedEdit = control => {
+        if (!control.isConnected) return;
+        if (control.matches(clickableControls)) control.click();
+        else control.focus();
+    };
     const intercept = event => {
         const control = event.isTrusted && event.target.closest?.(settingControls);
         if (!control || !editsValue(event, control) || !tracker.needsSaveBeforeChange(signature())) return;
         event.preventDefault();
         event.stopPropagation();
-        askToSave(CHANGE_MESSAGE);
+        askToSave(CHANGE_MESSAGE, () => replayBlockedEdit(control));
     };
     ['pointerdown', 'mousedown', 'touchstart', 'click', 'keydown', 'beforeinput']
         .forEach(type => document.addEventListener(type, intercept, { capture: true, passive: false }));
