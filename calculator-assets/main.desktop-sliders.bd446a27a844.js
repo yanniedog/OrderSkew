@@ -9,11 +9,6 @@
         ['orders', 'number_of_rungs_input'], ['range', 'depth_input'], ['low', 'buy_floor'],
         ['high', 'sell_ceiling'], ['fee', 'fee_value'],
     ];
-    function sliderLimits(control, value) {
-        const bounds = sliderScale(control, value);
-        const percentFee = control.name === 'fee' && field('fee_type').value !== 'fixed';
-        return percentFee ? { ...bounds, max: Math.min(bounds.max, Math.max(1, Number.isFinite(value) ? value * 2 : 1)) } : bounds;
-    }
     const readValue = source => Number(Utils.stripCommas(source.value));
     function build([name, sourceId]) {
         const source = field(sourceId);
@@ -33,7 +28,7 @@
         const value = readValue(source);
         const key = boundsKey(control);
         const outside = control.bounds && Number.isFinite(value) && (value < control.bounds.min || value > control.bounds.max);
-        if (!control.bounds || control.key !== key || outside) control.bounds = sliderLimits(control, value);
+        if (!control.bounds || control.key !== key || outside) control.bounds = sliderScale(control, value);
         control.key = key;
         Object.assign(slider, sliderAttributes(control.bounds, Number.isFinite(value) && source.value.trim() !== '' ? value : control.bounds.min));
         slider.setAttribute('aria-invalid', source.getAttribute('aria-invalid') || 'false');
