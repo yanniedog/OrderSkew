@@ -62,6 +62,11 @@
         if (control.name === 'orders') return { min: 2, max: 50, step: 1 };
         if (control.name === 'range') return { min: 0.1, max: 99, step: 0.1 };
         if (control.name === 'skew') return { min: 0, max: 100, step: 1 };
+        if (control.name === 'fee') {
+            return field('fee_type').value === 'fixed'
+                ? { min: 0, max: Math.max(100, value || 0), step: 0.5 }
+                : { min: 0, max: Math.max(5, value || 0), step: 0.01 };
+        }
         const anchor = anchorValue(control, value);
         const step = Number((10 ** (Math.floor(Math.log10(anchor)) - 2)).toPrecision(12));
         let min = control.sourceId === 'existing_quantity' ? 0 : step;
@@ -79,12 +84,13 @@
         if (!Number.isFinite(value) || field(control.sourceId).value.trim() === '') return 'Check input';
         const text = Number(value.toPrecision(8)).toLocaleString(undefined, { maximumSignificantDigits: 8 });
         if (control.name === 'range') return `${text}%`;
+        if (control.name === 'fee') return field('fee_type').value === 'fixed' ? `$${text}` : `${text}%`;
         return ['amount', 'price', 'low', 'high'].includes(control.name) && control.sourceId !== 'existing_quantity' ? `$${text}` : text;
     }
     function buildPicker(picker, select) {
         return [['amount', 'Capital', 'starting_capital'], ['price', 'Price', 'current_price'],
             ['orders', 'Orders', 'number_of_rungs_input'], ['range', 'Range', 'depth_input'],
-            ['skew', 'Skew', 'skew_value'], ['low', 'Buy low', 'buy_floor'], ['high', 'Sell high', 'sell_ceiling']]
+            ['skew', 'Skew', 'skew_value'], ['fee', 'Fee', 'fee_value'], ['low', 'Buy low', 'buy_floor'], ['high', 'Sell high', 'sell_ceiling']]
             .map(([name, title, sourceId]) => {
                 const button = document.createElement('button');
                 button.type = 'button';
@@ -173,7 +179,7 @@
         [-1, 1].forEach(direction => stops.push(bindStepButton(field(direction < 0 ? 'mobile-step-down' : 'mobile-step-up'), () => {
             const value = describe(model.selected);
             const fine = limits(model.selected, value);
-            const max = ['orders', 'range', 'skew', 'low'].includes(model.selected.name) ? fine.max : Infinity;
+            const max = ['orders', 'range', 'skew', 'fee', 'low'].includes(model.selected.name) ? fine.max : Infinity;
             const next = Math.min(max, Math.max(fine.min, value + direction * fine.step));
             if (!Number.isFinite(next) || next === value) return false;
             apply(next);
@@ -182,13 +188,13 @@
         bindPicker(picker, controls, select, () => model.selected);
         const calculate = App.calculatePlan;
         App.calculatePlan = (...args) => { calculate(...args); sync(); };
+        // The dock is always available: it cannot be collapsed.
         panel.addEventListener('toggle', () => {
             stops.forEach(stop => stop());
-            if (panel.open) model.selected.button.scrollIntoView?.({ block: 'center', inline: 'nearest' });
+            if (!panel.open) panel.open = true;
+            model.selected.button.scrollIntoView?.({ block: 'center', inline: 'nearest' });
         });
-        panel.addEventListener('keydown', event => {
-            if (event.key === 'Escape') { panel.open = false; panel.querySelector('summary').focus(); }
-        });
+        panel.querySelector?.('summary')?.addEventListener('click', event => event.preventDefault());
         sync();
     }
     document.addEventListener('DOMContentLoaded', () => {

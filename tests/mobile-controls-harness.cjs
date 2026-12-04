@@ -21,11 +21,14 @@ function wireSources(h, Element) {
     const ids = {};
     const fields = { startCap: 'starting_capital', currPrice: 'current_price', currPriceSell: 'current_price_sell',
         existQty: 'existing_quantity', rungsInput: 'number_of_rungs_input', depthInput: 'depth_input',
-        skew: 'skew_value', priceRangeMode: 'price_range_mode', buyFloor: 'buy_floor', sellCeiling: 'sell_ceiling' };
+        skew: 'skew_value', priceRangeMode: 'price_range_mode', buyFloor: 'buy_floor', sellCeiling: 'sell_ceiling',
+        feeValue: 'fee_value', feeType: 'fee_type' };
     Object.entries(fields).forEach(([key, id]) => {
         const source = Object.assign(new Element(), h.els[key]);
         if (key === 'rungsInput') source.max = '50';
         if (key === 'depthInput') source.max = '99';
+        if (key === 'feeValue') source.value = '0.1';
+        if (key === 'feeType') source.value = 'percent';
         ids[id] = source;
         h.els[key] = source;
         source.addEventListener('input', () => h.App.calculatePlan());

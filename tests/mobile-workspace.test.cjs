@@ -63,17 +63,41 @@ test('finished setup returns single-column visitors to the top, after modal focu
     assert.equal(wide.scrolls.length, 0);
 });
 
-test('single-column phones use a fixed shell with a Settings view instead of stacked scrolling cards', () => {
+test('single-column phones use a fixed shell with the dock as the only settings control', () => {
     const css = fs.readFileSync('workspace.layout.css', 'utf8').replace(/\s+/g, ' ');
     assert.match(css, /\.workspace \{ height:100dvh;[^}]*overflow:hidden;/);
     assert.doesNotMatch(css, /position:sticky/);
     assert.match(css, /#config-column \{ display:none; \}/);
-    assert.match(css, /#main-content-grid\[data-view=settings\] #config-column \{ display:flex;/);
     const html = fs.readFileSync('index.html', 'utf8');
-    assert.match(html, /id="view-settings"/);
-    const panels = fs.readFileSync('main.panels.js', 'utf8');
-    assert.match(panels, /grid\.dataset\.view = view/);
-    assert.match(panels, /App\.setView\('settings'\)/);
+    assert.doesNotMatch(html, /view-settings-button|id="view-settings"/);
+    assert.doesNotMatch(fs.readFileSync('main.panels.js', 'utf8'), /settings'\)/);
+});
+
+test('the dock cannot be collapsed and keeps every plan parameter reachable', () => {
+    const js = fs.readFileSync('main.mobile-controls.js', 'utf8');
+    assert.match(js, /if \(!panel\.open\) panel\.open = true;/);
+    assert.match(js, /\['fee', 'Fee', 'fee_value'\]/);
+    const css = fs.readFileSync('workspace.mobile-controls.css', 'utf8');
+    assert.match(css, /pointer-events:none;/);
+    assert.doesNotMatch(css, /summary::after/);
+    assert.doesNotMatch(fs.readFileSync('main.mobile-workspace.js', 'utf8'), /dock\.open = false/);
+});
+
+test('chart units are a plain toggle and the trading mode cycles from the legend button', () => {
+    const html = fs.readFileSync('index.html', 'utf8');
+    assert.doesNotMatch(html, /Chart options/);
+    assert.match(html, /<div class="segmented-control chart-unit"[^>]*>.*id="chart-unit-volume".*id="chart-unit-value"/);
+    assert.match(html, /<button id="chart-mode-cycle"/);
+    const js = fs.readFileSync('main.events.chart.js', 'utf8');
+    assert.match(js, /\['buy-only', 'Buy only'\], \['buy-sell', 'Buy and sell'\], \['sell-only', 'Sell only'\]/);
+});
+
+test('summary metrics wrap instead of scrolling horizontally at every width', () => {
+    const results = fs.readFileSync('workspace.results.css', 'utf8').replace(/\s+/g, ' ');
+    assert.match(results, /\.metrics-grid \{ display:grid; grid-template-columns:repeat\(auto-fit,minmax\(min\(100%,150px\),1fr\)\);/);
+    for (const file of ['workspace.layout.css', 'workspace.responsive.css', 'workspace.results.css']) {
+        assert.doesNotMatch(fs.readFileSync(file, 'utf8').replace(/\s+/g, ' '), /\.metrics-grid \{[^}]*overflow-x:auto/, file);
+    }
 });
 
 test('the reserved dock space includes the safe-area inset and narrow two-pane grids keep the asset input usable', () => {
@@ -83,7 +107,7 @@ test('the reserved dock space includes the safe-area inset and narrow two-pane g
     assert.match(css, /@media \(min-width:600px\) and \(max-width:760px\) and \(max-height:660px\)/);
     assert.match(css, /grid-template-columns:minmax\(280px,40%\) minmax\(0,1fr\)/);
     assert.match(css, /\.view-switch button \{ min-width:64px;/);
-    assert.match(css, /\.plan-tag \.form-input \{ flex-basis:80px;/);
+    assert.match(css, /\.plan-tag \{ grid-template-columns:minmax\(0,1fr\);/);
 });
 
 test('the parameter dial shows a selection band and direction cues', () => {

@@ -11,7 +11,6 @@ function orderWorkspace(twoPane) {
 function reserveDockSpace() {
     const dock = document.getElementById('mobile-controls');
     if (!dock) return;
-    if (window.innerHeight < 740) dock.open = false;
     const update = () => {
         const height = dock.getBoundingClientRect().height;
         document.documentElement.style.setProperty('--mobile-dock-space', height ? `calc(${Math.ceil(height)}px + 20px + env(safe-area-inset-bottom))` : '0px');

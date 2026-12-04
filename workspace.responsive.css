@@ -6,6 +6,14 @@
 @media(max-width:700px) {
     .workspace { padding-inline:16px; }
     #mid-price-label { display:none; }
+    .plan-tag { grid-template-columns:minmax(0,1fr); }
+    .plan-tag .form-input { max-width:none; }
+    .plan-tag label { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+    .metrics-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .metrics-grid { gap:6px 8px; }
+    .metric { padding:6px 10px; }
+    .metric>p { margin:0; }
+    .metric strong { font-size:16px; letter-spacing:-.8px; line-height:1.25; }
     .chart-card { padding:8px 12px 0; }
     .chart-footnote { padding-block:8px; }
     .chart-footnote > #plan-range { display:none; }
@@ -31,8 +39,6 @@
     .settings-tab { padding-inline:0; }
     .capital-fields { grid-template-columns:1fr 1fr; gap:16px 12px; }
     .view-switch button { min-width:0; padding-inline:10px; }
-    .plan-tag label { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
-    .plan-tag .form-input { flex-basis:90px; }
 }
 @media(max-width:360px) {
     .workspace { padding-inline:12px; }
@@ -52,7 +58,6 @@
     .chart-footnote { display:none; }
     #main-content-grid { padding-block:8px; gap:12px; }
     #graph-column { gap:8px; }
-    .metrics-grid { grid-auto-columns:minmax(128px,1fr); overflow-x:auto; }
 }
 @media(max-height:480px) and (min-width:600px) {
     .plan-overview { display:none; }

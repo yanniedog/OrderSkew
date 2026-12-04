@@ -3,8 +3,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const field = id => document.getElementById(id);
     const tabs = [...document.querySelectorAll('.settings-tab')];
     const panels = [...document.querySelectorAll('.settings-panel')];
-    const chartButton = field('view-chart'), ordersButton = field('view-orders'), settingsButton = field('view-settings');
-    const grid = field('main-content-grid');
+    const chartButton = field('view-chart'), ordersButton = field('view-orders');
 
     App.showPanel = (id, focusTab = false) => {
         tabs.forEach(tab => {
@@ -19,7 +18,6 @@ document.addEventListener('DOMContentLoaded', () => {
     App.revealField = target => {
         const panel = target.closest('.settings-panel');
         if (panel?.hidden) App.showPanel(panel.id);
-        if (getComputedStyle(field('config-column')).display === 'none') App.setView('settings');
     };
     tabs.forEach((tab, index) => {
         tab.addEventListener('click', () => App.showPanel(tab.dataset.panel));
@@ -35,20 +33,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     App.setView = view => {
         const orders = view === 'orders';
-        grid.dataset.view = view;
         field('depth-chart-card').hidden = orders;
         field('data-tables-card').hidden = !orders;
-        [[chartButton, 'chart'], [ordersButton, 'orders'], [settingsButton, 'settings']].forEach(([button, name]) => {
+        [[chartButton, 'chart'], [ordersButton, 'orders']].forEach(([button, name]) => {
             button.classList.toggle('active', view === name);
             button.setAttribute('aria-pressed', String(view === name));
         });
         if (orders) window.dispatchEvent(new Event('orderskew:orders-viewed'));
         else App.redrawChart();
-        window.dispatchEvent(new CustomEvent('orderskew:view', { detail: { view } }));
     };
     chartButton.addEventListener('click', () => App.setView('chart'));
     ordersButton.addEventListener('click', () => App.setView('orders'));
-    settingsButton.addEventListener('click', () => App.setView('settings'));
 
     // The chart follows its pane whenever the layout changes size.
     let frame = 0;
