@@ -108,12 +108,14 @@ test('external form changes and invalid entries stay authoritative and refresh t
     h.els.startCap.value = '12,345';
     h.App.calculatePlan();
     assert.equal(h.slider.value, '12345');
+    assert.equal(h.ids['mobile-controls'].classList.contains('is-invalid'), false);
     h.els.startCap.value = '';
     h.App.calculatePlan();
     assert.equal(h.State.currentPlanData, null);
     assert.equal(h.els.startCap.value, '');
     assert.equal(h.ids['mobile-control-value'].textContent, 'Check input');
     assert.equal(h.ids['mobile-controls-status'].textContent, 'Check inputs');
+    assert.equal(h.ids['mobile-controls'].classList.contains('is-invalid'), true);
 });
 
 test('tiny prices keep precision and fixed-bound limits follow reference-price changes', () => {
