@@ -6,7 +6,7 @@ const scale = h => { const { min, max, step } = h.valueScale(); return { min, ma
 const release = (h, type = 'change') => h.slider.dispatchEvent(new Event(type));
 
 test('releasing at the maximum expands the scale and keeps the value mid-slider', () => {
-    ['change', 'pointerup', 'touchend', 'keyup'].forEach(type => {
+    ['change', 'pointerup', 'pointercancel', 'touchend', 'keyup'].forEach(type => {
         const h = mobileHarness();
         const before = scale(h);
         h.slide(before.max);
@@ -42,7 +42,7 @@ test('releasing in the middle leaves the scale alone', () => {
     const h = mobileHarness();
     const before = scale(h);
     h.slidePosition(250);
-    ['change', 'pointerup', 'touchend', 'keyup'].forEach(type => release(h, type));
+    ['change', 'pointerup', 'pointercancel', 'touchend', 'keyup'].forEach(type => release(h, type));
     assert.deepEqual(scale(h), before);
     h.slidePosition(498);
     release(h);
