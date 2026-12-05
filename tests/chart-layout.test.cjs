@@ -54,7 +54,7 @@ test('colliding buy and sell bars are adjacent half-bands, not stacked full-heig
     assert.ok(sell.y >= priceY - barHeight / 2 - 1e-9);
 });
 
-test('non-colliding rungs keep full bar height for filled buys and grey ghosts alike', () => {
+test('non-colliding rungs keep full bar height for filled buys and unfilled ghosts alike', () => {
     const layout = loadLayout();
     const filled = layout.barRect(100, 18, 'buy', false);
     const unfilled = layout.barRect(140, 18, 'ghost', false);

@@ -174,15 +174,16 @@ function drawHowItWorksChart(selector, currentPrice, showValue) {
         .attr("width", function (d) { return Math.max(0, x(showValue ? d.value : d.volume) - margin.left); });
 
     if (!showValue || (buyData.length > 0 && sellData.length > 0)) {
+        const midColor = getComputedStyle(document.body).getPropertyValue("--color-chart-mid").trim() || "#9aab9f";
         svg.append("line")
+            .attr("class", "mid-price-line")
             .attr("x1", margin.left)
             .attr("x2", width - margin.right)
             .attr("y1", y(currentPrice))
             .attr("y2", y(currentPrice))
-            .attr("stroke", "currentColor")
-            .attr("stroke-width", 1)
-            .attr("stroke-dasharray", "4 2")
-            .attr("opacity", 0.3);
+            .attr("stroke", midColor)
+            .attr("stroke-width", 1.25)
+            .attr("opacity", 0.55);
     }
 
     const yAxis = d3.axisLeft(y)
