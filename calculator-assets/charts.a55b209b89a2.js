@@ -97,6 +97,11 @@ function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice 
         .domain([0, maxValue * 1.1])
         .range([margin.left, width - margin.right]);
 
+    // Buy and sell both start at the first-order price; split that band so colours stay adjacent.
+    const layout = window.OrderSkewChartLayout;
+    const colliding = layout.sharedPrices(buySeries, sellSeries);
+    const rectFor = (d, side) => layout.barRect(y(d.price), effectiveBarHeight, side, colliding.has(d.price));
+
     // Mid price label
     const midLabel = document.getElementById("mid-price-label");
     if (midLabel) {
@@ -116,7 +121,7 @@ function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice 
 
     // Draw cumulative areas if enabled (draw first so they appear behind bars)
     if (showCumulative) {
-        const drawCumulativeArea = (series, areaClass, colorVar) => {
+        const drawCumulativeArea = (series, areaClass, colorVar, side) => {
             if (!series.length) return;
             const color = getComputedStyle(document.body).getPropertyValue(colorVar).trim();
             
@@ -126,8 +131,9 @@ function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice 
             
             for (let i = 0; i < series.length; i++) {
                 const d = series[i];
-                const yTop = y(d.price) - effectiveBarHeight / 2;
-                const yBottom = y(d.price) + effectiveBarHeight / 2;
+                const rect = rectFor(d, side);
+                const yTop = rect.y;
+                const yBottom = rect.y + rect.height;
                 const xRight = x(getCumulativeValue(d));
                 
                 if (i === 0) {
@@ -135,8 +141,8 @@ function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice 
                     pathData.push(`M ${margin.left} ${yTop}`);
                 } else {
                     // From previous segment's bottom-left, step up to current top
-                    const prevD = series[i - 1];
-                    const prevYBottom = y(prevD.price) + effectiveBarHeight / 2;
+                    const prevRect = rectFor(series[i - 1], side);
+                    const prevYBottom = prevRect.y + prevRect.height;
                     pathData.push(`L ${margin.left} ${prevYBottom}`);
                     pathData.push(`L ${margin.left} ${yTop}`);
                 }
@@ -149,8 +155,8 @@ function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice 
             
             // Close the path back to start
             if (series.length > 0) {
-                const firstYTop = y(series[0].price) - effectiveBarHeight / 2;
-                pathData.push(`L ${margin.left} ${firstYTop}`);
+                const firstRect = rectFor(series[0], side);
+                pathData.push(`L ${margin.left} ${firstRect.y}`);
                 pathData.push('Z');
             }
             
@@ -160,34 +166,34 @@ function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice 
                 .attr("opacity", 0.4)
                 .attr("d", pathData.join(' '));
         };
-        drawCumulativeArea(buySeries, "buy-cum-area", "--color-chart-buy-area");
-        drawCumulativeArea(sellSeries, "sell-cum-area", "--color-chart-sell-area");
+        drawCumulativeArea(buySeries, "buy-cum-area", "--color-chart-buy-area", "buy");
+        drawCumulativeArea(sellSeries, "sell-cum-area", "--color-chart-sell-area", "sell");
     }
 
     // Draw bars if enabled
     if (showBars) {
-        const drawBars = (series, className, colorVar) => {
+        const drawBars = (series, className, colorVar, side) => {
             if (!series.length) return;
             barsGroup.selectAll(`.${className}`)
                 .data(series).enter().append("rect")
                 .attr("class", className)
                 .attr("x", margin.left)
-                .attr("y", d => y(d.price) - effectiveBarHeight / 2)
-                .attr("width", 0).attr("height", effectiveBarHeight)
+                .attr("y", d => rectFor(d, side).y)
+                .attr("width", 0).attr("height", d => rectFor(d, side).height)
                 .attr("fill", getComputedStyle(document.body).getPropertyValue(colorVar).trim())
                 .attr("opacity", 0.7).attr("rx", 2)
                 .attr("width", d => Math.max(0, x(getIndividualValue(d)) - margin.left));
         };
-        drawBars(buySeries, "buy-bar", "--color-chart-buy-start");
-        drawBars(sellSeries, "sell-bar", "--color-chart-sell-start");
+        drawBars(buySeries, "buy-bar", "--color-chart-buy-start", "buy");
+        drawBars(sellSeries, "sell-bar", "--color-chart-sell-start", "sell");
         if (ghostSeries.length) {
             const ghostColor = getComputedStyle(document.body).getPropertyValue("--color-text-muted").trim() || "#8a948d";
             barsGroup.selectAll(".buy-bar-unfilled")
                 .data(ghostSeries).enter().append("rect")
                 .attr("class", "buy-bar-unfilled")
                 .attr("x", margin.left)
-                .attr("y", d => y(d.price) - effectiveBarHeight / 2)
-                .attr("height", effectiveBarHeight)
+                .attr("y", d => rectFor(d, "ghost").y)
+                .attr("height", d => rectFor(d, "ghost").height)
                 .attr("fill", ghostColor).attr("opacity", 0.3)
                 .attr("stroke", ghostColor).attr("stroke-dasharray", "3 2").attr("rx", 2)
                 .attr("width", d => Math.max(0, x(getIndividualValue(d)) - margin.left));
@@ -305,9 +311,9 @@ function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice 
     // Tooltip and hover zones
     const tooltip = d3.select("#tooltip");
     const allBarsData = [
-        ...buySeries.map(d => ({ ...d, isBuy: true, isUnfilled: false })),
-        ...ghostSeries.map(d => ({ ...d, isBuy: true, isUnfilled: true })),
-        ...sellSeries.map(d => ({ ...d, isBuy: false, isUnfilled: false }))
+        ...buySeries.map(d => ({ ...d, isBuy: true, isUnfilled: false, side: "buy" })),
+        ...ghostSeries.map(d => ({ ...d, isBuy: true, isUnfilled: true, side: "ghost" })),
+        ...sellSeries.map(d => ({ ...d, isBuy: false, isUnfilled: false, side: "sell" }))
     ];
 
     svg.selectAll(".hover-zone")
@@ -316,19 +322,19 @@ function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice 
         .append("rect")
         .attr("class", "hover-zone")
         .attr("x", margin.left)
-        .attr("y", d => y(d.price) - effectiveBarHeight / 2 - 2)
+        .attr("y", d => rectFor(d, d.side).y - 2)
         .attr("width", width - margin.left - margin.right)
-        .attr("height", effectiveBarHeight + 4)
+        .attr("height", d => rectFor(d, d.side).height + 4)
         .attr("fill", "transparent")
         .style("cursor", "crosshair")
         .on("mouseenter", function(event, d) {
             // Highlight bar
             if (showBars) {
-                const barClass = d.isBuy ? ".buy-bar" : ".sell-bar";
+                const barClass = d.isUnfilled ? ".buy-bar-unfilled" : (d.isBuy ? ".buy-bar" : ".sell-bar");
                 barsGroup.selectAll(barClass)
                     .filter(bd => bd.price === d.price)
                     .attr("opacity", 1)
-                    .attr("stroke", d.isBuy ? "#dc2626" : "#16a34a")
+                    .attr("stroke", d.isBuy ? "var(--color-chart-buy)" : "var(--color-chart-sell)")
                     .attr("stroke-width", 2);
             }
 
@@ -382,7 +388,7 @@ function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice 
                 .attr("x2", width - margin.right)
                 .attr("y1", y(d.price))
                 .attr("y2", y(d.price))
-                .attr("stroke", d.isBuy ? "#dc2626" : "#16a34a")
+                .attr("stroke", d.isBuy ? "var(--color-chart-buy)" : "var(--color-chart-sell)")
                 .attr("stroke-width", 1)
                 .attr("stroke-dasharray", "4 4")
                 .attr("opacity", 0.8);
@@ -395,11 +401,10 @@ function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice 
         })
         .on("mouseleave", function(event, d) {
             if (showBars) {
-                const barClass = d.isBuy ? ".buy-bar" : ".sell-bar";
-                barsGroup.selectAll(barClass)
-                    .filter(bd => bd.price === d.price)
-                    .attr("opacity", 0.7)
-                    .attr("stroke", "none");
+                const barClass = d.isUnfilled ? ".buy-bar-unfilled" : (d.isBuy ? ".buy-bar" : ".sell-bar");
+                const bars = barsGroup.selectAll(barClass).filter(bd => bd.price === d.price);
+                if (d.isUnfilled) bars.attr("opacity", 0.3).attr("stroke-width", 1);
+                else bars.attr("opacity", 0.7).attr("stroke", "none");
             }
             if (showCumulative) {
                 const areaClass = d.isBuy ? ".buy-cum-area" : ".sell-cum-area";
