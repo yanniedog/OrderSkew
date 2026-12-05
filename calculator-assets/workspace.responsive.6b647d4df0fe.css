@@ -25,7 +25,7 @@
     .partial-fill-btn { padding:0 10px; }
     /* The same six cells in every mode, in fixed rows, so the chart below never changes size. */
     .metrics-grid {
-        grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(2,38px);
+        grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(2,34px);
         gap:1px; background:var(--color-border); overflow:hidden;
     }
     .metric { display:flex; flex-direction:column; justify-content:center; padding:0 8px; background:var(--color-card); }
@@ -37,7 +37,7 @@
     .metric-short { display:block; }
     .metric>p { line-height:1.15; white-space:nowrap; }
     .metric strong { font-size:16px; letter-spacing:-.8px; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .chart-card { padding:4px 12px 0; }
+    .chart-card { padding:2px 12px 0; }
     .chart-toolbar, .chart-legend { flex-wrap:nowrap; }
     .chart-footnote {
         position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0;

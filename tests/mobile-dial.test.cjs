@@ -137,13 +137,13 @@ test('the first interaction marks the dial as used so its cue stops nudging', ()
     assert.equal(wrap.classList.contains('is-touched'), true);
 });
 
-test('rows are at least 44px tall, wheel-like, keyboard-focusable and the dock height does not grow', () => {
+test('rows are at least 44px tall, wheel-like, keyboard-focusable and the dial shows multiple rows', () => {
     const fs = require('node:fs');
     const css = fs.readFileSync('workspace.mobile-controls.css', 'utf8').replace(/\s+/g, ' ');
     assert.match(css, /\.mobile-parameter-picker button \{[^}]*min-height:44px/);
     assert.match(css, /\.mobile-parameter-picker button:focus-visible \{ outline:3px solid/);
     assert.match(css, /mask-image:linear-gradient\(transparent,#000 24%,#000 76%,transparent\)/);
-    assert.match(css, /\.mobile-parameter-picker \{[^}]*height:110px/);
-    assert.match(css, /@media\(max-height:660px\) \{[^@]*\.mobile-parameter-picker \{ height:88px;/);
+    assert.match(css, /\.mobile-parameter-picker \{[^}]*height:154px/);
+    assert.match(css, /@media\(max-height:660px\) \{[^@]*\.mobile-parameter-picker \{ height:132px;/);
     assert.doesNotMatch(css, /scroll-snap-stop:always/);
 });
