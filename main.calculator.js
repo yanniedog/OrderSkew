@@ -13,8 +13,10 @@
         require(Number.isFinite(currentPrice) && currentPrice > 0, sellOnly ? 'current_price_sell' : 'current_price',
             'First order price must be a positive number.');
         require(Number.isInteger(N) && N >= 2 && N <= 50, 'number_of_rungs_input', 'Enter 2 to 50 whole orders.');
+        const frozen = !sellOnly && !buyOnly && settings.frozenBuys ? settings.frozenBuys : null;
+        const buyOrders = frozen ? frozen.N : N;
         if (!sellOnly && executedBuyRungs !== null) {
-            require(Number.isInteger(executedBuyRungs) && executedBuyRungs >= 1 && (!Number.isInteger(N) || executedBuyRungs <= N),
+            require(Number.isInteger(executedBuyRungs) && executedBuyRungs >= 1 && (!Number.isInteger(buyOrders) || executedBuyRungs <= buyOrders),
                 'executed_rungs_input', 'Buys filled must be a whole number from 1 to Orders per side.');
         }
         require(Number.isFinite(S) && S >= 0 && S <= 100, 'skew_value', 'Capital Skew must be from 0 to 100.');
@@ -23,7 +25,7 @@
         if (sellOnly) require(existingAvgPrice === null || (Number.isFinite(existingAvgPrice) && existingAvgPrice >= 0),
             'existing_avg_price', 'Average Cost Basis must be zero or positive, or left blank.');
         if (rangeMode === 'floor') {
-            if (!sellOnly) require(Number.isFinite(bounds.buyPriceEnd) && bounds.buyPriceEnd > 0 && bounds.buyPriceEnd < currentPrice,
+            if (!sellOnly && !frozen) require(Number.isFinite(bounds.buyPriceEnd) && bounds.buyPriceEnd > 0 && bounds.buyPriceEnd < currentPrice,
                 'buy_floor', 'Lowest order must be positive and below the first order.');
             if (!buyOnly) require(Number.isFinite(bounds.sellPriceEnd) && bounds.sellPriceEnd > currentPrice,
                 'sell_ceiling', 'Highest order must be above the first order.');
@@ -63,7 +65,8 @@
                     N: number(els.rungsInput || els.rungs), S: number(els.skew),
                     depth: number(els.depthInput || els.depth),
                     feeType: els.feeType?.value, feeValue: number(els.feeValue),
-                    feeSettlement: els.feeSettlement?.value, spacingMode: els.spacingMode?.value
+                    feeSettlement: els.feeSettlement?.value, spacingMode: els.spacingMode?.value,
+                    frozenBuys: State.tradingMode === 'buy-sell' && State.frozenBuys ? State.frozenBuys : null
                 };
             },
             resolvePriceBounds: (currentPrice, depth) => els.priceRangeMode?.value === 'floor'

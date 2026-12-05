@@ -18,6 +18,7 @@
             return { version: 2, tradingMode: State.tradingMode,
                 ...Object.fromEntries(Object.entries(fields).map(([key, ref]) => [key, Utils.stripCommas(els[ref]?.value)])),
                 ...(executed ? { executedRungs: executed } : {}),
+                ...(State.tradingMode === 'buy-sell' && State.frozenBuys ? { filledBuyPlan: { ...State.frozenBuys } } : {}),
                 ...(meta ? { asset: Config.sanitizeAsset(meta.asset), savedAt: meta.savedAt.toISOString() } : {}) };
         },
         sanitizeAsset: text => String(text ?? '').replace(/\s+/g, ' ').trim().slice(0, MAX_ASSET_LENGTH).trim(),
@@ -53,18 +54,40 @@
                 const n = Number(config[key]);
                 if (n < min || n > max || (integer && !Number.isInteger(n))) throw Error(`Invalid ${key}.`);
             }
+            const filledBuyPlan = Config.parseFilledBuyPlan(config.filledBuyPlan);
+            if (filledBuyPlan) config.filledBuyPlan = filledBuyPlan; else delete config.filledBuyPlan;
             if ('executedRungs' in config && String(config.executedRungs ?? '').trim() !== '') {
                 const raw = String(config.executedRungs).trim();
                 const filled = Number(Utils.stripCommas(raw));
-                if (!['number', 'string'].includes(typeof config.executedRungs) || !Number.isInteger(filled) || filled < 1 || filled > Number(config.numberOfRungs))
+                const buyOrders = filledBuyPlan ? filledBuyPlan.N : Number(config.numberOfRungs);
+                if (!['number', 'string'].includes(typeof config.executedRungs) || !Number.isInteger(filled) || filled < 1 || filled > buyOrders)
                     throw Error('Invalid executedRungs.');
             }
+            // A pinned buy side only exists for a partial fill in Buy and sell mode.
+            const pinnedFill = String(config.executedRungs ?? '').trim();
+            if (filledBuyPlan && !(config.tradingMode === 'buy-sell' && pinnedFill !== '' && Number(Utils.stripCommas(pinnedFill)) < filledBuyPlan.N))
+                throw Error('Invalid filledBuyPlan.');
             if (config.version === 2) Config.validatePlan(config);
             else if (!(Number(Utils.stripCommas(config.startingCapital)) > 0)) throw Error('Invalid startingCapital.');
             const executed = String(config.executedRungs ?? '').trim();
             return { ...Object.fromEntries(['version', ...expected].filter(key => key in config).map(key => [key, config[key]])),
                 ...(executed ? { executedRungs: executed } : {}),
+                ...(filledBuyPlan ? { filledBuyPlan } : {}),
                 ...Config.parseMeta(config) };
+        },
+        // Buy-side settings pinned by a partial fill in Buy and sell mode (see Calculator.buySideSettings).
+        parseFilledBuyPlan: plan => {
+            if (plan === undefined || plan === null) return null;
+            if (typeof plan !== 'object' || Array.isArray(plan)) throw Error('Invalid filledBuyPlan.');
+            const n = key => (typeof plan[key] === 'number' && Number.isFinite(plan[key]) ? plan[key] : NaN);
+            const out = { C: n('C'), currentPrice: n('currentPrice'), N: n('N'), S: n('S'), spacingMode: plan.spacingMode,
+                buyPriceEnd: n('buyPriceEnd'), feeType: plan.feeType, feeValue: n('feeValue'), feeSettlement: plan.feeSettlement };
+            const valid = out.C > 0 && out.currentPrice > 0 && Number.isInteger(out.N) && out.N >= 2 && out.N <= 50
+                && out.S >= 0 && out.S <= 100 && out.buyPriceEnd > 0 && out.buyPriceEnd < out.currentPrice
+                && out.feeValue >= 0 && (out.feeType !== 'percent' || out.feeValue < 100)
+                && ['feeType', 'feeSettlement', 'spacingMode'].every(key => choices[key].includes(out[key]));
+            if (!valid) throw Error('Invalid filledBuyPlan.');
+            return out;
         },
         validatePlan: config => {
             const number = key => String(config[key]).trim() === '' ? NaN : Number(Utils.stripCommas(config[key]));
@@ -73,6 +96,7 @@
                 C: number(config.tradingMode === 'sell-only' ? 'existingQuantity' : 'startingCapital'),
                 currentPrice: number('currentPrice'), N: number('numberOfRungs'), S: number('skewValue'), depth: number('depth'),
                 executedBuyRungs: config.tradingMode === 'sell-only' ? null : executed,
+                frozenBuys: config.tradingMode === 'buy-sell' ? config.filledBuyPlan ?? null : null,
                 existingAvgPrice: String(config.existingAvgPrice).trim() === '' ? null : number('existingAvgPrice'),
                 feeType: config.feeType, feeValue: number('feeValue'), feeSettlement: config.feeSettlement, spacingMode: config.spacingMode };
             const bounds = config.priceRangeMode === 'floor'
@@ -86,7 +110,8 @@
             if (error) throw Error(error);
         },
         csv: (plan, settings) => {
-            const rows = [['Setting', 'Value'], ...Object.entries(settings), [], ['Summary', 'Value'],
+            const rows = [['Setting', 'Value'],
+                ...Object.entries(settings).map(([key, value]) => [key, value && typeof value === 'object' ? JSON.stringify(value) : value]), [], ['Summary', 'Value'],
                 ...Object.entries(plan.summary), [],
                 ['Type', 'Rung', 'Price', 'Size', 'Value', 'Fee', 'Net cash flow', 'Profit', 'Average price'],
                 ...plan.buyLadder.map(r => ['Buy', r.rung, r.price, r.assetSize, r.capital, r.fee, -r.capital, '', r.avg]),
@@ -115,6 +140,7 @@
             download(Config.csv(State.currentPlanData, Config.capture(els)), 'text/csv;charset=utf-8', 'orderskew_plan.csv');
         };
         App.applyConfig = config => {
+            State.frozenBuys = config.filledBuyPlan ? { ...config.filledBuyPlan } : null;
             for (const [key, ref] of Object.entries(fields)) if (key in config && els[ref]) els[ref].value = config[key];
             if (els.executedRungs) els.executedRungs.value = config.executedRungs ?? '';
             if (config.version === 2) {

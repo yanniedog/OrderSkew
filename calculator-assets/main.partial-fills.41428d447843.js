@@ -8,7 +8,7 @@
         const clampOnOrderCountChange = () => {
             const rawN = Number(Utils.stripCommas((els.rungsInput || els.rungs)?.value));
             if (!Number.isInteger(rawN) || rawN < 2 || rawN > 50) return;
-            if (lastValidOrders !== null && rawN !== lastValidOrders && els.executedRungs?.value.trim()) {
+            if (lastValidOrders !== null && rawN !== lastValidOrders && els.executedRungs?.value.trim() && !State.frozenBuys) {
                 const filled = Number(Utils.stripCommas(els.executedRungs.value));
                 if (Number.isInteger(filled) && filled >= rawN) els.executedRungs.value = '';
             }
@@ -36,18 +36,22 @@
         App.fixedBoundsFromRange = () => {
             const price = startingPrice(), depth = rangeDepth();
             if (!(Number.isFinite(price) && price > 0)) return;
-            if (els.buyFloor) els.buyFloor.value = formatExact(price * (1 - depth / 100));
+            // A pinned buy ladder keeps its own lowest order; the range now only sets the sell side.
+            const floor = State.frozenBuys && State.tradingMode === 'buy-sell' ? State.frozenBuys.buyPriceEnd : price * (1 - depth / 100);
+            if (els.buyFloor) els.buyFloor.value = formatExact(floor);
             if (els.sellCeiling) els.sellCeiling.value = formatExact(price * (1 + depth / 100));
         };
         // With buys partly filled the buy ladder is pinned, so the lowest order (or the range that sets it) is read-only.
         const syncBoundsLock = () => {
             const locked = Boolean(window.OrderSkewSliderModel?.partialFillActive?.());
             const message = 'Locked while Buys filled is set. Set Buys filled to All to change it.';
-            [els.depthInput, els.buyFloor].forEach(input => {
-                if (!input) return;
-                input.readOnly = locked;
-                if (locked) input.title = message; else input.removeAttribute?.('title');
-            });
+            const pinned = 'Fixed by the filled buy orders. Set Buys filled to All to change it.';
+            [[els.depthInput, locked, message], [els.buyFloor, locked, message], [els.startCap, Boolean(State.frozenBuys), pinned]]
+                .forEach(([input, on, text]) => {
+                    if (!input) return;
+                    input.readOnly = on;
+                    if (on) input.title = text; else input.removeAttribute?.('title');
+                });
             const widthButton = typeof document !== 'undefined' ? document.getElementById?.('price_range_width') : null;
             if (widthButton) widthButton.disabled = locked && els.priceRangeMode?.value === 'floor';
         };
@@ -77,8 +81,43 @@
             if (option) option.click();
             else App.setTradingMode?.(mode);
         };
+        // Buy and sell mode with a partial fill treats the filled buys as history: the buy side is pinned to the
+        // settings it had when it became partial, and later edits only reshape the sell ladder.
+        const filledCount = () => {
+            const raw = Utils.stripCommas(els.executedRungs?.value || '').trim();
+            return raw === '' ? null : Number(raw);
+        };
+        const releaseFrozenBuys = () => {
+            if (!State.frozenBuys) return;
+            const filled = filledCount(), orders = Number(Utils.stripCommas((els.rungsInput || els.rungs)?.value));
+            const sameLadder = orders === State.frozenBuys.N;
+            State.frozenBuys = null;
+            // A fill counted on the pinned ladder means nothing on a ladder with a different order count.
+            if (filled !== null && (!sameLadder || filled >= orders) && els.executedRungs) els.executedRungs.value = '';
+        };
+        const syncFrozenBuys = () => {
+            const filled = filledCount(), inBuySell = State.tradingMode === 'buy-sell';
+            // Once pinned, only an explicit All (blank or every pinned order) or leaving the mode releases it;
+            // invalid or half-typed counts keep the pinned buys and simply fail validation.
+            if (State.frozenBuys) {
+                if (!inBuySell || filled === null || filled === State.frozenBuys.N) releaseFrozenBuys();
+                return;
+            }
+            const orders = Number(Utils.stripCommas((els.rungsInput || els.rungs)?.value));
+            if (!inBuySell || !(Number.isInteger(filled) && filled >= 1 && filled < orders)) return;
+            // Judge only the buy side, so an unfinished sell-side field cannot delay the snapshot past later buy edits,
+            // and never pin a buy ladder that is not executable.
+            const buySide = { ...App.resolvePlanSettings(), tradingMode: 'buy-only', frozenBuys: null };
+            if (!Calculator.validateSettings(buySide, els.priceRangeMode?.value,
+                App.resolvePriceBounds(buySide.currentPrice, buySide.depth)).isReady) return;
+            const bounds = { ...App.resolvePriceBounds(buySide.currentPrice, buySide.depth), sellPriceEnd: buySide.currentPrice };
+            if (Calculator.getPlanError(Calculator.createPlan({ ...buySide, ...bounds }))) return;
+            State.frozenBuys = Calculator.buySideSettings({ ...buySide, ...bounds });
+        };
+        App.syncFrozenBuys = syncFrozenBuys;
         const baseCalculate = App.calculatePlan;
         App.calculatePlan = (...args) => {
+            syncFrozenBuys();
             clampOnOrderCountChange();
             baseCalculate(...args);
             syncPartialFillAction(State.currentPlanData);

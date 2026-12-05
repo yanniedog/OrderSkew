@@ -48,18 +48,30 @@
         });
     };
 
+    // The settings that shape the buy ladder. Once buys are partly filled in Buy and sell mode these are frozen,
+    // so later edits (skew, first order, orders, capital, fees) only reshape the sell ladder.
+    const BUY_SIDE_KEYS = ['C', 'currentPrice', 'N', 'S', 'spacingMode', 'buyPriceEnd', 'feeType', 'feeValue', 'feeSettlement'];
+    Calculator.buySideSettings = settings => Object.fromEntries(BUY_SIDE_KEYS.map(key => [key, settings[key]]));
+    const planBuys = buy => {
+        const weights = Calculator.integrateSkewWeights(buy.N, buy.S);
+        const buyPrices = prices(buy.currentPrice, buy.buyPriceEnd, buy.N, buy.spacingMode);
+        const targetAvg = Calculator.computeTargetAvgBuy({ skewValue: buy.S, currentPrice: buy.currentPrice,
+            buyPriceEnd: buy.buyPriceEnd, spacingMode: buy.spacingMode });
+        const buyWeights = buy.S === 0 ? weights : Calculator.adjustWeightsToTargetAvg(weights, buyPrices, targetAvg);
+        return buildBuys(buy, buyWeights, buyPrices);
+    };
+
     Calculator.createPlan = (settings) => {
-        const { C, currentPrice, N, S, spacingMode, buyPriceEnd, sellPriceEnd, tradingMode, executedBuyRungs } = settings;
+        const { currentPrice, N, S, spacingMode, sellPriceEnd, tradingMode, executedBuyRungs, frozenBuys } = settings;
+        const C = settings.C;
         const sellOnly = tradingMode === 'sell-only';
         const buyOnly = tradingMode === 'buy-only';
         const weights = Calculator.integrateSkewWeights(N, S);
-        const buyPrices = prices(currentPrice, buyPriceEnd, N, spacingMode);
-        const targetAvg = Calculator.computeTargetAvgBuy({ skewValue: S, currentPrice, buyPriceEnd, spacingMode });
-        const buyWeights = S === 0 ? weights : Calculator.adjustWeightsToTargetAvg(weights, buyPrices, targetAvg);
-        const plannedBuyLadder = sellOnly ? [] : buildBuys(settings, buyWeights, buyPrices);
-        const executedCount = sellOnly ? 0
-            : (Number.isInteger(executedBuyRungs) && executedBuyRungs >= 1 && executedBuyRungs < N ? executedBuyRungs : N);
-        const isPartialBuy = !sellOnly && executedCount < N;
+        const plannedBuyLadder = sellOnly ? [] : planBuys(frozenBuys || settings);
+        const plannedCount = plannedBuyLadder.length;
+        const executedCount = sellOnly ? 0 : (Number.isInteger(executedBuyRungs) && executedBuyRungs >= 1
+            && executedBuyRungs < plannedCount ? executedBuyRungs : plannedCount);
+        const isPartialBuy = !sellOnly && executedCount < plannedCount;
         const buyLadder = isPartialBuy ? plannedBuyLadder.slice(0, executedCount) : plannedBuyLadder;
         const unfilledBuyLadder = isPartialBuy ? plannedBuyLadder.slice(executedCount) : [];
         const quantity = sellOnly ? C : sum(buyLadder, 'assetSize');
@@ -77,12 +89,12 @@
             avgBuy: sellOnly ? settings.existingAvgPrice : sum(buyLadder, 'netCapital') / quantity,
             avgSell: buyOnly ? null : sum(sellLadder, 'netRevenue') / quantity,
             totalFees: sum(buyLadder, 'fee') + sellFees, totalQuantity: quantity,
-            rangeLow: isPartialBuy ? buyLadder.at(-1).price : buyPriceEnd, rangeHigh: sellPriceEnd,
+            rangeLow: isPartialBuy ? buyLadder.at(-1).price : settings.buyPriceEnd, rangeHigh: sellPriceEnd,
             buyTotalValue: sum(buyLadder, 'capital'), buyTotalVolume: sum(buyLadder, 'assetSize'),
             plannedBuyValue: sellOnly ? 0 : sum(plannedBuyLadder, 'capital'),
             sellTotalValue: sum(sellLadder, 'capital'), sellTotalVolume: sum(sellLadder, 'assetSize')
         };
         return { buyLadder, unfilledBuyLadder, sellLadder, isPartialBuy,
-            executedBuyCount: buyLadder.length, plannedBuyCount: sellOnly ? 0 : N, summary };
+            executedBuyCount: buyLadder.length, plannedBuyCount: plannedCount, summary };
     };
 })();

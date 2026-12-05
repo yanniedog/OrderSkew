@@ -23,16 +23,20 @@
         const raw = Number(Utils.stripCommas(field('number_of_rungs_input')?.value));
         return Number.isInteger(raw) && raw >= 2 && raw <= 50 ? raw : null;
     };
-    const orderCount = () => validOrderCount() ?? 2;
+    // Buys filled counts against the pinned buy ladder once it is frozen, since Orders then only sets the sell side.
+    const frozenBuyOrders = () => (State.tradingMode === 'buy-sell' && State.frozenBuys ? State.frozenBuys.N : null);
+    const validBuyOrderCount = () => frozenBuyOrders() ?? validOrderCount();
+    const buyOrderCount = () => validBuyOrderCount() ?? 2;
     // Whether the plan has fewer buy fills than orders: the buy ladder is then pinned and its lowest order cannot move.
     function partialFillActive() {
         if (State.tradingMode === 'sell-only') return false;
         const raw = field('executed_rungs_input')?.value.trim() ?? '';
-        const total = validOrderCount(), filled = Number(Utils.stripCommas(raw));
+        const total = validBuyOrderCount(), filled = Number(Utils.stripCommas(raw));
         return raw !== '' && total !== null && Number.isInteger(filled) && filled >= 1 && filled < total;
     }
     // The range dial row is one slider: a percentage range, or the lowest (or, selling only, highest) order price.
     function boundsLocked(control) {
+        if (frozenBuyOrders() !== null && control.sourceId === 'starting_capital') return true;
         return partialFillActive() && [RANGE_FIELD, FLOOR_FIELD].includes(control.sourceId);
     }
     function rangeSource(sell, fixed) {
@@ -54,7 +58,7 @@
         if (BINARY[control.name]) return field(control.sourceId).value === BINARY[control.name][1] ? 1 : 0;
         if (control.name === 'filled') {
             const raw = field(control.sourceId)?.value.trim() ?? '';
-            return raw === '' ? orderCount() : Number(Utils.stripCommas(raw));
+            return raw === '' ? buyOrderCount() : Number(Utils.stripCommas(raw));
         }
         return Number(Utils.stripCommas(field(control.sourceId).value));
     }
@@ -76,7 +80,7 @@
     }
     function limits(control, value) {
         if (control.name === 'orders') return { min: 2, max: 50, step: 1 };
-        if (control.name === 'filled') return { min: 1, max: orderCount(), step: 1 };
+        if (control.name === 'filled') return { min: 1, max: buyOrderCount(), step: 1 };
         if (control.sourceId === RANGE_FIELD) return { min: 0.1, max: 99, step: 0.1 };
         if (control.name === 'skew') return { min: 0, max: 100, step: 1 };
         if (BINARY[control.name]) return { min: 0, max: 1, step: 1 };
@@ -144,7 +148,7 @@
     }
     function displayValue(control, value) {
         if (control.name === 'filled') {
-            const total = validOrderCount();
+            const total = validBuyOrderCount();
             if (!total) return field(control.sourceId)?.value.trim() === '' ? 'All' : 'Check input';
             if (!Number.isInteger(value) || value < 1 || value > total) return 'Check input';
             return value >= total ? `All ${total}` : `${value} of ${total}`;
@@ -165,7 +169,7 @@
         const usesReference = [FLOOR_FIELD, CEILING_FIELD, 'existing_quantity'].includes(control.sourceId);
         const references = usesReference ? ['current_price', 'current_price_sell']
             .map(id => Number(Utils.stripCommas(field(id).value))).join(':')
-            : control.name === 'filled' ? String(orderCount()) : '';
+            : control.name === 'filled' ? String(buyOrderCount()) : '';
         return `${control.sourceId}:${State.tradingMode}:${field('price_range_mode').value}:${field('fee_type').value}:${field('spacing_mode').value}:${references}`;
     }
     function writeValue(control, value) {
@@ -177,7 +181,7 @@
         }
         const source = field(control.sourceId);
         if (control.name === 'filled') {
-            const total = orderCount(), next = Math.round(value);
+            const total = buyOrderCount(), next = Math.round(value);
             source.value = next >= total ? '' : String(Math.max(1, next));
             source.dispatchEvent(new Event('input', { bubbles: true }));
             return;

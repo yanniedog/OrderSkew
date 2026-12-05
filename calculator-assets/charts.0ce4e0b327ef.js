@@ -10,6 +10,7 @@
  *  - In buy-only mode, only shows buy orders
  */
 function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice = null, unfilledBuys = []) {
+    hideDepthTooltip();
     const svgSel = d3.select(selector);
     const svgNode = svgSel.node();
     if (!svgNode) return;
@@ -411,5 +412,11 @@ function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice 
         });
 }
 
+// Any redraw or cleared chart removes the hover zones, so a tooltip left open by a tap would show the old plan.
+function hideDepthTooltip() {
+    d3.select("#tooltip").classed("hidden", true).style("opacity", 0);
+}
+
 // Expose to global scope
 window.drawDepthChart = drawDepthChart;
+window.hideDepthTooltip = hideDepthTooltip;
