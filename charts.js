@@ -18,6 +18,8 @@ function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice 
     if (!container || (!buys?.length && !sells?.length)) return;
 
     svgSel.selectAll("*").remove();
+    // A redraw removes the hover zones, so a tooltip left open by a tap would otherwise show the old plan's numbers.
+    d3.select("#tooltip").classed("hidden", true).style("opacity", 0);
 
     const width  = container.clientWidth;
     const height = svgNode.clientHeight;

@@ -1,0 +1,102 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const harness = require('./calculator-harness.cjs');
+const mobileHarness = require('./mobile-controls-harness.cjs');
+
+const plain = value => JSON.parse(JSON.stringify(value));
+const buys = plan => plain(plan.buyLadder.map(row => [row.price, row.assetSize, row.capital, row.fee]));
+const sells = plan => plan.sellLadder.map(row => [row.price, row.assetSize, row.fee]);
+
+test('buy-sell partial fills pin the buy side so later edits only reshape the sell ladder', () => {
+    const h = harness({ executedRungs: '4' }, 'buy-sell');
+    const first = h.calculate();
+    assert.ok(h.State.frozenBuys, 'buy side frozen once partial in buy-sell');
+    const pinnedBuys = buys(first), pinnedUnfilled = first.unfilledBuyLadder.map(row => row.price);
+    for (const [key, value] of [['skew', '90'], ['currPrice', '105'], ['rungsInput', '6'], ['startCap', '90000'], ['feeValue', '0.5']]) {
+        const before = sells(h.State.currentPlanData);
+        h.els[key].value = value;
+        const plan = h.calculate();
+        assert.ok(plan, `${key} edit keeps a valid plan`);
+        assert.deepEqual(buys(plan), pinnedBuys, `${key} must not change filled buys`);
+        assert.deepEqual(plan.unfilledBuyLadder.map(row => row.price), pinnedUnfilled);
+        if (key !== 'startCap') assert.notDeepEqual(sells(plan), before, `${key} reshapes the sell ladder`);
+    }
+    const plan = h.State.currentPlanData;
+    assert.equal(plan.sellLadder.length, 6, 'Orders now sets the sell side only');
+    assert.equal(plan.plannedBuyCount, 10);
+    assert.equal(h.els.executedRungs.value, '4', 'Orders below the old count keeps Buys filled');
+    assert.equal(plan.sellLadder[0].price, 105, 'sells start at the new first order');
+    const qty = plan.buyLadder.reduce((total, row) => total + row.assetSize, 0);
+    assert.ok(Math.abs(plan.summary.sellTotalVolume - qty) < 1e-9);
+});
+
+test('the freeze releases when all buys are filled or the mode leaves Buy and sell', () => {
+    const h = harness({ executedRungs: '4' }, 'buy-sell');
+    h.calculate();
+    h.els.skew.value = '90';
+    h.calculate();
+    h.els.executedRungs.value = '';
+    h.calculate();
+    assert.equal(h.State.frozenBuys, null);
+    const live = harness({ skew: '90' }, 'buy-sell').calculate();
+    assert.deepEqual(buys(h.State.currentPlanData), buys(live), 'unfrozen buys follow current settings again');
+
+    const m = harness({ executedRungs: '4' }, 'buy-sell');
+    m.calculate();
+    m.State.tradingMode = 'buy-only';
+    m.calculate();
+    assert.equal(m.State.frozenBuys, null);
+});
+
+test('buy-only partial fills stay live for planning', () => {
+    const h = harness({ executedRungs: '4' }, 'buy-only');
+    const before = buys(h.calculate());
+    h.els.skew.value = '90';
+    assert.notDeepEqual(buys(h.calculate()), before);
+    assert.equal(h.State.frozenBuys, null);
+});
+
+test('saved plans carry the pinned buy side and reload it', () => {
+    const h = harness({ executedRungs: '4' }, 'buy-sell');
+    h.calculate();
+    h.els.skew.value = '90';
+    h.els.rungsInput.value = '3';
+    const plan = h.calculate();
+    require('node:vm').runInContext(require('node:fs').readFileSync('main.config.js', 'utf8'), h.context);
+    const Config = h.context.window.OrderSkewConfig;
+    const saved = JSON.parse(JSON.stringify(Config.capture(h.els)));
+    assert.equal(saved.filledBuyPlan.N, 10);
+    const parsed = Config.parse(JSON.stringify(saved));
+    assert.equal(parsed.filledBuyPlan.S, 50);
+    const settings = { ...h.App.resolvePlanSettings(), frozenBuys: parsed.filledBuyPlan };
+    const reloaded = h.Calculator.createPlan({ ...settings, ...h.App.resolvePriceBounds(settings.currentPrice, settings.depth) });
+    assert.deepEqual(buys(reloaded), buys(plan));
+    assert.throws(() => Config.parse(JSON.stringify({ ...saved, filledBuyPlan: { ...saved.filledBuyPlan, N: 1 } })), /filledBuyPlan/);
+});
+
+test('the dial counts Buys filled against the pinned ladder and locks Capital', () => {
+    const h = mobileHarness();
+    h.State.tradingMode = 'buy-sell';
+    h.select('filled');
+    h.slide(4);
+    assert.ok(h.State.frozenBuys);
+    h.els.rungsInput.value = '5';
+    h.App.calculatePlan();
+    h.select('filled');
+    assert.equal(Number(h.slider.max), 10);
+    h.select('amount');
+    assert.equal(h.slider.disabled, true);
+    assert.equal(h.els.startCap.readOnly, true);
+});
+
+test('wide ranges never give a far order less than its neighbour', () => {
+    for (const spacingMode of ['absolute', 'relative']) for (const depth of ['80', '95', '99']) for (const skew of ['10', '50', '100']) {
+        for (const rungs of ['2', '5', '10', '50']) {
+            const plan = harness({ spacingMode, depth, depthInput: depth, skew, rungs, rungsInput: rungs }, 'buy-only').calculate();
+            const equal = harness({ spacingMode, depth, depthInput: depth, skew: '0', rungs, rungsInput: rungs }, 'buy-only').calculate();
+            plan.buyLadder.slice(1).forEach((row, i) => assert.ok(row.capital >= plan.buyLadder[i].capital * (1 - 1e-9),
+                `${spacingMode} ${depth}% skew ${skew} rung ${i + 2} of ${rungs}`));
+            assert.ok(plan.summary.avgBuy <= equal.summary.avgBuy + 1e-9, 'skew never raises the average entry');
+        }
+    }
+});

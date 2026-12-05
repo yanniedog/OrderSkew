@@ -162,6 +162,7 @@ const State = {
     currentPlanData: null,
     baselineBuySnapshot: null,
     sellOnlyHighestExecuted: null,
+    frozenBuys: null, // buy-side settings pinned once buys are partly filled in Buy and sell mode
     selectedCopyCellId: null,
     copiedCellIds: new Set(),
     lastStrategySignature: null,
@@ -283,25 +284,24 @@ const Calculator = {
         if (!Number.isFinite(avgLow) || !Number.isFinite(avgHigh) || avgLow === 0 || avgHigh === 0) {
             return weights;
         }
-        if (targetAvg <= avgLow) {
-            return weights.map((w, i) => w * Math.pow(scaledPrices[i], low));
-        }
-        if (targetAvg >= avgHigh) {
-            return weights.map((w, i) => w * Math.pow(scaledPrices[i], high));
-        }
-
-        for (let i = 0; i < 64; i++) {
-            const mid = (low + high) / 2;
-            const avgMid = avgForAlpha(mid);
-            if (avgMid < targetAvg) {
-                low = mid;
-            } else {
-                high = mid;
+        let alpha = high;
+        if (targetAvg <= avgLow) alpha = low;
+        else if (targetAvg < avgHigh) {
+            for (let i = 0; i < 64; i++) {
+                const mid = (low + high) / 2;
+                if (avgForAlpha(mid) < targetAvg) low = mid; else high = mid;
             }
+            alpha = (low + high) / 2;
         }
-        const alpha = (low + high) / 2;
+        alpha = Math.min(alpha, Calculator.maxShapePreservingAlpha(weights, prices));
         return weights.map((w, i) => w * Math.pow(scaledPrices[i], alpha));
     },
+    // Wide ranges make the price correction outweigh the skew, so a far order could get less than its neighbour.
+    // Cap the exponent so allocations never fall from one order to the next where the skew raises them.
+    maxShapePreservingAlpha: (weights, prices) => weights.slice(1).reduce((cap, w, i) => {
+        const rise = w / weights[i], drop = prices[i] / prices[i + 1];
+        return rise >= 1 && drop > 1 ? Math.min(cap, Math.log(rise) / Math.log(drop)) : cap;
+    }, Infinity),
 
     computeEqualGrossAllocations: (totalQuantity, prices) => {
         const allocations = Array(prices.length).fill(0);

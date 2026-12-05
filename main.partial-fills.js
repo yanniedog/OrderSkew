@@ -8,7 +8,7 @@
         const clampOnOrderCountChange = () => {
             const rawN = Number(Utils.stripCommas((els.rungsInput || els.rungs)?.value));
             if (!Number.isInteger(rawN) || rawN < 2 || rawN > 50) return;
-            if (lastValidOrders !== null && rawN !== lastValidOrders && els.executedRungs?.value.trim()) {
+            if (lastValidOrders !== null && rawN !== lastValidOrders && els.executedRungs?.value.trim() && !State.frozenBuys) {
                 const filled = Number(Utils.stripCommas(els.executedRungs.value));
                 if (Number.isInteger(filled) && filled >= rawN) els.executedRungs.value = '';
             }
@@ -43,11 +43,13 @@
         const syncBoundsLock = () => {
             const locked = Boolean(window.OrderSkewSliderModel?.partialFillActive?.());
             const message = 'Locked while Buys filled is set. Set Buys filled to All to change it.';
-            [els.depthInput, els.buyFloor].forEach(input => {
-                if (!input) return;
-                input.readOnly = locked;
-                if (locked) input.title = message; else input.removeAttribute?.('title');
-            });
+            const pinned = 'Fixed by the filled buy orders. Set Buys filled to All to change it.';
+            [[els.depthInput, locked, message], [els.buyFloor, locked, message], [els.startCap, Boolean(State.frozenBuys), pinned]]
+                .forEach(([input, on, text]) => {
+                    if (!input) return;
+                    input.readOnly = on;
+                    if (on) input.title = text; else input.removeAttribute?.('title');
+                });
             const widthButton = typeof document !== 'undefined' ? document.getElementById?.('price_range_width') : null;
             if (widthButton) widthButton.disabled = locked && els.priceRangeMode?.value === 'floor';
         };
@@ -77,8 +79,32 @@
             if (option) option.click();
             else App.setTradingMode?.(mode);
         };
+        // Buy and sell mode with a partial fill treats the filled buys as history: the buy side is pinned to the
+        // settings it had when it became partial, and later edits only reshape the sell ladder.
+        const filledCount = () => {
+            const raw = Utils.stripCommas(els.executedRungs?.value || '').trim();
+            return raw === '' ? null : Number(raw);
+        };
+        const releaseFrozenBuys = () => {
+            if (!State.frozenBuys) return;
+            const filled = filledCount(), orders = Number(Utils.stripCommas((els.rungsInput || els.rungs)?.value));
+            State.frozenBuys = null;
+            if (filled !== null && Number.isInteger(orders) && filled >= orders && els.executedRungs) els.executedRungs.value = '';
+        };
+        const syncFrozenBuys = () => {
+            const filled = filledCount();
+            const total = State.frozenBuys?.N ?? Number(Utils.stripCommas((els.rungsInput || els.rungs)?.value));
+            const partial = State.tradingMode === 'buy-sell' && Number.isInteger(filled) && filled >= 1 && filled < total;
+            if (!partial) { releaseFrozenBuys(); return; }
+            if (State.frozenBuys) return;
+            const settings = App.resolvePlanSettings();
+            const bounds = App.resolvePriceBounds(settings.currentPrice, settings.depth);
+            if (App.getRequiredInputState(settings).isReady) State.frozenBuys = Calculator.buySideSettings({ ...settings, ...bounds });
+        };
+        App.syncFrozenBuys = syncFrozenBuys;
         const baseCalculate = App.calculatePlan;
         App.calculatePlan = (...args) => {
+            syncFrozenBuys();
             clampOnOrderCountChange();
             baseCalculate(...args);
             syncPartialFillAction(State.currentPlanData);
