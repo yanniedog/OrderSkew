@@ -5,20 +5,21 @@ const mobileHarness = require('./mobile-controls-harness.cjs');
 
 const plain = value => JSON.parse(JSON.stringify(value));
 const buys = plan => plain(plan.buyLadder.map(row => [row.price, row.assetSize, row.capital, row.fee]));
+const unfilled = plan => plain(plan.unfilledBuyLadder.map(row => [row.price, row.assetSize, row.capital, row.fee]));
 const sells = plan => plan.sellLadder.map(row => [row.price, row.assetSize, row.fee]);
 
 test('buy-sell partial fills pin the buy side so later edits only reshape the sell ladder', () => {
     const h = harness({ executedRungs: '4' }, 'buy-sell');
     const first = h.calculate();
     assert.ok(h.State.frozenBuys, 'buy side frozen once partial in buy-sell');
-    const pinnedBuys = buys(first), pinnedUnfilled = first.unfilledBuyLadder.map(row => row.price);
+    const pinnedBuys = buys(first), pinnedUnfilled = unfilled(first);
     for (const [key, value] of [['skew', '90'], ['currPrice', '105'], ['rungsInput', '6'], ['startCap', '90000'], ['feeValue', '0.5']]) {
         const before = sells(h.State.currentPlanData);
         h.els[key].value = value;
         const plan = h.calculate();
         assert.ok(plan, `${key} edit keeps a valid plan`);
         assert.deepEqual(buys(plan), pinnedBuys, `${key} must not change filled buys`);
-        assert.deepEqual(plan.unfilledBuyLadder.map(row => row.price), pinnedUnfilled);
+        assert.deepEqual(unfilled(plan), pinnedUnfilled, `${key} must not change unfilled buys`);
         if (key !== 'startCap') assert.notDeepEqual(sells(plan), before, `${key} reshapes the sell ladder`);
     }
     const plan = h.State.currentPlanData;
@@ -48,6 +49,35 @@ test('the freeze releases when all buys are filled or the mode leaves Buy and se
     assert.equal(m.State.frozenBuys, null);
 });
 
+test('releasing a pinned ladder with a different order count clears Buys filled', () => {
+    const h = harness({ executedRungs: '2' }, 'buy-sell');
+    h.calculate();
+    h.els.rungsInput.value = '5';
+    h.calculate();
+    h.State.tradingMode = 'buy-only';
+    const plan = h.calculate();
+    assert.equal(h.els.executedRungs.value, '');
+    assert.equal(plan.isPartialBuy, false);
+});
+
+test('the snapshot ignores unfinished sell fields and skips non-executable buy ladders', () => {
+    const h = harness({ executedRungs: '4', priceRangeMode: 'floor', sellCeiling: '50' }, 'buy-sell');
+    assert.equal(h.calculate(), null, 'Highest order below the first order is invalid');
+    assert.ok(h.State.frozenBuys, 'buy side still pinned on entering the partial fill');
+    const pinned = h.State.frozenBuys.S;
+    h.els.skew.value = '90';
+    h.els.sellCeiling.value = '120';
+    h.calculate();
+    assert.equal(h.State.frozenBuys.S, pinned);
+
+    const bad = harness({ executedRungs: '4', feeType: 'fixed', feeValue: '100000' }, 'buy-sell');
+    bad.calculate();
+    assert.equal(bad.State.frozenBuys, null, 'a fee that consumes an order is never pinned');
+    bad.els.feeValue.value = '1';
+    assert.ok(bad.calculate());
+    assert.equal(bad.State.frozenBuys.feeValue, 1);
+});
+
 test('buy-only partial fills stay live for planning', () => {
     const h = harness({ executedRungs: '4' }, 'buy-only');
     const before = buys(h.calculate());
@@ -68,9 +98,16 @@ test('saved plans carry the pinned buy side and reload it', () => {
     assert.equal(saved.filledBuyPlan.N, 10);
     const parsed = Config.parse(JSON.stringify(saved));
     assert.equal(parsed.filledBuyPlan.S, 50);
-    const settings = { ...h.App.resolvePlanSettings(), frozenBuys: parsed.filledBuyPlan };
-    const reloaded = h.Calculator.createPlan({ ...settings, ...h.App.resolvePriceBounds(settings.currentPrice, settings.depth) });
-    assert.deepEqual(buys(reloaded), buys(plan));
+    const r = harness({}, 'buy-only');
+    Object.assign(r.context, { Event, document: { getElementById: () => null } });
+    Object.values(r.els).forEach(el => { el.dispatchEvent = () => true; });
+    r.App.setTradingMode = mode => { r.State.tradingMode = mode; };
+    require('node:vm').runInContext(require('node:fs').readFileSync('main.config.js', 'utf8'), r.context);
+    r.context.window.OrderSkewModules.attachConfigMethods(r.App, r.els);
+    r.App.applyConfig(parsed);
+    assert.equal(r.State.frozenBuys.N, 10, 'loading restores the pinned buy side');
+    assert.deepEqual(buys(r.State.currentPlanData), buys(plan));
+    assert.equal(r.State.currentPlanData.sellLadder.length, 3);
     assert.throws(() => Config.parse(JSON.stringify({ ...saved, filledBuyPlan: { ...saved.filledBuyPlan, N: 1 } })), /filledBuyPlan/);
 });
 

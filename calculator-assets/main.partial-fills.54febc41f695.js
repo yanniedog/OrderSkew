@@ -88,8 +88,10 @@
         const releaseFrozenBuys = () => {
             if (!State.frozenBuys) return;
             const filled = filledCount(), orders = Number(Utils.stripCommas((els.rungsInput || els.rungs)?.value));
+            const sameLadder = orders === State.frozenBuys.N;
             State.frozenBuys = null;
-            if (filled !== null && Number.isInteger(orders) && filled >= orders && els.executedRungs) els.executedRungs.value = '';
+            // A fill counted on the pinned ladder means nothing on a ladder with a different order count.
+            if (filled !== null && (!sameLadder || filled >= orders) && els.executedRungs) els.executedRungs.value = '';
         };
         const syncFrozenBuys = () => {
             const filled = filledCount();
@@ -97,9 +99,14 @@
             const partial = State.tradingMode === 'buy-sell' && Number.isInteger(filled) && filled >= 1 && filled < total;
             if (!partial) { releaseFrozenBuys(); return; }
             if (State.frozenBuys) return;
-            const settings = App.resolvePlanSettings();
-            const bounds = App.resolvePriceBounds(settings.currentPrice, settings.depth);
-            if (App.getRequiredInputState(settings).isReady) State.frozenBuys = Calculator.buySideSettings({ ...settings, ...bounds });
+            // Judge only the buy side, so an unfinished sell-side field cannot delay the snapshot past later buy edits,
+            // and never pin a buy ladder that is not executable.
+            const buySide = { ...App.resolvePlanSettings(), tradingMode: 'buy-only', frozenBuys: null };
+            if (!Calculator.validateSettings(buySide, els.priceRangeMode?.value,
+                App.resolvePriceBounds(buySide.currentPrice, buySide.depth)).isReady) return;
+            const bounds = { ...App.resolvePriceBounds(buySide.currentPrice, buySide.depth), sellPriceEnd: buySide.currentPrice };
+            if (Calculator.getPlanError(Calculator.createPlan({ ...buySide, ...bounds }))) return;
+            State.frozenBuys = Calculator.buySideSettings({ ...buySide, ...bounds });
         };
         App.syncFrozenBuys = syncFrozenBuys;
         const baseCalculate = App.calculatePlan;
