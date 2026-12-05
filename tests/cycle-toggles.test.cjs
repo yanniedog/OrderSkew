@@ -120,7 +120,7 @@ test('the first order is named consistently and the dial label fits its column',
 
 test('phone chrome stays compact and the chart keeps one mode-independent size', () => {
     const responsive = fs.readFileSync('workspace.responsive.css', 'utf8').replace(/\s+/g, ' ');
-    assert.match(responsive, /\.metrics-grid \{ grid-template-columns:repeat\(3,minmax\(0,1fr\)\); grid-template-rows:repeat\(2,38px\);/);
+    assert.match(responsive, /\.metrics-grid \{ grid-template-columns:repeat\(3,minmax\(0,1fr\)\); grid-template-rows:repeat\(2,34px\);/);
     assert.doesNotMatch(responsive, /buy-only-mode-active \.metrics-grid/);
     assert.match(responsive, /body\.buy-only-mode-active \.metric\.buy-only-fill \{ display:flex; \}/);
     assert.match(responsive, /\.chart-footnote \{ position:absolute; width:1px; height:1px;/);
@@ -130,10 +130,10 @@ test('phone chrome stays compact and the chart keeps one mode-independent size',
     assert.match(fs.readFileSync('workspace.results.css', 'utf8'), /\.metric\.buy-only-fill \{ display:none; \}/);
     assert.match(fs.readFileSync('workspace.layout.css', 'utf8'), /#depth-wrapper \{ flex:1 1 auto; height:auto; min-height:140px; \}/);
     const dock = fs.readFileSync('workspace.mobile-controls.css', 'utf8').replace(/\s+/g, ' ');
-    assert.match(dock, /height:110px; padding-block:33px;/);
+    assert.match(dock, /height:154px; padding-block:55px;/);
     assert.match(dock, /@media\(max-width:700px\) \{ \.mobile-controls summary \{ position:absolute;/);
-    assert.match(dock, /grid-template-rows:52px;/);
-    assert.match(fs.readFileSync('main.mobile-workspace.js', 'utf8'), /\+ 16px \+ env\(safe-area-inset-bottom\)/);
+    assert.match(dock, /grid-template-rows:44px;/);
+    assert.match(fs.readFileSync('main.mobile-workspace.js', 'utf8'), /\+ 12px \+ env\(safe-area-inset-bottom\)/);
     const charts = fs.readFileSync('charts.js', 'utf8');
     assert.match(charts, /const compact = !!window\.matchMedia\?\.\('\(max-width:700px\)'\)\.matches;/);
     assert.match(charts, /if \(!compact\) \{\s+svg\.append\("text"\)/);

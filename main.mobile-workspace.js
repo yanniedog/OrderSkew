@@ -13,7 +13,7 @@ function reserveDockSpace() {
     if (!dock) return;
     const update = () => {
         const height = dock.getBoundingClientRect().height;
-        document.documentElement.style.setProperty('--mobile-dock-space', height ? `calc(${Math.ceil(height)}px + 16px + env(safe-area-inset-bottom))` : '0px');
+        document.documentElement.style.setProperty('--mobile-dock-space', height ? `calc(${Math.ceil(height)}px + 12px + env(safe-area-inset-bottom))` : '0px');
     };
     update();
     if (typeof ResizeObserver === 'function') new ResizeObserver(update).observe(dock);
