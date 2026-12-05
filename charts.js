@@ -187,68 +187,61 @@ function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice 
         drawBars(buySeries, "buy-bar", "--color-chart-buy-start", "buy");
         drawBars(sellSeries, "sell-bar", "--color-chart-sell-start", "sell");
         if (ghostSeries.length) {
-            const ghostColor = getComputedStyle(document.body).getPropertyValue("--color-text-muted").trim() || "#8a948d";
+            const ghostColor = getComputedStyle(document.body).getPropertyValue("--color-chart-ghost").trim()
+                || getComputedStyle(document.body).getPropertyValue("--color-chart-buy").trim()
+                || "#a8c4b6";
             barsGroup.selectAll(".buy-bar-unfilled")
                 .data(ghostSeries).enter().append("rect")
                 .attr("class", "buy-bar-unfilled")
                 .attr("x", margin.left)
                 .attr("y", d => rectFor(d, "ghost").y)
                 .attr("height", d => rectFor(d, "ghost").height)
-                .attr("fill", ghostColor).attr("opacity", 0.3)
-                .attr("stroke", ghostColor).attr("stroke-dasharray", "3 2").attr("rx", 2)
+                .attr("fill", ghostColor).attr("opacity", 0.34).attr("rx", 2)
                 .attr("width", d => Math.max(0, x(getIndividualValue(d)) - margin.left));
         }
     }
 
-    // Mid price line (only show in buy+sell mode)
+    // Mid price guide: quiet solid colour (no dash pattern).
     if (!isSellOnly && !isBuyOnly) {
+        const midColor = getComputedStyle(document.body).getPropertyValue("--color-chart-mid").trim() || "#9aab9f";
         svg.append("line")
+            .attr("class", "mid-price-line")
             .attr("x1", margin.left)
             .attr("x2", width - margin.right)
             .attr("y1", y(mid))
             .attr("y2", y(mid))
-            .attr("stroke", "currentColor")
-            .attr("stroke-width", 1)
-            .attr("stroke-dasharray", "4 2")
-            .attr("opacity", 0.3);
+            .attr("stroke", midColor)
+            .attr("stroke-width", 1.25)
+            .attr("opacity", 0.55);
     }
 
-    // Theme-aware average entry marker, shown whenever avgBuyPrice is available.
-    // Works in both Volume and Value ($) modes since it's positioned on the price (Y) axis
-    if (avgBuyPrice !== null && Number.isFinite(avgBuyPrice) && avgBuyPrice > 0) {
-        const avgY = y(avgBuyPrice);
-        // Only draw if the average price is within the visible range
-        if (avgY >= margin.top && avgY <= height - margin.bottom) {
-            avgLinesGroup.append("line")
-                .attr("x1", margin.left)
-                .attr("x2", width - margin.right)
-                .attr("y1", avgY)
-                .attr("y2", avgY)
-                .attr("stroke", "var(--color-chart-buy)")
-                .attr("stroke-dasharray", "4 4")
-                .attr("stroke-width", 1)
-                .attr("opacity", 0.9)
-                .attr("class", "avg-entry-line");
-        }
-    }
+    const drawAvgMarker = (price, colorVar, className) => {
+        if (price === null || !Number.isFinite(price) || price <= 0) return;
+        const avgY = y(price);
+        if (avgY < margin.top || avgY > height - margin.bottom) return;
+        const color = getComputedStyle(document.body).getPropertyValue(colorVar).trim();
+        avgLinesGroup.append("line")
+            .attr("class", className)
+            .attr("x1", margin.left)
+            .attr("x2", width - margin.right)
+            .attr("y1", avgY)
+            .attr("y2", avgY)
+            .attr("stroke", color)
+            .attr("stroke-width", 1.75)
+            .attr("opacity", 0.88);
+        avgLinesGroup.append("circle")
+            .attr("class", `${className}-cap`)
+            .attr("cx", margin.left)
+            .attr("cy", avgY)
+            .attr("r", 3.25)
+            .attr("fill", color)
+            .attr("opacity", 0.95);
+    };
 
-    // Theme-aware average exit marker in combined mode.
-    // Works in both Volume and Value ($) modes since it's positioned on the price (Y) axis
-    if (!isSellOnly && !isBuyOnly && avgSellPrice !== null && Number.isFinite(avgSellPrice) && avgSellPrice > 0) {
-        const avgSellY = y(avgSellPrice);
-        // Only draw if the average price is within the visible range
-        if (avgSellY >= margin.top && avgSellY <= height - margin.bottom) {
-            avgLinesGroup.append("line")
-                .attr("x1", margin.left)
-                .attr("x2", width - margin.right)
-                .attr("y1", avgSellY)
-                .attr("y2", avgSellY)
-                .attr("stroke", "var(--color-chart-sell)")
-                .attr("stroke-dasharray", "4 4")
-                .attr("stroke-width", 1)
-                .attr("opacity", 0.9)
-                .attr("class", "avg-sell-line");
-        }
+    // Solid colour averages: buy/sell hue + end caps distinguish them from the mid guide.
+    drawAvgMarker(avgBuyPrice, "--color-chart-buy", "avg-entry-line");
+    if (!isSellOnly && !isBuyOnly) {
+        drawAvgMarker(avgSellPrice, "--color-chart-sell", "avg-sell-line");
     }
 
     // Y-axis (Price) - use actual bar prices so ticks align with bar centers
@@ -354,18 +347,19 @@ function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice 
             const avgSellLine = !d.isBuy && Number.isFinite(d.avg) && d.avg > 0
                 ? `<div>Avg Sell: ${fmtPrice(d.avg)}</div>`
                 : '';
+            const sideClass = d.isBuy ? "tooltip-side-buy" : "tooltip-side-sell";
             const html = `
-                <div class="font-bold ${d.isBuy ? "text-red-400" : "text-green-400"}">
+                <div class="tooltip-title ${sideClass}">
                     ${d.isBuy ? "Buy" : "Sell"} Order #${d.rung}${d.isUnfilled ? " (Unfilled)" : ""}
                 </div>
                 <div>Price: ${fmtPrice(d.price)}</div>
-                <div class="border-t border-gray-600 mt-1 pt-1">
-                    <div class="text-gray-400 text-[10px] mb-1">Individual:</div>
+                <div class="tooltip-section">
+                    <div class="tooltip-section-label">Individual:</div>
                     <div>Vol: ${fmtAmount(d.individualQty)}</div>
                     <div>Val: ${fmtPrice(d.individualVal)}</div>
                 </div>
-                <div class="border-t border-gray-600 mt-1 pt-1">
-                    <div class="text-gray-400 text-[10px] mb-1">${cumulativeLabel}</div>
+                <div class="tooltip-section">
+                    <div class="tooltip-section-label">${cumulativeLabel}</div>
                     <div>${qtyLabel}: ${fmtAmount(d.cumulativeQty)}</div>
                     <div>Val: ${fmtPrice(d.cumulativeVal)}</div>
                     ${avgBuyLine}
@@ -380,7 +374,7 @@ function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice 
             if (left + box.width > window.innerWidth) left = event.pageX - box.width - 15;
             tooltip.style("left", left + "px").style("top", (event.pageY - 40) + "px");
 
-            // Cursor line
+            // Cursor guide: solid side colour instead of a dashed rule.
             svg.selectAll(".cursor-line").remove();
             svg.append("line")
                 .attr("class", "cursor-line")
@@ -389,9 +383,8 @@ function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice 
                 .attr("y1", y(d.price))
                 .attr("y2", y(d.price))
                 .attr("stroke", d.isBuy ? "var(--color-chart-buy)" : "var(--color-chart-sell)")
-                .attr("stroke-width", 1)
-                .attr("stroke-dasharray", "4 4")
-                .attr("opacity", 0.8);
+                .attr("stroke-width", 1.5)
+                .attr("opacity", 0.72);
         })
         .on("mousemove", function(event) {
             const box = tooltip.node().getBoundingClientRect();
@@ -403,7 +396,7 @@ function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice 
             if (showBars) {
                 const barClass = d.isUnfilled ? ".buy-bar-unfilled" : (d.isBuy ? ".buy-bar" : ".sell-bar");
                 const bars = barsGroup.selectAll(barClass).filter(bd => bd.price === d.price);
-                if (d.isUnfilled) bars.attr("opacity", 0.3).attr("stroke-width", 1);
+                if (d.isUnfilled) bars.attr("opacity", 0.34).attr("stroke", "none");
                 else bars.attr("opacity", 0.7).attr("stroke", "none");
             }
             if (showCumulative) {

@@ -197,8 +197,16 @@
 }
 
 .guide-note,.guide-caption {
-    color:var(--color-text-muted);
+    color:var(--color-text-secondary);
     font-size:14px;
+}
+
+.guide-note {
+    padding:10px 12px;
+    border:1px solid var(--color-border);
+    border-left:3px solid var(--color-primary);
+    border-radius:8px;
+    background:color-mix(in srgb,var(--color-card-muted) 70%,transparent);
 }
 
 .guide-chart-grid {
@@ -211,7 +219,8 @@
 .guide-chart-card {
     padding:12px;
     border:1px solid var(--color-border);
-    border-radius:6px;
+    border-radius:8px;
+    background:color-mix(in srgb,var(--color-card-alt) 55%,transparent);
 }
 
 .guide-chart-card header {
@@ -241,15 +250,32 @@
 
 .guide-mode-card {
     border:1px solid var(--color-border);
-    border-radius:6px;
+    border-radius:8px;
     padding:14px;
+    background:var(--color-card);
+}
+
+.guide-mode-card--buy {
+    border-left:3px solid var(--color-chart-buy);
+}
+
+.guide-mode-card--sell {
+    border-left:3px solid var(--color-chart-sell);
+}
+
+.guide-mode-card--both {
+    border-left:3px solid var(--color-primary);
 }
 
 .guide-mode-card h5 {
-    color:var(--color-primary);
+    color:var(--color-text);
     font-weight:700;
     font-size:14px;
 }
+
+.guide-mode-card--buy h5 { color:var(--color-chart-buy); }
+.guide-mode-card--sell h5 { color:var(--color-chart-sell); }
+.guide-mode-card--both h5 { color:var(--color-primary); }
 
 .guide-mode-card p {
     margin-top:8px;

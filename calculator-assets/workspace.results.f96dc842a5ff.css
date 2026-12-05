@@ -53,6 +53,10 @@
     color:var(--color-primary);
 }
 
+.metric.sell-only-content strong {
+    color:var(--color-chart-sell);
+}
+
 .profit-note {
     margin:0;
     color:var(--color-text-muted);
@@ -65,6 +69,7 @@
     flex:1 1 auto;
     min-height:0;
     padding:12px 20px 0;
+    box-shadow:0 1px 0 color-mix(in srgb,var(--color-border) 80%,transparent);
 }
 
 .chart-unit {
@@ -121,17 +126,19 @@
 
 .chart-legend i {
     display:inline-block;
-    width:7px;
-    height:7px;
-    border-radius:2px;
+    width:9px;
+    height:9px;
+    border-radius:3px;
 }
 
 .buy-dot {
     background:var(--color-chart-buy);
+    box-shadow:0 0 0 1px color-mix(in srgb,var(--color-chart-buy) 35%,transparent);
 }
 
 .sell-dot {
     background:var(--color-chart-sell);
+    box-shadow:0 0 0 1px color-mix(in srgb,var(--color-chart-sell) 35%,transparent);
 }
 
 .chart-display-options,.table-options {
@@ -164,6 +171,11 @@ input[type="checkbox"] {
     width:100%;
     min-width:0;
     min-height:160px;
+    background:
+        linear-gradient(180deg, color-mix(in srgb,var(--color-chart-sell-area) 18%,transparent) 0%, transparent 42%),
+        linear-gradient(0deg, color-mix(in srgb,var(--color-chart-buy-area) 18%,transparent) 0%, transparent 42%),
+        var(--color-card);
+    border-radius:8px;
 }
 
 #depth-chart {
@@ -184,6 +196,15 @@ input[type="checkbox"] {
 
 #depth-chart .domain {
     opacity:.35;
+}
+
+#depth-chart .mid-price-line {
+    vector-effect:non-scaling-stroke;
+}
+
+#depth-chart .avg-entry-line,
+#depth-chart .avg-sell-line {
+    vector-effect:non-scaling-stroke;
 }
 
 .chart-footnote {
@@ -391,13 +412,34 @@ tbody tr:last-child:has(td:only-child:empty) {
     pointer-events:none;
     background:var(--color-card);
     border:1px solid var(--color-border-strong);
-    border-radius:6px;
-    padding:12px;
-    box-shadow:0 8px 24px #0002;
+    border-radius:8px;
+    padding:12px 14px;
+    box-shadow:0 10px 28px #0000001f;
     color:var(--color-text);
     font-size:14px;
+    line-height:1.45;
     max-width:260px;
     opacity:0;
+}
+
+.tooltip .tooltip-title {
+    font-weight:700;
+    margin-bottom:4px;
+}
+
+.tooltip .tooltip-side-buy { color:var(--color-chart-buy); }
+.tooltip .tooltip-side-sell { color:var(--color-chart-sell); }
+
+.tooltip .tooltip-section {
+    margin-top:8px;
+    padding-top:8px;
+    border-top:1px solid var(--color-border);
+}
+
+.tooltip .tooltip-section-label {
+    color:var(--color-text-muted);
+    font-size:12px;
+    margin-bottom:4px;
 }
 
 .toast {
@@ -438,7 +480,13 @@ tbody tr:last-child:has(td:only-child:empty) {
     border-color:var(--color-primary-hover);
 }
 .partial-fill-short { display:none; }
-.unfilled-rung td { opacity:.52; }
+.unfilled-rung td {
+    color:var(--color-text-muted);
+    background:color-mix(in srgb,var(--color-chart-ghost) 16%,transparent);
+}
+.unfilled-rung td:first-child {
+    box-shadow:inset 3px 0 0 var(--color-chart-ghost);
+}
 .table-card table { min-width:620px; }
 .table-options { font-size:16px; }
 .table-options .compact-input { font-size:16px; }

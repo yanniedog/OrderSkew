@@ -18,6 +18,8 @@
     --color-chart-sell:#bd8454;
     --color-chart-buy-area:#b7d4c7;
     --color-chart-sell-area:#ead2b6;
+    --color-chart-ghost:#a8c4b6;
+    --color-chart-mid:#9aab9f;
     --color-input-bg:#fff;
     --focus-ring-color:#246b56;
     --font-body:'Manrope',system-ui,sans-serif;
@@ -43,6 +45,8 @@ body.theme-dark {
     --color-chart-sell:#d9ad7e;
     --color-chart-buy-area:#476d59;
     --color-chart-sell-area:#7c6041;
+    --color-chart-ghost:#5a7766;
+    --color-chart-mid:#6a7d70;
     --color-input-bg:#19221d;
     --focus-ring-color:#9ac7ae;
     color-scheme:dark;
@@ -128,6 +132,7 @@ button:active {
     justify-content:space-between;
     gap:20px;
     border-bottom:1px solid var(--color-border);
+    background:linear-gradient(180deg, color-mix(in srgb,var(--color-card) 88%,transparent), transparent);
     position:relative;
     z-index:50;
 }
