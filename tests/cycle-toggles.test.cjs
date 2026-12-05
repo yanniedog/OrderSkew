@@ -96,9 +96,12 @@ test('a quantity the app prefilled follows a changed buy plan, but an edited one
 
 test('brand mark and favicon match buy-side skew (short near first order, longer toward the lowest)', () => {
     const html = fs.readFileSync('index.html', 'utf8');
-    assert.match(html, /brand-symbol[\s\S]*path d="M4 4h5M4 9h9M4 14h13M4 19h16"/);
+    const brandSymbol = html.match(/<span class="brand-symbol">([\s\S]*?)<\/span>/);
+    assert.ok(brandSymbol, 'brand-symbol element missing');
+    const brandSvg = brandSymbol[1];
+    assert.match(brandSvg, /<svg[\s\S]*path d="M4 4h5M4 9h9M4 14h13M4 19h16"/);
+    assert.doesNotMatch(brandSvg, /path d="M4 19h5M4 14h9M4 9h13M4 4h16"/);
     assert.match(html, /rel="icon"[^>]*M8 6h5M8 12h9M8 18h13M8 24h16/);
-    assert.doesNotMatch(html, /brand-symbol[\s\S]*path d="M4 19h5M4 14h9M4 9h13M4 4h16"/);
 });
 
 test('the first order is named consistently and the dial label fits its column', () => {
