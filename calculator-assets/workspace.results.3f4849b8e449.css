@@ -438,7 +438,7 @@ tbody tr:last-child:has(td:only-child:empty) {
 
 .tooltip .tooltip-section-label {
     color:var(--color-text-muted);
-    font-size:12px;
+    font-size:14px;
     margin-bottom:4px;
 }
 

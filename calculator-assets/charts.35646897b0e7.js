@@ -170,6 +170,16 @@ function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice 
         drawCumulativeArea(sellSeries, "sell-cum-area", "--color-chart-sell-area", "sell");
     }
 
+    // Prefer workspace tokens; fall back to legacy -start tokens / hard defaults for styles.css pages.
+    const cssColor = (names, fallback) => {
+        const style = getComputedStyle(document.body);
+        for (const name of names) {
+            const value = style.getPropertyValue(name).trim();
+            if (value) return value;
+        }
+        return fallback;
+    };
+
     // Draw bars if enabled
     if (showBars) {
         const drawBars = (series, className, colorVar, side) => {
@@ -187,9 +197,10 @@ function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice 
         drawBars(buySeries, "buy-bar", "--color-chart-buy-start", "buy");
         drawBars(sellSeries, "sell-bar", "--color-chart-sell-start", "sell");
         if (ghostSeries.length) {
-            const ghostColor = getComputedStyle(document.body).getPropertyValue("--color-chart-ghost").trim()
-                || getComputedStyle(document.body).getPropertyValue("--color-chart-buy").trim()
-                || "#a8c4b6";
+            const ghostColor = cssColor(
+                ["--color-chart-ghost", "--color-chart-buy", "--color-chart-buy-start"],
+                "#a8c4b6"
+            );
             barsGroup.selectAll(".buy-bar-unfilled")
                 .data(ghostSeries).enter().append("rect")
                 .attr("class", "buy-bar-unfilled")
@@ -203,7 +214,7 @@ function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice 
 
     // Mid price guide: quiet solid colour (no dash pattern).
     if (!isSellOnly && !isBuyOnly) {
-        const midColor = getComputedStyle(document.body).getPropertyValue("--color-chart-mid").trim() || "#9aab9f";
+        const midColor = cssColor(["--color-chart-mid", "--color-border-strong", "--color-text-muted"], "#9aab9f");
         svg.append("line")
             .attr("class", "mid-price-line")
             .attr("x1", margin.left)
@@ -214,12 +225,11 @@ function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice 
             .attr("stroke-width", 1.25)
             .attr("opacity", 0.55);
     }
-
-    const drawAvgMarker = (price, colorVar, className) => {
+    const drawAvgMarker = (price, colorNames, fallback, className) => {
         if (price === null || !Number.isFinite(price) || price <= 0) return;
         const avgY = y(price);
         if (avgY < margin.top || avgY > height - margin.bottom) return;
-        const color = getComputedStyle(document.body).getPropertyValue(colorVar).trim();
+        const color = cssColor(colorNames, fallback);
         avgLinesGroup.append("line")
             .attr("class", className)
             .attr("x1", margin.left)
@@ -239,9 +249,9 @@ function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice 
     };
 
     // Solid colour averages: buy/sell hue + end caps distinguish them from the mid guide.
-    drawAvgMarker(avgBuyPrice, "--color-chart-buy", "avg-entry-line");
+    drawAvgMarker(avgBuyPrice, ["--color-chart-buy", "--color-chart-buy-start"], "#599a83", "avg-entry-line");
     if (!isSellOnly && !isBuyOnly) {
-        drawAvgMarker(avgSellPrice, "--color-chart-sell", "avg-sell-line");
+        drawAvgMarker(avgSellPrice, ["--color-chart-sell", "--color-chart-sell-start"], "#bd8454", "avg-sell-line");
     }
 
     // Y-axis (Price) - use actual bar prices so ticks align with bar centers
