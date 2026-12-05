@@ -63,6 +63,10 @@
                 if (!['number', 'string'].includes(typeof config.executedRungs) || !Number.isInteger(filled) || filled < 1 || filled > buyOrders)
                     throw Error('Invalid executedRungs.');
             }
+            // A pinned buy side only exists for a partial fill in Buy and sell mode.
+            const pinnedFill = String(config.executedRungs ?? '').trim();
+            if (filledBuyPlan && !(config.tradingMode === 'buy-sell' && pinnedFill !== '' && Number(Utils.stripCommas(pinnedFill)) < filledBuyPlan.N))
+                throw Error('Invalid filledBuyPlan.');
             if (config.version === 2) Config.validatePlan(config);
             else if (!(Number(Utils.stripCommas(config.startingCapital)) > 0)) throw Error('Invalid startingCapital.');
             const executed = String(config.executedRungs ?? '').trim();

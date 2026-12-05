@@ -78,6 +78,23 @@ test('the snapshot ignores unfinished sell fields and skips non-executable buy l
     assert.equal(bad.State.frozenBuys.feeValue, 1);
 });
 
+test('half-typed or invalid fill counts keep the pinned buys; width-to-fixed keeps the pinned floor', () => {
+    const h = harness({ executedRungs: '4' }, 'buy-sell');
+    const pinned = buys(h.calculate());
+    h.els.skew.value = '90';
+    for (const value of ['0', '12', 'x']) {
+        h.els.executedRungs.value = value;
+        h.calculate();
+        assert.ok(h.State.frozenBuys, `"${value}" keeps the freeze`);
+    }
+    h.els.executedRungs.value = '4';
+    assert.deepEqual(buys(h.calculate()), pinned);
+    h.els.currPrice.value = '105';
+    h.App.fixedBoundsFromRange();
+    assert.equal(Number(h.els.buyFloor.value), 80);
+    assert.equal(Number(h.els.sellCeiling.value), 126);
+});
+
 test('buy-only partial fills stay live for planning', () => {
     const h = harness({ executedRungs: '4' }, 'buy-only');
     const before = buys(h.calculate());
@@ -109,6 +126,9 @@ test('saved plans carry the pinned buy side and reload it', () => {
     assert.deepEqual(buys(r.State.currentPlanData), buys(plan));
     assert.equal(r.State.currentPlanData.sellLadder.length, 3);
     assert.throws(() => Config.parse(JSON.stringify({ ...saved, filledBuyPlan: { ...saved.filledBuyPlan, N: 1 } })), /filledBuyPlan/);
+    for (const change of [{ executedRungs: '' }, { executedRungs: '10' }, { tradingMode: 'buy-only' }]) {
+        assert.throws(() => Config.parse(JSON.stringify({ ...saved, ...change })), /filledBuyPlan/, JSON.stringify(change));
+    }
 });
 
 test('the dial counts Buys filled against the pinned ladder and locks Capital', () => {
