@@ -88,10 +88,15 @@ function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice 
         .domain([paddedMin, paddedMax])
         .range([height - margin.bottom, margin.top]);
 
-    // X scale - account for both individual and cumulative max
+    // X scale - account for both individual and cumulative max.
+    // Partial-fill overlays plot the filled cumulative tip even when the area layer is off.
     const maxIndividual = d3.max(allData, getIndividualValue) || 1;
     const maxCumulative = d3.max(activeData, getCumulativeValue) || 1;
-    const maxValue = Math.max(maxIndividual, showCumulative ? maxCumulative : 0);
+    const partialOverlayActive = !isSellOnly && buySeries.length > 0 && ghostSeries.length > 0;
+    const maxValue = Math.max(
+        maxIndividual,
+        (showCumulative || partialOverlayActive) ? maxCumulative : 0
+    );
 
     const x = d3.scaleLinear()
         .domain([0, maxValue * 1.1])
@@ -252,6 +257,22 @@ function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice 
     drawAvgMarker(avgBuyPrice, ["--color-chart-buy", "--color-chart-buy-start"], "#599a83", "avg-entry-line");
     if (!isSellOnly && !isBuyOnly) {
         drawAvgMarker(avgSellPrice, ["--color-chart-sell", "--color-chart-sell-start"], "#bd8454", "avg-sell-line");
+    }
+
+    // Partial fills: chart-native avg × spent/volume cues (no extra metric cards).
+    const partialFill = window.OrderSkewChartPartialFill;
+    if (partialFill?.draw) {
+        partialFill.draw({
+            svg, margin, width, height, x, y, compact,
+            buySeries,
+            unfilledCount: ghostSeries.length,
+            avgBuyPrice,
+            isValue,
+            isSellOnly,
+            fmtPrice,
+            fmtAmount,
+            cssColor
+        });
     }
 
     // Y-axis (Price) - use actual bar prices so ticks align with bar centers
