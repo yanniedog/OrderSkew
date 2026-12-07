@@ -60,3 +60,10 @@ test('buy-sell partial plans still carry unfilled ghosts for the overlay gate', 
         unfilledCount: plan.unfilledBuyLadder.length
     }), true);
 });
+
+test('partial-fill overlay labels keep ≥14px supporting text (AGENTS.md)', () => {
+    const source = fs.readFileSync(path.join(__dirname, '..', 'charts.partial-fill.js'), 'utf8');
+    assert.match(source, /const size = 14;/);
+    assert.doesNotMatch(source, /compact \? 10 : 11/);
+    assert.doesNotMatch(source, /fontSize:\s*1[0-3]\b/);
+});

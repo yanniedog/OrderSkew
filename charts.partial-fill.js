@@ -88,15 +88,17 @@
     };
 
     const drawLabels = (group, {
-        margin, width, height, compact, color, avgY, cumX, bandTop,
+        margin, width, height, color, avgY, cumX, bandTop,
         avgLabel, spentLabel, volumeLabel, isValue
     }) => {
-        const size = compact ? 10 : 11;
-        const avgAbove = avgY - margin.top > 16;
+        // AGENTS.md: supporting text ≥14px; reflow placement instead of shrinking.
+        const size = 14;
+        const line = 16;
+        const avgAbove = avgY - margin.top > line + 4;
         appendText(group, {
             class: 'partial-fill-label',
             x: margin.left + 6,
-            y: avgAbove ? avgY - 5 : avgY + 12,
+            y: avgAbove ? avgY - 6 : avgY + line,
             fill: color,
             fontSize: size,
             fontWeight: 600
@@ -104,11 +106,11 @@
 
         const primaryTag = isValue ? 'Spent' : 'Vol';
         const primary = isValue ? spentLabel : volumeLabel;
-        const primaryY = bandTop > margin.top + 12 ? bandTop - 6 : bandTop + 12;
-        const primaryAnchor = cumX - margin.left > 72 ? 'end' : 'start';
+        const primaryY = bandTop > margin.top + line + 2 ? bandTop - 6 : bandTop + line;
+        const primaryAnchor = cumX - margin.left > 96 ? 'end' : 'start';
         appendText(group, {
             class: 'partial-fill-label',
-            x: primaryAnchor === 'end' ? cumX - 4 : cumX + 4,
+            x: primaryAnchor === 'end' ? cumX - 6 : cumX + 6,
             y: primaryY,
             'text-anchor': primaryAnchor,
             fill: color,
@@ -117,8 +119,11 @@
         }, `${primaryTag} ${primary}`);
 
         const secondary = isValue ? `Vol ${volumeLabel}` : `Spent ${spentLabel}`;
-        const roomRight = width - margin.right - cumX > 78;
-        const secondaryY = Math.min(height - margin.bottom - 4, avgY + (avgAbove ? 12 : -6));
+        const roomRight = width - margin.right - cumX > 100;
+        // Keep secondary clear of the Avg label (opposite side of the avg span).
+        const secondaryY = avgAbove
+            ? Math.min(height - margin.bottom - 4, avgY + line)
+            : Math.max(margin.top + line, avgY - 6);
         appendText(group, {
             class: 'partial-fill-label partial-fill-label-secondary',
             x: roomRight ? cumX + 8 : cumX - 8,
@@ -132,7 +137,7 @@
 
     const draw = (ctx) => {
         const {
-            svg, margin, width, height, x, y, compact, buySeries, unfilledCount,
+            svg, margin, width, height, x, y, buySeries, unfilledCount,
             avgBuyPrice, isValue, isSellOnly, fmtPrice, fmtAmount, cssColor
         } = ctx;
         if (!isPartialOverlay({
@@ -164,7 +169,7 @@
             margin, height, color, yTop, yBottom, cumX, avgY
         });
         drawLabels(group, {
-            margin, width, height, compact, color, avgY, cumX, bandTop,
+            margin, width, height, color, avgY, cumX, bandTop,
             avgLabel: fmtPrice(avg),
             spentLabel: fmtPrice(metrics.spent),
             volumeLabel: fmtAmount(metrics.quantity),
