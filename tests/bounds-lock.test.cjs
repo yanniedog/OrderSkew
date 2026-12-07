@@ -7,12 +7,14 @@ const names = h => h.picker.children.map(button => button.id.replace('mobile-par
 
 test('the dial lists the most important parameters first and merges the bounds rows into one', () => {
     const h = mobileHarness();
-    assert.deepEqual(names(h), ['amount', 'price', 'basis', 'range', 'high', 'orders', 'skew', 'filled', 'fee', 'spacing', 'feetype']);
+    assert.deepEqual(names(h), ['amount', 'price', 'basis', 'range', 'high', 'orders', 'skew', 'filled', 'fee']);
     assert.equal(labelOf(h, 'price'), 'First order');
     assert.equal(labelOf(h, 'range'), 'Range');
     assert.equal(h.buttons.high.hidden, true);
     assert.equal(h.buttons.bounds, undefined);
     assert.equal(h.buttons.low, undefined);
+    assert.equal(h.buttons.spacing, undefined);
+    assert.equal(h.buttons.feetype, undefined);
 });
 
 test('selecting the range row again switches it between Range and Lowest order without changing the plan', () => {
@@ -30,7 +32,9 @@ test('selecting the range row again switches it between Range and Lowest order w
     assert.equal(h.els.priceRangeMode.value, 'width');
     assert.equal(labelOf(h, 'range'), 'Range');
     h.select('orders');
-    assert.equal(h.buttons.orders.dataset.switchable, 'false');
+    assert.equal(h.buttons.orders.dataset.switchable, 'true');
+    h.select('skew');
+    assert.equal(h.buttons.skew.dataset.switchable, 'false');
 });
 
 test('buy-sell with fixed prices shows Lowest order and Highest order as separate rows', () => {

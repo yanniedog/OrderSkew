@@ -1,8 +1,8 @@
 // Mobile shortcuts use the full form events and validation as the source of truth.
 {
     const field = id => document.getElementById(id);
-    const { BINARY, BINARY_OPTION_IDS, SELECT_PULSE_MS, MAJOR_PULSE_MS, describe, limits, sliderScale, sliderAttributes, fromPosition, expandedBounds,
-        displayValue, pulse, boundsKey, writeValue, boundsLocked, FEE_PERCENT_HARD_MAX } = window.OrderSkewSliderModel;
+    const { NESTED, SELECT_PULSE_MS, MAJOR_PULSE_MS, describe, limits, sliderScale, sliderAttributes, fromPosition, expandedBounds,
+        displayValue, pulse, boundsKey, writeValue, boundsLocked, cycleNested, nestedTitle, FEE_PERCENT_HARD_MAX } = window.OrderSkewSliderModel;
     const { captureDetent, detentAt } = window.OrderSkewSliderDetents;
     const { bind: bindValueEditor } = window.OrderSkewValueEditor;
     const Dial = window.OrderSkewDial;
@@ -74,14 +74,17 @@
         const locked = boundsLocked(selected);
         controls.forEach(control => {
             if (!control.button.hidden && boundsLocked(control)) control.summary.textContent += ' locked';
-            const switchable = control.name === 'range' && !(boundsLocked(control) && control.sourceId === 'buy_floor');
+            const rangeSwitch = control.name === 'range' && !(boundsLocked(control) && control.sourceId === 'buy_floor');
+            const nestedSwitch = Boolean(NESTED[control.name]);
+            const switchable = rangeSwitch || nestedSwitch;
             control.button.dataset.switchable = String(switchable);
-            control.button.title = switchable ? 'Select again to switch between Range and Lowest order' : '';
+            control.button.title = rangeSwitch ? 'Select again to switch between Range and Lowest order'
+                : nestedSwitch ? nestedTitle(control.name) : '';
         });
         slider.disabled = locked;
         ['mobile-step-down', 'mobile-step-up'].forEach(id => { field(id).disabled = locked; });
         field('mobile-slider-panel').dataset.locked = String(locked);
-        field('mobile-value-edit').setAttribute('aria-disabled', String(Boolean(BINARY[selected.name]) || locked));
+        field('mobile-value-edit').setAttribute('aria-disabled', String(locked));
         field('mobile-controls-status').textContent = locked ? `${selected.title} locked by Buys filled`
             : State.currentPlanData ? 'Live' : 'Check inputs';
         field('mobile-controls').classList.toggle('is-invalid', !State.currentPlanData);
@@ -91,15 +94,20 @@
         const model = { picker, slider };
         const sync = () => render(model);
         const stops = model.stops = [];
-        // Selecting the range row again flips it between the percentage range and fixed order prices.
-        const switchBounds = () => {
-            const toFixed = field('price_range_mode').value !== 'floor';
-            if (!toFixed && boundsLocked(model.selected)) return;
-            field(toFixed ? 'price_range_floor' : 'price_range_width')?.click();
-            sync();
+        // Selecting a switchable row again cycles its nested binary setting (bounds, spacing, fee type).
+        const switchNested = () => {
+            if (model.selected.name === 'range') {
+                const toFixed = field('price_range_mode').value !== 'floor';
+                if (!toFixed && boundsLocked(model.selected)) return;
+                field(toFixed ? 'price_range_floor' : 'price_range_width')?.click();
+                sync();
+                return;
+            }
+            if (cycleNested(model.selected.name)) sync();
         };
         const select = (control, center, scrolled, activated) => {
-            if (activated && control === model.selected && control.name === 'range') switchBounds();
+            if (activated && control === model.selected
+                && (control.name === 'range' || NESTED[control.name])) switchNested();
             const changed = model.selected && model.selected !== control;
             stops.forEach(stop => stop());
             model.editor?.cancel();
@@ -117,7 +125,7 @@
         const controls = model.controls = Dial.build(picker, select);
         model.editor = bindValueEditor({
             wrapper: field('mobile-value-edit'), output: field('mobile-control-value'),
-            editable: () => !BINARY[model.selected.name] && !boundsLocked(model.selected),
+            editable: () => !boundsLocked(model.selected),
             current: () => {
                 if (model.selected.name === 'filled') {
                     const currentVal = describe(model.selected);
@@ -147,9 +155,8 @@
         const apply = (value, detent = detentAt(model.selected, model.bounds, value)) => {
             if (boundsLocked(model.selected)) return;
             land(detent);
-            if (!BINARY[model.selected.name] && value === describe(model.selected)) return;
+            if (value === describe(model.selected)) return;
             writeValue(model.selected, value);
-            if (BINARY[model.selected.name]) sync();
         };
         // Pointer drags are captured by nearby detents; keyboard arrows are not, or they would stick in the capture zone.
         slider.addEventListener('input', () => {
@@ -174,7 +181,7 @@
             const fine = limits(model.selected, value);
             const percentFee = model.selected.name === 'fee' && field('fee_type').value !== 'fixed';
             const max = percentFee ? FEE_PERCENT_HARD_MAX
-                : ['orders', 'filled', 'skew', 'fee', ...Object.keys(BINARY)].includes(model.selected.name)
+                : ['orders', 'filled', 'skew', 'fee'].includes(model.selected.name)
                     || ['depth_input', 'buy_floor'].includes(model.selected.sourceId) ? fine.max : Infinity;
             const next = Math.min(max, Math.max(fine.min, value + direction * fine.step));
             if (!Number.isFinite(next) || next === value) return false;

@@ -2,9 +2,18 @@
 // The full-form inputs remain the source of truth; sliders only read and write them.
 {
     const field = id => document.getElementById(id);
-    const BINARY = {
-        spacing: ['absolute', 'relative'],
-        feetype: ['percent', 'fixed'],
+    // Binary A/B modes nest under a parent dial row (re-select the parent to cycle). Not standalone dial rows.
+    const NESTED = {
+        fee: {
+            field: 'fee_type', options: ['percent', 'fixed'],
+            buttons: ['fee_type_percent', 'fee_type_fixed'],
+            title: 'Select again to switch between percent and fixed fees',
+        },
+        orders: {
+            field: 'spacing_mode', options: ['absolute', 'relative'],
+            buttons: ['spacing_mode_absolute', 'spacing_mode_relative'],
+            title: 'Select again to switch between absolute and relative spacing',
+        },
     };
     const MAJOR_DIVISIONS = 10;
     const FEE_PERCENT_START_MAX = 3, FEE_PERCENT_HARD_MAX = 99.99;
@@ -15,10 +24,6 @@
     const LOG_FLOOR_CAPITAL = 0.01, LOG_FLOOR_PRICE = 1e-8;
     const FLOOR_FIELD = 'buy_floor', CEILING_FIELD = 'sell_ceiling', RANGE_FIELD = 'depth_input';
     const PRICE_FIELDS = ['current_price', 'current_price_sell', FLOOR_FIELD, CEILING_FIELD];
-    const BINARY_OPTION_IDS = {
-        spacing: ['spacing_mode_absolute', 'spacing_mode_relative'],
-        feetype: ['fee_type_percent', 'fee_type_fixed'],
-    };
     const validOrderCount = () => {
         const raw = Number(Utils.stripCommas(field('number_of_rungs_input')?.value));
         return Number.isInteger(raw) && raw >= 2 && raw <= 50 ? raw : null;
@@ -51,7 +56,6 @@
         control.button.hidden = (control.name === 'high' && !(fixed && State.tradingMode === 'buy-sell'))
             || (control.name === 'basis' && !sell)
             || (control.name === 'filled' && sell);
-        if (BINARY[control.name]) return field(control.sourceId).value === BINARY[control.name][1] ? 1 : 0;
         if (control.name === 'filled') {
             const raw = field(control.sourceId)?.value.trim() ?? '';
             return raw === '' ? orderCount() : Number(Utils.stripCommas(raw));
@@ -79,7 +83,6 @@
         if (control.name === 'filled') return { min: 1, max: orderCount(), step: 1 };
         if (control.sourceId === RANGE_FIELD) return { min: 0.1, max: 99, step: 0.1 };
         if (control.name === 'skew') return { min: 0, max: 100, step: 1 };
-        if (BINARY[control.name]) return { min: 0, max: 1, step: 1 };
         if (control.name === 'fee') {
             return field('fee_type').value === 'fixed'
                 ? { min: 0, max: Math.max(1000, (value || 0) * 2), step: 0.01 }
@@ -132,7 +135,7 @@
     }
     // Wider scale for a value pinned at a soft end of the slider; null when mid-range or at a true bound.
     function expandedBounds(control, value, bounds) {
-        if (!bounds || !Number.isFinite(value) || BINARY[control.name]) return null;
+        if (!bounds || !Number.isFinite(value)) return null;
         const log = Boolean(bounds.log);
         if (log && !(value > 0)) return null;
         const next = sliderScale(control, value);
@@ -141,6 +144,20 @@
         const atMax = value >= top - tolerance && next.max > bounds.max;
         const atMin = value <= bounds.min + tolerance && next.min < bounds.min;
         return atMax || atMin ? next : null;
+    }
+    function nestedValue(name) {
+        const cfg = NESTED[name];
+        return cfg ? field(cfg.field)?.value : null;
+    }
+    function cycleNested(name) {
+        const cfg = NESTED[name];
+        if (!cfg) return false;
+        const next = nestedValue(name) === cfg.options[0] ? 1 : 0;
+        field(cfg.buttons[next])?.click();
+        return true;
+    }
+    function nestedTitle(name) {
+        return NESTED[name]?.title || '';
     }
     function displayValue(control, value) {
         if (control.name === 'filled') {
@@ -151,7 +168,10 @@
         }
         if (!Number.isFinite(value) || field(control.sourceId).value.trim() === '') return 'Check input';
         const text = Number(value.toPrecision(8)).toLocaleString(undefined, { maximumSignificantDigits: 8 });
-        if (BINARY[control.name]) return value >= 1 ? BINARY[control.name][1] : BINARY[control.name][0];
+        if (control.name === 'orders') {
+            const spacing = nestedValue('orders') === 'relative' ? 'relative' : 'absolute';
+            return `${text} · ${spacing}`;
+        }
         if (control.sourceId === RANGE_FIELD) return `${text}%`;
         if (control.name === 'fee') return field('fee_type').value === 'fixed' ? `$${text}` : `${text}%`;
         const money = ['amount', 'price', 'basis'].includes(control.name) || [FLOOR_FIELD, CEILING_FIELD].includes(control.sourceId);
@@ -170,11 +190,6 @@
     }
     function writeValue(control, value) {
         if (boundsLocked(control)) return;
-        if (BINARY[control.name]) {
-            const button = field(BINARY_OPTION_IDS[control.name][value >= 1 ? 1 : 0]);
-            if (button) button.click();
-            return;
-        }
         const source = field(control.sourceId);
         if (control.name === 'filled') {
             const total = orderCount(), next = Math.round(value);
@@ -186,7 +201,8 @@
         source.dispatchEvent(new Event('input', { bubbles: true }));
     }
     window.OrderSkewSliderModel = {
-        FEE_PERCENT_HARD_MAX, BINARY, BINARY_OPTION_IDS, MAJOR_DIVISIONS, LOG_POSITIONS, SELECT_PULSE_MS, MAJOR_PULSE_MS,
-        describe, limits, sliderScale, boundsLocked, partialFillActive, sliderAttributes, toPosition, fromPosition, expandedBounds, displayValue, pulse, boundsKey, writeValue,
+        FEE_PERCENT_HARD_MAX, NESTED, MAJOR_DIVISIONS, LOG_POSITIONS, SELECT_PULSE_MS, MAJOR_PULSE_MS,
+        describe, limits, sliderScale, boundsLocked, partialFillActive, sliderAttributes, toPosition, fromPosition,
+        expandedBounds, displayValue, pulse, boundsKey, writeValue, cycleNested, nestedTitle, nestedValue,
     };
 }

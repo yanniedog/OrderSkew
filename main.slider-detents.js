@@ -1,8 +1,8 @@
 // Detents: the soft-step points of a slider scale. One set per scale drives both the haptic pulse and the magnetic snap.
 // Log scales (capital, prices) use a 1-2-5 sequence per decade plus both ends; linear scales use ten even divisions
-// snapped to the step grid plus both ends; binary options have none.
+// snapped to the step grid plus both ends.
 {
-    const { BINARY, MAJOR_DIVISIONS, LOG_POSITIONS, toPosition } = window.OrderSkewSliderModel;
+    const { MAJOR_DIVISIONS, LOG_POSITIONS, toPosition } = window.OrderSkewSliderModel;
     const CAPTURE_FRACTION = 0.012;
     const SEQUENCE = [1, 2, 5];
     const clean = value => Number(value.toPrecision(12));
@@ -23,7 +23,7 @@
         return points.map(value => Math.min(top, Math.max(min, value)));
     }
     function detents(control, bounds) {
-        if (!bounds || BINARY[control.name] || !(bounds.max > bounds.min)) return [];
+        if (!bounds || !(bounds.max > bounds.min)) return [];
         const points = bounds.log ? logDetents(bounds) : linearDetents(bounds);
         return [...new Set(points)].sort((a, b) => a - b);
     }

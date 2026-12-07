@@ -80,12 +80,15 @@ test('non-positive entries on a log parameter go through the form validation and
     assert.ok(h.valueScale().min > 0);
 });
 
-test('binary options are not editable', () => {
+test('nested binary parents stay editable for their numeric value', () => {
     const h = mobileHarness();
-    h.select('spacing');
-    assert.equal(h.edit.getAttribute('aria-disabled'), 'true');
+    h.select('orders');
+    assert.equal(h.edit.getAttribute('aria-disabled'), 'false');
     h.openEditor();
-    assert.equal(h.editor.hidden, true);
+    assert.equal(h.editor.hidden, false);
+    h.press(h.editor, 'Escape');
+    h.select('fee');
+    assert.equal(h.edit.getAttribute('aria-disabled'), 'false');
     h.select('amount');
     assert.equal(h.edit.getAttribute('aria-disabled'), 'false');
 });
