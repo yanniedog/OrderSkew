@@ -88,10 +88,15 @@ function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice 
         .domain([paddedMin, paddedMax])
         .range([height - margin.bottom, margin.top]);
 
-    // X scale - account for both individual and cumulative max
+    // X scale - account for both individual and cumulative max.
+    // Partial-fill overlays plot the filled cumulative tip even when the area layer is off.
     const maxIndividual = d3.max(allData, getIndividualValue) || 1;
     const maxCumulative = d3.max(activeData, getCumulativeValue) || 1;
-    const maxValue = Math.max(maxIndividual, showCumulative ? maxCumulative : 0);
+    const partialOverlayActive = !isSellOnly && buySeries.length > 0 && ghostSeries.length > 0;
+    const maxValue = Math.max(
+        maxIndividual,
+        (showCumulative || partialOverlayActive) ? maxCumulative : 0
+    );
 
     const x = d3.scaleLinear()
         .domain([0, maxValue * 1.1])
