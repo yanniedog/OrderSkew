@@ -254,6 +254,22 @@ function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice 
         drawAvgMarker(avgSellPrice, ["--color-chart-sell", "--color-chart-sell-start"], "#bd8454", "avg-sell-line");
     }
 
+    // Partial fills: chart-native avg × spent/volume cues (no extra metric cards).
+    const partialFill = window.OrderSkewChartPartialFill;
+    if (partialFill?.draw) {
+        partialFill.draw({
+            svg, margin, width, height, x, y, compact,
+            buySeries,
+            unfilledCount: ghostSeries.length,
+            avgBuyPrice,
+            isValue,
+            isSellOnly,
+            fmtPrice,
+            fmtAmount,
+            cssColor
+        });
+    }
+
     // Y-axis (Price) - use actual bar prices so ticks align with bar centers
     const allPrices = allData.map(d => d.price).sort((a, b) => a - b);
     // Remove duplicates

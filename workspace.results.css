@@ -203,7 +203,9 @@ input[type="checkbox"] {
 }
 
 #depth-chart .avg-entry-line,
-#depth-chart .avg-sell-line {
+#depth-chart .avg-sell-line,
+#depth-chart .partial-fill-extent,
+#depth-chart .partial-fill-avg-span {
     vector-effect:non-scaling-stroke;
 }
 
