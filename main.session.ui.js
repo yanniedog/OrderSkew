@@ -137,12 +137,14 @@ document.addEventListener('DOMContentLoaded', () => {
         tracker.markSaved(signature());
         notify('Plan reset');
     };
-    field('reset-plan-btn').addEventListener('click', event => {
+    const onResetClick = event => {
         const message = event.isTrusted && (tracker.needsSaveBeforeChange(signature()) || tracker.hasUnsavedChanges(signature()))
             ? RESET_MESSAGE : null;
         if (message) askToSave(message, resetPlan, 'Save before resetting?');
         else resetPlan();
-    });
+    };
+    // Toolbar Reset is the primary control; the more-options item shares the same save-first path.
+    ['reset-plan-btn', 'reset-plan-menu-btn'].forEach(id => field(id).addEventListener('click', onResetClick));
 
     window.addEventListener('orderskew:copied', () => tracker.expose(signature()));
     window.addEventListener('orderskew:loaded', event => {
