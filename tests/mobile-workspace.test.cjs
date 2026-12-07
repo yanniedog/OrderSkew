@@ -136,10 +136,16 @@ test('the mode cycle button label meets the minimum font size', () => {
     assert.match(css, /\.cycle-button \{/);
 });
 
-test('the more-options menu offers a reset that asks to save unsaved plans first', () => {
+test('Reset is a labeled header action and still asks to save unsaved plans first', () => {
     const html = fs.readFileSync('index.html', 'utf8');
-    assert.match(html, /<div id="actions-menu-dropdown"[\s\S]*id="reset-plan-btn"[\s\S]*<\/div>/);
+    assert.match(html, /<nav class="header-actions"[^>]*>[\s\S]*id="reset-plan-btn"[\s\S]*<\/nav>/);
+    assert.match(html, /id="reset-plan-btn"[^>]*>[\s\S]*<span>Reset<\/span>/);
+    assert.match(html, /<div id="actions-menu-dropdown"[\s\S]*id="reset-plan-menu-btn"[\s\S]*<\/div>/);
+    const css = fs.readFileSync('workspace.responsive.css', 'utf8');
+    assert.match(css, /#open-plan-btn span,\s*#quick-save-config-btn span \{ display:none; \}/);
+    assert.doesNotMatch(css, /#reset-plan-btn span \{ display:none; \}/);
     const js = fs.readFileSync('main.session.ui.js', 'utf8');
+    assert.match(js, /\['reset-plan-btn', 'reset-plan-menu-btn'\]\.forEach/);
     assert.match(js, /askToSave\(message, resetPlan, 'Save before resetting\?'\)/);
     assert.match(js, /App\.applyConfig\(defaults\)/);
 });
