@@ -247,32 +247,34 @@ test('fixed bounds can recover through the slider after a large reference-price 
     assert.ok(h.State.currentPlanData);
 });
 
-test('binary plan modes and cost basis are reachable from the mobile dial', () => {
+test('nested binary settings live on Orders and Fee instead of standalone dial rows', () => {
     const h = mobileHarness();
     assert.equal(h.buttons.bounds, undefined, 'bounds is no longer a dial row');
-    assert.ok(h.buttons.spacing && h.buttons.feetype && h.buttons.basis);
+    assert.equal(h.buttons.spacing, undefined, 'spacing nests under Orders');
+    assert.equal(h.buttons.feetype, undefined, 'fee type nests under Fee');
+    assert.ok(h.buttons.basis);
     assert.equal(h.buttons.basis.hidden, true); // cost basis only matters for sell-only
-    [['spacing', 'spacingMode', 'relative', 'absolute'],
-        ['feetype', 'feeType', 'fixed', 'percent']].forEach(([name, key, on, off]) => {
-        h.select(name);
-        assert.equal(h.slider.max, 1);
-        assert.equal(h.slider.value, '0');
-        h.slide(1);
-        assert.equal(h.els[key].value, on, `${name} switches ${key}`);
-        h.slide(0);
-        assert.equal(h.els[key].value, off, `${name} restores ${key}`);
-    });
-});
 
-test('binary step buttons stop at their bounds and do not alter other groups', () => {
-    const h = mobileHarness();
-    h.select('feetype');
-    h.click(1);
+    h.select('orders');
+    assert.equal(h.buttons.orders.dataset.switchable, 'true');
+    assert.equal(h.els.spacingMode.value, 'absolute');
+    assert.match(h.ids['mobile-control-value'].textContent, /· absolute$/);
+    h.select('orders');
+    assert.equal(h.els.spacingMode.value, 'relative');
+    assert.match(h.ids['mobile-control-value'].textContent, /· relative$/);
+    h.select('orders');
+    assert.equal(h.els.spacingMode.value, 'absolute');
+
+    h.select('fee');
+    assert.equal(h.buttons.fee.dataset.switchable, 'true');
+    assert.equal(h.els.feeType.value, 'percent');
+    assert.equal(h.ids['mobile-control-value'].textContent, '0.1%');
+    h.select('fee');
     assert.equal(h.els.feeType.value, 'fixed');
+    assert.equal(h.ids['mobile-control-value'].textContent, '$0.1');
+    h.select('fee');
+    assert.equal(h.els.feeType.value, 'percent');
     assert.equal(h.els.priceRangeMode.value, 'width');
-    h.click(1);
-    assert.equal(h.els.feeType.value, 'fixed');
-    assert.equal(h.timers.size, 0);
 });
 
 test('cost basis allows zero', () => {

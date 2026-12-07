@@ -1,12 +1,12 @@
 // The vertical parameter dial: a snap-scrolling list of plan parameters, each row showing its live value.
 // It only selects which parameter the horizontal slider edits; the model and form stay the source of truth.
 {
-    // Most important first. The range row is one slider that switches between the percentage range and the lowest
-    // (selling only: highest) order; Highest order is its own row only when buying and selling at fixed prices.
+    // Most important first. Binary A/B modes nest under their parents (Orders↔spacing, Fee↔fee type, Range↔bounds).
+    // Highest order is its own row only when buying and selling at fixed prices.
     const PARAMETERS = [['amount', 'Capital', 'starting_capital'], ['price', 'First order', 'current_price'],
         ['basis', 'Cost basis', 'existing_avg_price'], ['range', 'Range', 'depth_input'], ['high', 'Highest order', 'sell_ceiling'],
         ['orders', 'Orders', 'number_of_rungs_input'], ['skew', 'Skew', 'skew_value'], ['filled', 'Buys filled', 'executed_rungs_input'],
-        ['fee', 'Fee', 'fee_value'], ['spacing', 'Spacing', 'spacing_mode'], ['feetype', 'Fee type', 'fee_type']];
+        ['fee', 'Fee', 'fee_value']];
     const PAGE_ROWS = 3, PROGRAMMATIC_SCROLL_MS = 450;
     const TOUCHED_KEY = () => `${typeof CONSTANTS === 'undefined' ? 'orderskew_' : CONSTANTS.STORAGE_PREFIX}dial_touched`;
     const visibleRows = controls => controls.filter(control => !control.button.hidden);
@@ -53,7 +53,6 @@
         controls.forEach(control => {
             control.label.textContent = control.title;
             if (!control.button.hidden) control.summary.textContent = displayValue(control, describe(control));
-            control.button.dataset.switchable = String(control.name === 'range');
         });
     }
     function bind({ picker, controls, select, current }) {

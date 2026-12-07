@@ -68,10 +68,12 @@ test('true parameter bounds stay pinned on release', () => {
     h.slide(Number(h.slider.min));
     release(h);
     assert.equal(Number(h.slider.min), 0);
-    h.select('spacing');
-    h.slide(1);
+    h.select('orders');
+    const ordersBefore = scale(h);
+    h.select('orders');
     release(h);
-    assert.deepEqual(scale(h), { min: 0, max: 1, step: 1 });
+    assert.equal(h.els.spacingMode.value, 'relative');
+    assert.deepEqual(scale(h), ordersBefore);
 });
 
 test('zero quantity stays pinned at its hard minimum', () => {
