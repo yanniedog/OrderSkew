@@ -2,17 +2,15 @@
 // The full-form inputs remain the source of truth; sliders only read and write them.
 {
     const field = id => document.getElementById(id);
-    // Binary A/B modes nest under a parent dial row (re-select the parent to cycle). Not standalone dial rows.
+    // Modes nest under a parent dial row (re-select the parent to cycle). Not standalone dial rows.
     const NESTED = {
         fee: {
             field: 'fee_type', options: ['percent', 'fixed'],
-            buttons: ['fee_type_percent', 'fee_type_fixed'],
             title: 'Select again to switch between percent and fixed fees',
         },
         orders: {
-            field: 'spacing_mode', options: ['absolute', 'relative'],
-            buttons: ['spacing_mode_absolute', 'spacing_mode_relative'],
-            title: 'Select again to switch between absolute and relative spacing',
+            field: 'spacing_mode', options: ['absolute', 'relative', 'fibonacci'],
+            title: 'Select again to cycle through absolute, relative and Fibonacci spacing',
         },
     };
     const MAJOR_DIVISIONS = 10;
@@ -152,8 +150,8 @@
     function cycleNested(name) {
         const cfg = NESTED[name];
         if (!cfg) return false;
-        const next = nestedValue(name) === cfg.options[0] ? 1 : 0;
-        field(cfg.buttons[next])?.click();
+        const next = (cfg.options.indexOf(nestedValue(name)) + 1) % cfg.options.length;
+        field(`${cfg.field}_${cfg.options[next]}`)?.click();
         return true;
     }
     function nestedTitle(name) {
@@ -169,8 +167,8 @@
         if (!Number.isFinite(value) || field(control.sourceId).value.trim() === '') return 'Check input';
         const text = Number(value.toPrecision(8)).toLocaleString(undefined, { maximumSignificantDigits: 8 });
         if (control.name === 'orders') {
-            const spacing = nestedValue('orders') === 'relative' ? 'relative' : 'absolute';
-            return `${text} · ${spacing}`;
+            const spacing = nestedValue('orders') || 'absolute';
+            return `${text} · ${spacing === 'fibonacci' ? 'Fibonacci' : spacing}`;
         }
         if (control.sourceId === RANGE_FIELD) return `${text}%`;
         if (control.name === 'fee') return field('fee_type').value === 'fixed' ? `$${text}` : `${text}%`;

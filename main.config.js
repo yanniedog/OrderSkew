@@ -9,7 +9,7 @@
     };
     const choices = { tradingMode: ['buy-only', 'sell-only', 'buy-sell'],
         feeType: ['percent', 'fixed'], feeSettlement: ['netted', 'external'],
-        spacingMode: ['absolute', 'relative'], priceRangeMode: ['width', 'floor'] };
+        spacingMode: ['absolute', 'relative', 'fibonacci'], priceRangeMode: ['width', 'floor'] };
     const MAX_ASSET_LENGTH = 40;
     const pad = (n, width = 2) => String(n).padStart(width, '0');
     const Config = {

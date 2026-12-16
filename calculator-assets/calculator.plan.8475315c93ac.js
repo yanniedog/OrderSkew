@@ -1,10 +1,31 @@
 // Pure ladder accounting. Disclosure controls never change calculation settings.
 (function () {
     const sum = (rows, key) => rows.reduce((total, row) => total + row[key], 0);
-    const prices = (start, end, count, spacing) => Array.from({ length: count }, (_, i) => {
-        const fraction = count > 1 ? i / (count - 1) : 0;
+    // Tenths of a percent keep equal gaps tied even after midpoint subdivisions.
+    const fibonacciLevels = count => {
+        const levels = [0];
+        if (count >= 6) levels.push(236);
+        if (count >= 4) levels.push(382);
+        if (count % 2 === 1 || count >= 7) levels.push(500);
+        if (count >= 4) levels.push(618);
+        if (count >= 6) levels.push(786);
+        levels.push(1000);
+        while (levels.length < count) {
+            let widest = 1;
+            for (let i = 2; i < levels.length; i++) {
+                if (levels[i] - levels[i - 1] > levels[widest] - levels[widest - 1]) widest = i;
+            }
+            levels.splice(widest, 0, (levels[widest - 1] + levels[widest]) / 2);
+        }
+        return levels.map(level => level / 1000);
+    };
+
+    const prices = (start, end, count, spacing, levels) => Array.from({ length: count }, (_, i) => {
+        if (levels && i === count - 1) return end;
+        const fraction = levels ? levels[i] : count > 1 ? i / (count - 1) : 0;
         return spacing === 'relative' ? start * Math.pow(end / start, fraction) : start + (end - start) * fraction;
     });
+
     const feeFor = (value, settings) => settings.feeType === 'percent'
         ? value * settings.feeValue / 100 : (value > 0 ? settings.feeValue : 0);
 
@@ -53,8 +74,9 @@
         const sellOnly = tradingMode === 'sell-only';
         const buyOnly = tradingMode === 'buy-only';
         const weights = Calculator.integrateSkewWeights(N, S);
-        const buyPrices = prices(currentPrice, buyPriceEnd, N, spacingMode);
-        const targetAvg = Calculator.computeTargetAvgBuy({ skewValue: S, currentPrice, buyPriceEnd, spacingMode });
+        const levels = spacingMode === 'fibonacci' ? fibonacciLevels(N) : null;
+        const buyPrices = prices(currentPrice, buyPriceEnd, N, spacingMode, levels);
+        const targetAvg = Calculator.computeTargetAvgBuy({ skewValue: S, currentPrice, buyPriceEnd, spacingMode, buyPrices });
         const buyWeights = S === 0 ? weights : Calculator.adjustWeightsToTargetAvg(weights, buyPrices, targetAvg);
         const plannedBuyLadder = sellOnly ? [] : buildBuys(settings, buyWeights, buyPrices);
         const executedCount = sellOnly ? 0
@@ -69,7 +91,7 @@
         const quantities = sellOnly || isPartialBuy ? weights.map(w => quantity * (w / weightTotal)) : buyLadder.map(r => r.assetSize);
         const costPerUnit = cost === null ? null : cost / quantity;
         const sellLadder = buyOnly ? [] : buildSells(settings, quantities,
-            prices(currentPrice, sellPriceEnd, N, spacingMode), costPerUnit);
+            prices(currentPrice, sellPriceEnd, N, spacingMode, levels), costPerUnit);
         const sellFees = sum(sellLadder, 'fee');
         const netProfit = buyOnly || cost === null ? null : sum(sellLadder, 'capital') - sellFees - cost;
         const summary = {

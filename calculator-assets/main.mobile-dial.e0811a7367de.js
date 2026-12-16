@@ -1,7 +1,7 @@
 // The vertical parameter dial: a snap-scrolling list of plan parameters, each row showing its live value.
 // It only selects which parameter the horizontal slider edits; the model and form stay the source of truth.
 {
-    // Most important first. Binary A/B modes nest under their parents (Orders↔spacing, Fee↔fee type, Range↔bounds).
+    // Most important first. Modes nest under their parents (Orders↔spacing, Fee↔fee type, Range↔bounds).
     // Highest order is its own row only when buying and selling at fixed prices.
     const PARAMETERS = [['amount', 'Capital', 'starting_capital'], ['price', 'First order', 'current_price'],
         ['basis', 'Cost basis', 'existing_avg_price'], ['range', 'Range', 'depth_input'], ['high', 'Highest order', 'sell_ceiling'],

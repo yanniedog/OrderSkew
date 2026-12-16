@@ -99,18 +99,14 @@
             }
 
             // Spacing Mode Toggle Buttons
-            const spacingModeAbsolute = document.getElementById('spacing_mode_absolute');
-            const spacingModeRelative = document.getElementById('spacing_mode_relative');
-            const updateSpacingModeUI = (value) => {
-                if (spacingModeAbsolute) spacingModeAbsolute.classList.toggle('active', value === 'absolute');
-                if (spacingModeRelative) spacingModeRelative.classList.toggle('active', value === 'relative');
-            };
-            if (spacingModeAbsolute) spacingModeAbsolute.addEventListener('click', () => {
-                if (els.spacingMode) { els.spacingMode.value = 'absolute'; els.spacingMode.dispatchEvent(new Event('change')); }
+            const spacingButtons = document.querySelectorAll('.spacing-mode-btn');
+            const updateSpacingModeUI = value => spacingButtons.forEach(button => {
+                button.classList.toggle('active', button.dataset.value === value);
             });
-            if (spacingModeRelative) spacingModeRelative.addEventListener('click', () => {
-                if (els.spacingMode) { els.spacingMode.value = 'relative'; els.spacingMode.dispatchEvent(new Event('change')); }
-            });
+            spacingButtons.forEach(button => button.addEventListener('click', () => {
+                els.spacingMode.value = button.dataset.value;
+                els.spacingMode.dispatchEvent(new Event('change'));
+            }));
             updateSpacingModeUI(els.spacingMode?.value || 'absolute');
 
             // Range Type Toggle Buttons

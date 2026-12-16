@@ -77,7 +77,7 @@ function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice 
     const totalBars = allData.length;
     const barPadding = 0.15;
     const barHeight = Math.min(chartHeight / (totalBars + 1), 25);
-    const effectiveBarHeight = barHeight * (1 - barPadding);
+    const uniquePrices = [...new Set(prices)].sort((a, b) => a - b);
 
     // Build price scale
     const priceExtent = yMax - yMin || 1;
@@ -105,7 +105,8 @@ function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice 
     // Buy and sell both start at the first-order price; split that band so colours stay adjacent.
     const layout = window.OrderSkewChartLayout;
     const colliding = layout.sharedPrices(buySeries, sellSeries);
-    const rectFor = (d, side) => layout.barRect(y(d.price), effectiveBarHeight, side, colliding.has(d.price));
+    const heights = layout.bandHeights(uniquePrices, y, barHeight, barPadding);
+    const rectFor = (d, side) => layout.barRect(y(d.price), heights.get(d.price), side, colliding.has(d.price));
 
     // Mid price label
     const midLabel = document.getElementById("mid-price-label");
@@ -276,10 +277,6 @@ function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice 
     }
 
     // Y-axis (Price) - use actual bar prices so ticks align with bar centers
-    const allPrices = allData.map(d => d.price).sort((a, b) => a - b);
-    // Remove duplicates
-    const uniquePrices = [...new Set(allPrices)];
-    
     // Label as many bar prices as fit without overlapping, always keeping the lowest and highest.
     const minTickGap = 22;
     const tickValues = [];

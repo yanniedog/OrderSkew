@@ -104,6 +104,7 @@ input[type="range"]:focus-visible { outline:2px solid var(--color-primary); outl
 .settings-tab[aria-selected="true"] { background:var(--color-card); color:var(--color-primary); box-shadow:0 1px 4px #0001; }
 .settings-panel { min-width:0; }
 .panel-heading { display:flex; flex-direction:column; gap:4px; margin-bottom:20px; }
+#fib-hint { margin-top:8px; }
 .panel-caption { margin:0; font-size:14px; color:var(--color-text-muted); }
 .panel-body > .field:first-child { margin-top:0; }
 .view-settings { position:relative; }

@@ -94,7 +94,7 @@
         const model = { picker, slider };
         const sync = () => render(model);
         const stops = model.stops = [];
-        // Selecting a switchable row again cycles its nested binary setting (bounds, spacing, fee type).
+        // Selecting a switchable row again cycles its nested setting (bounds, spacing, fee type).
         const switchNested = () => {
             if (model.selected.name === 'range') {
                 const toFixed = field('price_range_mode').value !== 'floor';
