@@ -13,8 +13,10 @@
         require(Number.isFinite(currentPrice) && currentPrice > 0, sellOnly ? 'current_price_sell' : 'current_price',
             'First order price must be a positive number.');
         require(Number.isInteger(N) && N >= 2 && N <= CONSTANTS.MAX_ORDERS, 'number_of_rungs_input', `Enter 2 to ${CONSTANTS.MAX_ORDERS} whole orders.`);
+        const frozen = !sellOnly && !buyOnly && settings.frozenBuys ? settings.frozenBuys : null;
+        const buyOrders = frozen ? frozen.N : N;
         if (!sellOnly && executedBuyRungs !== null) {
-            require(Number.isInteger(executedBuyRungs) && executedBuyRungs >= 1 && (!Number.isInteger(N) || executedBuyRungs <= N),
+            require(Number.isInteger(executedBuyRungs) && executedBuyRungs >= 1 && (!Number.isInteger(buyOrders) || executedBuyRungs <= buyOrders),
                 'executed_rungs_input', 'Buys filled must be a whole number from 1 to Orders per side.');
         }
         require(Number.isFinite(S) && S >= 0 && S <= 100, 'skew_value', 'Capital Skew must be from 0 to 100.');
@@ -25,7 +27,7 @@
         if (rangeMode === 'fibonacci') {
             require(CONSTANTS.FIB_DEPTHS.includes(depth), 'fib_level', 'Choose a Fibonacci level.');
         } else if (rangeMode === 'floor') {
-            if (!sellOnly) require(Number.isFinite(bounds.buyPriceEnd) && bounds.buyPriceEnd > 0 && bounds.buyPriceEnd < currentPrice,
+            if (!sellOnly && !frozen) require(Number.isFinite(bounds.buyPriceEnd) && bounds.buyPriceEnd > 0 && bounds.buyPriceEnd < currentPrice,
                 'buy_floor', 'Lowest order must be positive and below the first order.');
             if (!buyOnly) require(Number.isFinite(bounds.sellPriceEnd) && bounds.sellPriceEnd > currentPrice,
                 'sell_ceiling', 'Highest order must be above the first order.');
@@ -66,12 +68,18 @@
                     priceRangeMode: els.priceRangeMode?.value, skewMode: els.skewMode?.value || 'standard',
                     depth: number(els.priceRangeMode?.value === 'fibonacci' ? els.fibLevel : els.depthInput || els.depth),
                     feeType: els.feeType?.value, feeValue: number(els.feeValue),
-                    feeSettlement: els.feeSettlement?.value, spacingMode: els.spacingMode?.value
+                    feeSettlement: els.feeSettlement?.value, spacingMode: els.spacingMode?.value,
+                    frozenBuys: State.tradingMode === 'buy-sell' && State.frozenBuys ? State.frozenBuys : null
                 };
             },
-            resolvePriceBounds: (currentPrice, depth) => els.priceRangeMode?.value === 'floor'
-                ? { buyPriceEnd: number(els.buyFloor), sellPriceEnd: number(els.sellCeiling) }
-                : { buyPriceEnd: currentPrice * (1 - depth / 100), sellPriceEnd: currentPrice * (1 + depth / 100) },
+            resolvePriceBounds: (currentPrice, depth) => {
+                const fixed = els.priceRangeMode?.value === 'floor';
+                const pinned = State.tradingMode === 'buy-sell' && State.frozenBuys;
+                return {
+                    buyPriceEnd: pinned ? pinned.buyPriceEnd : fixed ? number(els.buyFloor) : currentPrice * (1 - depth / 100),
+                    sellPriceEnd: fixed ? number(els.sellCeiling) : currentPrice * (1 + depth / 100)
+                };
+            },
             getRequiredInputState: settings => Calculator.validateSettings(settings, els.priceRangeMode?.value,
                 App.resolvePriceBounds(settings.currentPrice, settings.depth)),
             getStrategySignature: () => JSON.stringify({ ...App.resolvePlanSettings(),

@@ -96,21 +96,40 @@
         });
     };
 
+    // The settings that shape the buy ladder. Once buys are partly filled in Buy and sell mode these are frozen,
+    // so later edits (skew, first order, orders, capital, fees) only reshape the sell ladder.
+    const BUY_SIDE_KEYS = ['C', 'currentPrice', 'N', 'S', 'spacingMode', 'buyPriceEnd', 'feeType', 'feeValue', 'feeSettlement', 'skewMode'];
+    Calculator.buySideSettings = settings => ({
+        ...Object.fromEntries(BUY_SIDE_KEYS.map(key => [key, settings[key]])),
+        ...(settings.priceRangeMode === 'fibonacci' ? { priceRangeMode: 'fibonacci', depth: settings.depth } : {})
+    });
+
+    const distribution = ({ N, S, skewMode, spacingMode, priceRangeMode, depth }) => ({
+        weights: skewMode === 'fibonacci' ? fibonacciWeights(N, S) : Calculator.integrateSkewWeights(N, S),
+        levels: spacingMode !== 'fibonacci' ? null : priceRangeMode === 'fibonacci'
+            ? retracements(N, depth) : fibonacciLevels(N)
+    });
+    const planBuys = (buy, { weights, levels }) => {
+        const { currentPrice, buyPriceEnd, N, spacingMode, S } = buy;
+        const buyPrices = prices(currentPrice, buyPriceEnd, N, spacingMode, levels);
+        const buyWeights = buy.skewMode === 'fibonacci' || S === 0 ? weights : Calculator.adjustWeightsToTargetAvg(weights, buyPrices,
+            Calculator.computeTargetAvgBuy({ skewValue: S, currentPrice, buyPriceEnd, spacingMode, buyPrices }));
+        return buildBuys(buy, buyWeights, buyPrices);
+    };
+
     Calculator.createPlan = (settings) => {
-        const { C, currentPrice, N, S, spacingMode, buyPriceEnd, sellPriceEnd, tradingMode, executedBuyRungs } = settings;
+        const { currentPrice, N, spacingMode, sellPriceEnd, tradingMode, executedBuyRungs, frozenBuys } = settings;
+        const C = settings.C;
         const sellOnly = tradingMode === 'sell-only';
         const buyOnly = tradingMode === 'buy-only';
         const fibSkew = settings.skewMode === 'fibonacci';
-        const weights = fibSkew ? fibonacciWeights(N, S) : Calculator.integrateSkewWeights(N, S);
-        const levels = spacingMode !== 'fibonacci' ? null : settings.priceRangeMode === 'fibonacci'
-            ? retracements(N, settings.depth) : fibonacciLevels(N);
-        const buyPrices = prices(currentPrice, buyPriceEnd, N, spacingMode, levels);
-        const buyWeights = fibSkew || S === 0 ? weights : Calculator.adjustWeightsToTargetAvg(weights, buyPrices,
-            Calculator.computeTargetAvgBuy({ skewValue: S, currentPrice, buyPriceEnd, spacingMode, buyPrices }));
-        const plannedBuyLadder = sellOnly ? [] : buildBuys(settings, buyWeights, buyPrices);
-        const executedCount = sellOnly ? 0
-            : (Number.isInteger(executedBuyRungs) && executedBuyRungs >= 1 && executedBuyRungs < N ? executedBuyRungs : N);
-        const isPartialBuy = !sellOnly && executedCount < N;
+        const { weights, levels } = distribution(settings);
+        const buy = frozenBuys || settings;
+        const plannedBuyLadder = sellOnly ? [] : planBuys(buy, frozenBuys ? distribution(buy) : { weights, levels });
+        const plannedCount = plannedBuyLadder.length;
+        const executedCount = sellOnly ? 0 : (Number.isInteger(executedBuyRungs) && executedBuyRungs >= 1
+            && executedBuyRungs < plannedCount ? executedBuyRungs : plannedCount);
+        const isPartialBuy = !sellOnly && executedCount < plannedCount;
         const buyLadder = isPartialBuy ? plannedBuyLadder.slice(0, executedCount) : plannedBuyLadder;
         const unfilledBuyLadder = isPartialBuy ? plannedBuyLadder.slice(executedCount) : [];
         const quantity = sellOnly ? C : sum(buyLadder, 'assetSize');
@@ -128,12 +147,12 @@
             avgBuy: sellOnly ? settings.existingAvgPrice : sum(buyLadder, 'netCapital') / quantity,
             avgSell: buyOnly ? null : sum(sellLadder, 'netRevenue') / quantity,
             totalFees: sum(buyLadder, 'fee') + sellFees, totalQuantity: quantity,
-            rangeLow: isPartialBuy ? buyLadder.at(-1).price : buyPriceEnd, rangeHigh: sellPriceEnd,
+            rangeLow: isPartialBuy ? buyLadder.at(-1).price : settings.buyPriceEnd, rangeHigh: sellPriceEnd,
             buyTotalValue: sum(buyLadder, 'capital'), buyTotalVolume: sum(buyLadder, 'assetSize'),
             plannedBuyValue: sellOnly ? 0 : sum(plannedBuyLadder, 'capital'),
             sellTotalValue: sum(sellLadder, 'capital'), sellTotalVolume: sum(sellLadder, 'assetSize')
         };
         return { buyLadder, unfilledBuyLadder, sellLadder, isPartialBuy,
-            executedBuyCount: buyLadder.length, plannedBuyCount: sellOnly ? 0 : N, summary };
+            executedBuyCount: buyLadder.length, plannedBuyCount: plannedCount, summary };
     };
 })();

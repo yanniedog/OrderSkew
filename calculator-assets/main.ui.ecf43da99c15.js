@@ -177,6 +177,7 @@
 
             App.setFieldValidationState([...new Set([...missingIds, ...invalidIds])]);
             App.syncPartialFillAction?.(null);
+            window.hideDepthTooltip?.();
             const chartSummaryOverlay = document.getElementById('chart-summary-overlay');
             if (chartSummaryOverlay) chartSummaryOverlay.classList.add('hidden');
 
