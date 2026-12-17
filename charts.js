@@ -53,7 +53,9 @@ function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice 
     const buySeries = isSellOnly ? [] : (buys || []).slice().sort((a, b) => b.price - a.price);
     const ghostSeries = isSellOnly ? [] : (unfilledBuys || []).slice().sort((a, b) => b.price - a.price);
     const sellSeries = isBuyOnly ? [] : (sells || []).slice().sort((a, b) => a.price - b.price);
-    computeCumulatives([...buySeries, ...ghostSeries], 'netCapital');
+    const allBuys = [...buySeries, ...ghostSeries];
+    computeCumulatives(allBuys, 'netCapital');
+    const fmtBuyValue = Utils.buyValueFormatter(allBuys, 'individualVal', true);
     computeCumulatives(sellSeries, 'netRevenue');
 
     // Value accessors
@@ -385,7 +387,7 @@ function drawDepthChart(selector, buys, sells, avgBuyPrice = null, avgSellPrice 
                 <div class="tooltip-section">
                     <div class="tooltip-section-label">Individual:</div>
                     <div>Vol: ${fmtAmount(d.individualQty)}</div>
-                    <div>Val: ${fmtPrice(d.individualVal)}</div>
+                    <div>Val: ${d.isBuy ? fmtBuyValue(d.individualVal) : fmtPrice(d.individualVal)}</div>
                 </div>
                 <div class="tooltip-section">
                     <div class="tooltip-section-label">${cumulativeLabel}</div>

@@ -56,7 +56,8 @@
         position:fixed; left:16px; right:16px; top:auto; bottom:24px; width:auto; max-width:none;
     }
 }
-@media(max-width:440px) {
+/* Full labels need about 535px including the page gutters. Leave room for font differences. */
+@media(max-width:580px) {
     .workspace-header { min-height:52px; gap:8px; }
     .wordmark { font-size:20px; gap:6px; }
     .brand-symbol { width:24px; }
@@ -72,22 +73,29 @@
     .icon-button { width:44px; }
     .menu-anchor { position:static; }
     .workspace-menu { right:0; max-width:calc(100vw - 32px); }
+}
+@media(max-width:440px) {
     #config-column { padding:12px; }
     .settings-tab { padding-inline:0; }
     .capital-fields { grid-template-columns:1fr 1fr; gap:16px 12px; }
     .pane-toolbar { gap:8px; }
     .view-switch button { min-width:0; padding-inline:10px; }
 }
-@media(max-width:360px) {
-    .workspace { padding-inline:12px; }
-    .wordmark { font-size:18px; }
+@media(max-width:420px) {
     .header-actions { gap:4px; }
-    #open-plan-btn,
-    #quick-save-config-btn,
-    .icon-button { width:40px; min-width:40px; }
-    /* Drop the Reset icon before the label so the overflow menu still fits. */
+    .wordmark { font-size:18px; }
     #reset-plan-btn svg { display:none; }
     #reset-plan-btn { padding-inline:8px; }
+}
+@media(max-width:380px) {
+    .wordmark .brand-symbol { display:none; }
+}
+@media(max-width:340px) {
+    .wordmark .brand-symbol { display:grid; }
+    .wordmark .brand-name { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+}
+@media(max-width:360px) {
+    .workspace { padding-inline:12px; }
     .chart-toolbar .cycle-button { padding-inline:8px; gap:6px; }
     .chart-legend { gap:10px; }
 }

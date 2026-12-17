@@ -144,6 +144,11 @@ test('Reset is a labeled header action and still asks to save unsaved plans firs
     const css = fs.readFileSync('workspace.responsive.css', 'utf8');
     assert.match(css, /#open-plan-btn span,\s*#quick-save-config-btn span \{ display:none; \}/);
     assert.doesNotMatch(css, /#reset-plan-btn span \{ display:none; \}/);
+    // At 441px the full toolbar needs 92px more than its available space.
+    const compact = css.match(/@media\(max-width:580px\) \{([\s\S]*?)\n\}/)[1];
+    assert.match(compact, /#quick-save-config-btn span \{ display:none; \}/);
+    assert.match(compact, /#quick-save-config-btn \{ min-width:44px; \}/);
+    assert.match(compact, /\.icon-button \{ width:44px; \}/);
     const js = fs.readFileSync('main.session.ui.js', 'utf8');
     assert.match(js, /\['reset-plan-btn', 'reset-plan-menu-btn'\]\.forEach/);
     assert.match(js, /askToSave\(message, resetPlan, 'Save before resetting\?'\)/);

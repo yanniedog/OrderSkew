@@ -90,6 +90,9 @@
                 && out.S >= 0 && out.S <= 100 && out.buyPriceEnd > 0 && out.buyPriceEnd < out.currentPrice
                 && out.feeValue >= 0 && (out.feeType !== 'percent' || out.feeValue < 100)
                 && ['feeType', 'feeSettlement', 'spacingMode'].every(key => choices[key].includes(out[key]));
+            // Before strict skew, frozen orders were saved without an allocation version.
+            out.skewVersion = plan.skewVersion === undefined ? 1 : plan.skewVersion;
+            if (![1, 2].includes(out.skewVersion)) throw Error('Invalid filledBuyPlan.');
             out.skewMode = plan.skewMode === undefined ? 'standard' : plan.skewMode;
             if (!valid || !['standard', 'fibonacci'].includes(out.skewMode)) throw Error('Invalid filledBuyPlan.');
             if (plan.priceRangeMode !== undefined || plan.depth !== undefined) {
