@@ -25,7 +25,7 @@
     .partial-fill-btn { padding:0 10px; }
     /* The same six cells in every mode, in fixed rows, so the chart below never changes size. */
     .metrics-grid {
-        grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(2,38px);
+        grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(2,34px);
         gap:1px; background:var(--color-border); overflow:hidden;
     }
     .metric { display:flex; flex-direction:column; justify-content:center; padding:0 8px; background:var(--color-card); }
@@ -37,7 +37,7 @@
     .metric-short { display:block; }
     .metric>p { line-height:1.15; white-space:nowrap; }
     .metric strong { font-size:16px; letter-spacing:-.8px; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .chart-card { padding:4px 12px 0; }
+    .chart-card { padding:2px 12px 0; }
     .chart-toolbar, .chart-legend { flex-wrap:nowrap; }
     .chart-footnote {
         position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0;
@@ -63,8 +63,12 @@
     .brand-symbol svg { width:24px; }
     .header-actions { gap:6px; }
     .toolbar-button { padding-inline:10px; }
-    #open-plan-btn span { display:none; }
-    #open-plan-btn { min-width:44px; }
+    #open-plan-btn span,
+    #quick-save-config-btn span { display:none; }
+    #open-plan-btn,
+    #quick-save-config-btn { min-width:44px; }
+    /* Keep Reset labeled on narrow screens so the destructive control stays findable. */
+    #reset-plan-btn { padding-inline:10px; gap:6px; }
     .icon-button { width:44px; }
     .menu-anchor { position:static; }
     .workspace-menu { right:0; max-width:calc(100vw - 32px); }
@@ -77,6 +81,13 @@
 @media(max-width:360px) {
     .workspace { padding-inline:12px; }
     .wordmark { font-size:18px; }
+    .header-actions { gap:4px; }
+    #open-plan-btn,
+    #quick-save-config-btn,
+    .icon-button { width:40px; min-width:40px; }
+    /* Drop the Reset icon before the label so the overflow menu still fits. */
+    #reset-plan-btn svg { display:none; }
+    #reset-plan-btn { padding-inline:8px; }
     .chart-toolbar .cycle-button { padding-inline:8px; gap:6px; }
     .chart-legend { gap:10px; }
 }

@@ -59,7 +59,6 @@
             // Skew Sync
             if (els.skew) {
                 els.skew.addEventListener('input', () => {
-                    if (els.skewLabel) els.skewLabel.textContent = Utils.getSkewLabel(parseInt(els.skew.value));
                     App.debouncedCalc();
                 });
             }
@@ -99,35 +98,44 @@
             }
 
             // Spacing Mode Toggle Buttons
-            const spacingModeAbsolute = document.getElementById('spacing_mode_absolute');
-            const spacingModeRelative = document.getElementById('spacing_mode_relative');
-            const updateSpacingModeUI = (value) => {
-                if (spacingModeAbsolute) spacingModeAbsolute.classList.toggle('active', value === 'absolute');
-                if (spacingModeRelative) spacingModeRelative.classList.toggle('active', value === 'relative');
-            };
-            if (spacingModeAbsolute) spacingModeAbsolute.addEventListener('click', () => {
-                if (els.spacingMode) { els.spacingMode.value = 'absolute'; els.spacingMode.dispatchEvent(new Event('change')); }
+            let previousSpacing = null;
+            const spacingButtons = document.querySelectorAll('.spacing-mode-btn');
+            const updateSpacingModeUI = value => spacingButtons.forEach(button => {
+                button.classList.toggle('active', button.dataset.value === value);
             });
-            if (spacingModeRelative) spacingModeRelative.addEventListener('click', () => {
-                if (els.spacingMode) { els.spacingMode.value = 'relative'; els.spacingMode.dispatchEvent(new Event('change')); }
-            });
+            spacingButtons.forEach(button => button.addEventListener('click', () => {
+                previousSpacing = null;
+                els.spacingMode.value = button.dataset.value;
+                els.spacingMode.dispatchEvent(new Event('change'));
+            }));
             updateSpacingModeUI(els.spacingMode?.value || 'absolute');
 
             // Range Type Toggle Buttons
-            const priceRangeWidth = document.getElementById('price_range_width');
-            const priceRangeFloor = document.getElementById('price_range_floor');
-            const updateRangeTypeUI = (value) => {
-                if (priceRangeWidth) priceRangeWidth.classList.toggle('active', value === 'width');
-                if (priceRangeFloor) priceRangeFloor.classList.toggle('active', value === 'floor');
-            };
-            if (priceRangeWidth) priceRangeWidth.addEventListener('click', () => {
-                if (els.priceRangeMode) { els.priceRangeMode.value = 'width'; els.priceRangeMode.dispatchEvent(new Event('change')); }
+            const rangeButtons = document.querySelectorAll('.range-type-btn');
+            const updateRangeTypeUI = value => rangeButtons.forEach(button => {
+                button.classList.toggle('active', button.dataset.value === value);
             });
-            if (priceRangeFloor) priceRangeFloor.addEventListener('click', () => {
-                if (els.priceRangeMode?.value !== 'floor') App.fixedBoundsFromRange?.();
-                if (els.priceRangeMode) { els.priceRangeMode.value = 'floor'; els.priceRangeMode.dispatchEvent(new Event('change')); }
-            });
-            updateRangeTypeUI(els.priceRangeMode?.value || 'floor');
+            CONSTANTS.FIB_DEPTHS.forEach(depth => els.fibLevel.add(new Option(depth + '%', depth)));
+            els.fibLevel.value = '61.8';
+            els.fibLevel.addEventListener('input', () => App.calculatePlan());
+            els.skewMode.addEventListener('change', () => App.calculatePlan());
+            rangeButtons.forEach(button => button.addEventListener('click', () => {
+                const next = button.dataset.value, current = els.priceRangeMode.value;
+                if (current === next) return;
+                if (next === 'floor') App.fixedBoundsFromRange?.();
+                if (next === 'fibonacci') {
+                    previousSpacing = els.spacingMode.value;
+                    els.spacingMode.value = 'fibonacci';
+                } else if (current === 'fibonacci' && previousSpacing) {
+                    els.spacingMode.value = previousSpacing;
+                    previousSpacing = null;
+                }
+                updateSpacingModeUI(els.spacingMode.value);
+                els.priceRangeMode.value = next;
+                els.priceRangeMode.dispatchEvent(new Event('change'));
+            }));
+            window.addEventListener('orderskew:loaded', () => { previousSpacing = null; });
+            updateRangeTypeUI(els.priceRangeMode.value);
 
             // Selects
             [els.priceRangeMode, els.feeSettlement, els.spacingMode].forEach(el => {

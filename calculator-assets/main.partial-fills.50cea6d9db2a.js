@@ -7,7 +7,7 @@
         let autoBasis = null, lastValidOrders = null;
         const clampOnOrderCountChange = () => {
             const rawN = Number(Utils.stripCommas((els.rungsInput || els.rungs)?.value));
-            if (!Number.isInteger(rawN) || rawN < 2 || rawN > 50) return;
+            if (!Number.isInteger(rawN) || rawN < 2 || rawN > CONSTANTS.MAX_ORDERS) return;
             if (lastValidOrders !== null && rawN !== lastValidOrders && els.executedRungs?.value.trim() && !State.frozenBuys) {
                 const filled = Number(Utils.stripCommas(els.executedRungs.value));
                 if (Number.isInteger(filled) && filled >= rawN) els.executedRungs.value = '';
@@ -29,7 +29,8 @@
         };
         const startingPrice = () => Number(Utils.stripCommas(els.currPrice?.value));
         const rangeDepth = () => {
-            const raw = Number(Utils.stripCommas(els.depthInput?.value));
+            const source = els.priceRangeMode?.value === 'fibonacci' ? els.fibLevel : els.depthInput;
+            const raw = Number(Utils.stripCommas(source?.value));
             return Number.isFinite(raw) && raw >= 0.1 && raw <= 99 ? raw : 20;
         };
         // Turns the percentage range into the same two prices, so switching to fixed prices never changes the plan.
@@ -52,10 +53,16 @@
                     input.readOnly = on;
                     if (on) input.title = text; else input.removeAttribute?.('title');
                 });
-            const widthButton = typeof document !== 'undefined' ? document.getElementById?.('price_range_width') : null;
-            if (widthButton) widthButton.disabled = locked && els.priceRangeMode?.value === 'floor';
+            if (els.fibLevel) els.fibLevel.disabled = locked;
+            if (typeof document === 'undefined') return;
+            for (const mode of ['width', 'floor', 'fibonacci']) {
+                const button = document.getElementById?.('price_range_' + mode);
+                const current = els.priceRangeMode?.value;
+                if (button) button.disabled = locked && mode !== current && !(current === 'width' && mode === 'floor');
+            }
         };
         const anchorBoundsForPartialSell = () => {
+            if (els.priceRangeMode?.value === 'fibonacci') return;
             const price = startingPrice(), depth = rangeDepth();
             if (!(Number.isFinite(price) && price > 0)) return;
             if (els.priceRangeMode?.value !== 'floor') {

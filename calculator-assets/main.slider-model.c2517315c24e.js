@@ -2,9 +2,20 @@
 // The full-form inputs remain the source of truth; sliders only read and write them.
 {
     const field = id => document.getElementById(id);
-    const BINARY = {
-        spacing: ['absolute', 'relative'],
-        feetype: ['percent', 'fixed'],
+    // Modes nest under a parent dial row (re-select the parent to cycle). Not standalone dial rows.
+    const NESTED = {
+        skew: {
+            field: 'skew_mode', options: ['standard', 'fibonacci'],
+            title: 'Select again to switch between standard and Fibonacci skew',
+        },
+        fee: {
+            field: 'fee_type', options: ['percent', 'fixed'],
+            title: 'Select again to switch between percent and fixed fees',
+        },
+        orders: {
+            field: 'spacing_mode', options: ['absolute', 'relative', 'fibonacci'],
+            title: 'Select again to cycle through absolute, relative and Fibonacci spacing',
+        },
     };
     const MAJOR_DIVISIONS = 10;
     const FEE_PERCENT_START_MAX = 3, FEE_PERCENT_HARD_MAX = 99.99;
@@ -15,13 +26,9 @@
     const LOG_FLOOR_CAPITAL = 0.01, LOG_FLOOR_PRICE = 1e-8;
     const FLOOR_FIELD = 'buy_floor', CEILING_FIELD = 'sell_ceiling', RANGE_FIELD = 'depth_input';
     const PRICE_FIELDS = ['current_price', 'current_price_sell', FLOOR_FIELD, CEILING_FIELD];
-    const BINARY_OPTION_IDS = {
-        spacing: ['spacing_mode_absolute', 'spacing_mode_relative'],
-        feetype: ['fee_type_percent', 'fee_type_fixed'],
-    };
     const validOrderCount = () => {
         const raw = Number(Utils.stripCommas(field('number_of_rungs_input')?.value));
-        return Number.isInteger(raw) && raw >= 2 && raw <= 50 ? raw : null;
+        return Number.isInteger(raw) && raw >= 2 && raw <= CONSTANTS.MAX_ORDERS ? raw : null;
     };
     // Buys filled counts against the pinned buy ladder once it is frozen, since Orders then only sets the sell side.
     const frozenBuyOrders = () => (State.tradingMode === 'buy-sell' && State.frozenBuys ? State.frozenBuys.N : null);
@@ -37,9 +44,12 @@
     // The range dial row is one slider: a percentage range, or the lowest (or, selling only, highest) order price.
     function boundsLocked(control) {
         if (frozenBuyOrders() !== null && control.sourceId === 'starting_capital') return true;
-        return partialFillActive() && [RANGE_FIELD, FLOOR_FIELD].includes(control.sourceId);
+        return partialFillActive() && [RANGE_FIELD, FLOOR_FIELD, 'fib_level'].includes(control.sourceId);
     }
     function rangeSource(sell, fixed) {
+        if (field('price_range_mode').value === 'fibonacci') {
+            return { sourceId: 'fib_level', title: sell ? 'Fib rise' : 'Fib drop' };
+        }
         if (!fixed) return { sourceId: RANGE_FIELD, title: 'Range' };
         return sell ? { sourceId: CEILING_FIELD, title: 'Highest order' } : { sourceId: FLOOR_FIELD, title: 'Lowest order' };
     }
@@ -55,7 +65,7 @@
         control.button.hidden = (control.name === 'high' && !(fixed && State.tradingMode === 'buy-sell'))
             || (control.name === 'basis' && !sell)
             || (control.name === 'filled' && sell);
-        if (BINARY[control.name]) return field(control.sourceId).value === BINARY[control.name][1] ? 1 : 0;
+        if (control.sourceId === 'fib_level') return CONSTANTS.FIB_DEPTHS.indexOf(Number(field('fib_level').value));
         if (control.name === 'filled') {
             const raw = field(control.sourceId)?.value.trim() ?? '';
             return raw === '' ? buyOrderCount() : Number(Utils.stripCommas(raw));
@@ -79,11 +89,11 @@
         return Math.min(FEE_PERCENT_HARD_MAX, Number((value * 2).toPrecision(12)));
     }
     function limits(control, value) {
-        if (control.name === 'orders') return { min: 2, max: 50, step: 1 };
+        if (control.sourceId === 'fib_level') return { min: 0, max: CONSTANTS.FIB_DEPTHS.length - 1, step: 1 };
+        if (control.name === 'orders') return { min: 2, max: Math.max(50, validOrderCount() || 0), step: 1 };
         if (control.name === 'filled') return { min: 1, max: buyOrderCount(), step: 1 };
         if (control.sourceId === RANGE_FIELD) return { min: 0.1, max: 99, step: 0.1 };
         if (control.name === 'skew') return { min: 0, max: 100, step: 1 };
-        if (BINARY[control.name]) return { min: 0, max: 1, step: 1 };
         if (control.name === 'fee') {
             return field('fee_type').value === 'fixed'
                 ? { min: 0, max: Math.max(1000, (value || 0) * 2), step: 0.01 }
@@ -136,7 +146,7 @@
     }
     // Wider scale for a value pinned at a soft end of the slider; null when mid-range or at a true bound.
     function expandedBounds(control, value, bounds) {
-        if (!bounds || !Number.isFinite(value) || BINARY[control.name]) return null;
+        if (!bounds || !Number.isFinite(value)) return null;
         const log = Boolean(bounds.log);
         if (log && !(value > 0)) return null;
         const next = sliderScale(control, value);
@@ -145,6 +155,24 @@
         const atMax = value >= top - tolerance && next.max > bounds.max;
         const atMin = value <= bounds.min + tolerance && next.min < bounds.min;
         return atMax || atMin ? next : null;
+    }
+    function nestedValue(name) {
+        const cfg = NESTED[name];
+        return cfg ? field(cfg.field)?.value : null;
+    }
+    function cycleNested(name) {
+        const cfg = NESTED[name];
+        if (!cfg) return false;
+        const next = (cfg.options.indexOf(nestedValue(name)) + 1) % cfg.options.length;
+        if (name === 'skew') {
+            const source = field(cfg.field);
+            source.value = cfg.options[next];
+            source.dispatchEvent(new Event('change', { bubbles: true }));
+        } else field(`${cfg.field}_${cfg.options[next]}`)?.click();
+        return true;
+    }
+    function nestedTitle(name) {
+        return NESTED[name]?.title || '';
     }
     function displayValue(control, value) {
         if (control.name === 'filled') {
@@ -155,7 +183,12 @@
         }
         if (!Number.isFinite(value) || field(control.sourceId).value.trim() === '') return 'Check input';
         const text = Number(value.toPrecision(8)).toLocaleString(undefined, { maximumSignificantDigits: 8 });
-        if (BINARY[control.name]) return value >= 1 ? BINARY[control.name][1] : BINARY[control.name][0];
+        if (control.name === 'orders') {
+            const spacing = nestedValue('orders') || 'absolute';
+            return `${text} · ${spacing === 'fibonacci' ? (value >= 100 ? 'Fib' : 'Fibonacci') : spacing}`;
+        }
+        if (control.sourceId === 'fib_level') return `${CONSTANTS.FIB_DEPTHS[value]}%`;
+        if (control.name === 'skew' && nestedValue('skew') === 'fibonacci') return `${text} · Fib`;
         if (control.sourceId === RANGE_FIELD) return `${text}%`;
         if (control.name === 'fee') return field('fee_type').value === 'fixed' ? `$${text}` : `${text}%`;
         const money = ['amount', 'price', 'basis'].includes(control.name) || [FLOOR_FIELD, CEILING_FIELD].includes(control.sourceId);
@@ -170,15 +203,10 @@
         const references = usesReference ? ['current_price', 'current_price_sell']
             .map(id => Number(Utils.stripCommas(field(id).value))).join(':')
             : control.name === 'filled' ? String(buyOrderCount()) : '';
-        return `${control.sourceId}:${State.tradingMode}:${field('price_range_mode').value}:${field('fee_type').value}:${field('spacing_mode').value}:${references}`;
+        return `${control.sourceId}:${State.tradingMode}:${field('price_range_mode').value}:${field('fee_type').value}:${field('spacing_mode').value}:${nestedValue('skew')}:${references}`;
     }
     function writeValue(control, value) {
         if (boundsLocked(control)) return;
-        if (BINARY[control.name]) {
-            const button = field(BINARY_OPTION_IDS[control.name][value >= 1 ? 1 : 0]);
-            if (button) button.click();
-            return;
-        }
         const source = field(control.sourceId);
         if (control.name === 'filled') {
             const total = buyOrderCount(), next = Math.round(value);
@@ -186,11 +214,12 @@
             source.dispatchEvent(new Event('input', { bubbles: true }));
             return;
         }
-        source.value = String(Number(value.toPrecision(12)));
+        source.value = control.sourceId === 'fib_level' ? String(CONSTANTS.FIB_DEPTHS[value]) : String(Number(value.toPrecision(12)));
         source.dispatchEvent(new Event('input', { bubbles: true }));
     }
     window.OrderSkewSliderModel = {
-        FEE_PERCENT_HARD_MAX, BINARY, BINARY_OPTION_IDS, MAJOR_DIVISIONS, LOG_POSITIONS, SELECT_PULSE_MS, MAJOR_PULSE_MS,
-        describe, limits, sliderScale, boundsLocked, partialFillActive, sliderAttributes, toPosition, fromPosition, expandedBounds, displayValue, pulse, boundsKey, writeValue,
+        FEE_PERCENT_HARD_MAX, NESTED, MAJOR_DIVISIONS, LOG_POSITIONS, SELECT_PULSE_MS, MAJOR_PULSE_MS,
+        describe, limits, sliderScale, boundsLocked, partialFillActive, sliderAttributes, toPosition, fromPosition,
+        expandedBounds, displayValue, pulse, boundsKey, writeValue, cycleNested, nestedTitle, nestedValue,
     };
 }

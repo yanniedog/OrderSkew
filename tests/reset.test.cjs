@@ -61,11 +61,13 @@ function setup() {
     const byId = id => document.getElementById(id);
     return { sandbox, els, App, calls, byId, State: sandbox.State,
         edit() {
+            els.spacingMode.value = 'fibonacci';
             els.startCap.value = '90,000'; els.rungsInput.value = '22'; byId('plan-asset').value = 'BTC';
             sandbox.State.tradingMode = 'buy-sell'; sandbox.State.sellOnlyHighestExecuted = 3;
         },
-        clickReset(trusted = true) { byId('reset-plan-btn').fire('click', trusted); },
+        clickReset(trusted = true, id = 'reset-plan-btn') { byId(id).fire('click', trusted); },
         assertDefaults() {
+            assert.equal(els.spacingMode.value, 'absolute');
             assert.equal(els.startCap.value, '50,000');
             assert.equal(els.rungsInput.value, '10');
             assert.equal(byId('plan-asset').value, '');
@@ -136,4 +138,15 @@ test('a plan with copied but unsaved values prompts even when settings match the
     assert.equal(t.byId('unsaved-dialog').open, true);
     t.byId('unsaved-continue').fire('click');
     assert.deepEqual(t.calls.setView, ['chart']);
+});
+
+test('the more-options Reset entry uses the same save-first guard as the toolbar button', () => {
+    const t = setup();
+    t.edit();
+    t.clickReset(true, 'reset-plan-menu-btn');
+    assert.equal(t.byId('unsaved-dialog').open, true);
+    assert.equal(t.byId('unsaved-dialog-title').textContent, 'Save before resetting?');
+    assert.equal(t.els.startCap.value, '90,000');
+    t.byId('unsaved-continue').fire('click');
+    t.assertDefaults();
 });

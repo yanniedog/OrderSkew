@@ -21,7 +21,7 @@ function wireSources(h, Element) {
     const ids = {};
     const fields = { startCap: 'starting_capital', currPrice: 'current_price', currPriceSell: 'current_price_sell',
         existQty: 'existing_quantity', rungsInput: 'number_of_rungs_input', executedRungs: 'executed_rungs_input', depthInput: 'depth_input',
-        skew: 'skew_value', priceRangeMode: 'price_range_mode', buyFloor: 'buy_floor', sellCeiling: 'sell_ceiling',
+        skew: 'skew_value', skewMode: 'skew_mode', fibLevel: 'fib_level', priceRangeMode: 'price_range_mode', buyFloor: 'buy_floor', sellCeiling: 'sell_ceiling',
         feeValue: 'fee_value', feeType: 'fee_type',
         existAvg: 'existing_avg_price', spacingMode: 'spacing_mode' };
     Object.entries(fields).forEach(([key, id]) => {
@@ -32,6 +32,7 @@ function wireSources(h, Element) {
         if (key === 'feeType') source.value = 'percent';
         ids[id] = source;
         h.els[key] = source;
+        source.addEventListener('change', () => h.App.calculatePlan());
         source.addEventListener('input', () => h.App.calculatePlan());
     });
     return ids;
@@ -67,12 +68,15 @@ function mobileHarness() {
     }
     const ids = wireSources(h, Element);
     const options = { price_range_width: ['priceRangeMode', 'width'], price_range_floor: ['priceRangeMode', 'floor'],
+        price_range_fibonacci: ['priceRangeMode', 'fibonacci'],
         spacing_mode_absolute: ['spacingMode', 'absolute'], spacing_mode_relative: ['spacingMode', 'relative'],
+        spacing_mode_fibonacci: ['spacingMode', 'fibonacci'],
         fee_type_percent: ['feeType', 'percent'], fee_type_fixed: ['feeType', 'fixed'] };
     Object.entries(options).forEach(([id, [key, value]]) => {
         ids[id] = new Element();
         ids[id].addEventListener('click', () => {
             if (id === 'price_range_floor' && h.els.priceRangeMode.value !== 'floor') h.App.fixedBoundsFromRange?.();
+            if (id === 'price_range_fibonacci') h.els.spacingMode.value = 'fibonacci';
             h.els[key].value = value;
             h.App.calculatePlan();
         });

@@ -1,8 +1,8 @@
 // Mobile shortcuts use the full form events and validation as the source of truth.
 {
     const field = id => document.getElementById(id);
-    const { BINARY, BINARY_OPTION_IDS, SELECT_PULSE_MS, MAJOR_PULSE_MS, describe, limits, sliderScale, sliderAttributes, fromPosition, expandedBounds,
-        displayValue, pulse, boundsKey, writeValue, boundsLocked, FEE_PERCENT_HARD_MAX } = window.OrderSkewSliderModel;
+    const { NESTED, SELECT_PULSE_MS, MAJOR_PULSE_MS, describe, limits, sliderScale, sliderAttributes, fromPosition, expandedBounds,
+        displayValue, pulse, boundsKey, writeValue, boundsLocked, cycleNested, nestedTitle, FEE_PERCENT_HARD_MAX } = window.OrderSkewSliderModel;
     const { captureDetent, detentAt } = window.OrderSkewSliderDetents;
     const { bind: bindValueEditor } = window.OrderSkewValueEditor;
     const Dial = window.OrderSkewDial;
@@ -38,6 +38,15 @@
         document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
         return stop;
     }
+    function readout(selected, value) {
+        const label = displayValue(selected, value);
+        if (selected.sourceId !== 'fib_level') return label;
+        const { currentPrice, depth, tradingMode } = App.resolvePlanSettings();
+        if (!(currentPrice > 0)) return label;
+        const bounds = App.resolvePriceBounds(currentPrice, depth);
+        const end = tradingMode === 'sell-only' ? bounds.sellPriceEnd : bounds.buyPriceEnd;
+        return label + ' · ' + Utils.fmtCurrDisplay(end);
+    }
     function render(model) {
         const { controls, picker, slider } = model;
         controls.forEach(control => describe(control));
@@ -67,21 +76,25 @@
         slider.setAttribute('data-value-min', String(model.bounds.min));
         slider.setAttribute('data-value-max', String(model.bounds.max));
         slider.setAttribute('aria-label', selected.title);
-        slider.setAttribute('aria-valuetext', displayValue(selected, value));
+        const label = readout(selected, value);
+        slider.setAttribute('aria-valuetext', label);
         slider.setAttribute('aria-invalid', field(selected.sourceId).getAttribute('aria-invalid') || 'false');
         field('mobile-slider-panel').setAttribute('aria-labelledby', selected.button.id);
-        field('mobile-control-value').textContent = displayValue(selected, value);
+        field('mobile-control-value').textContent = label;
         const locked = boundsLocked(selected);
         controls.forEach(control => {
             if (!control.button.hidden && boundsLocked(control)) control.summary.textContent += ' locked';
-            const switchable = control.name === 'range' && !(boundsLocked(control) && control.sourceId === 'buy_floor');
+            const rangeSwitch = control.name === 'range' && !(boundsLocked(control) && control.sourceId !== 'depth_input');
+            const nestedSwitch = Boolean(NESTED[control.name]);
+            const switchable = rangeSwitch || nestedSwitch;
             control.button.dataset.switchable = String(switchable);
-            control.button.title = switchable ? 'Select again to switch between Range and Lowest order' : '';
+            control.button.title = rangeSwitch ? 'Select again to cycle through percentage, fixed prices and Fibonacci range'
+                : nestedSwitch ? nestedTitle(control.name) : '';
         });
         slider.disabled = locked;
         ['mobile-step-down', 'mobile-step-up'].forEach(id => { field(id).disabled = locked; });
         field('mobile-slider-panel').dataset.locked = String(locked);
-        field('mobile-value-edit').setAttribute('aria-disabled', String(Boolean(BINARY[selected.name]) || locked));
+        field('mobile-value-edit').setAttribute('aria-disabled', String(locked));
         field('mobile-controls-status').textContent = locked ? `${selected.title} locked by Buys filled`
             : State.currentPlanData ? 'Live' : 'Check inputs';
         field('mobile-controls').classList.toggle('is-invalid', !State.currentPlanData);
@@ -91,15 +104,21 @@
         const model = { picker, slider };
         const sync = () => render(model);
         const stops = model.stops = [];
-        // Selecting the range row again flips it between the percentage range and fixed order prices.
-        const switchBounds = () => {
-            const toFixed = field('price_range_mode').value !== 'floor';
-            if (!toFixed && boundsLocked(model.selected)) return;
-            field(toFixed ? 'price_range_floor' : 'price_range_width')?.click();
-            sync();
+        // Selecting a switchable row again cycles its nested setting (bounds, spacing, fee type).
+        const switchNested = () => {
+            if (model.selected.name === 'range') {
+                const current = field('price_range_mode').value;
+                if (current !== 'width' && boundsLocked(model.selected)) return;
+                const next = { width: 'floor', floor: 'fibonacci', fibonacci: 'width' }[current];
+                field('price_range_' + next)?.click();
+                sync();
+                return;
+            }
+            if (cycleNested(model.selected.name)) sync();
         };
         const select = (control, center, scrolled, activated) => {
-            if (activated && control === model.selected && control.name === 'range') switchBounds();
+            if (activated && control === model.selected
+                && (control.name === 'range' || NESTED[control.name])) switchNested();
             const changed = model.selected && model.selected !== control;
             stops.forEach(stop => stop());
             model.editor?.cancel();
@@ -117,7 +136,7 @@
         const controls = model.controls = Dial.build(picker, select);
         model.editor = bindValueEditor({
             wrapper: field('mobile-value-edit'), output: field('mobile-control-value'),
-            editable: () => !BINARY[model.selected.name] && !boundsLocked(model.selected),
+            editable: () => !boundsLocked(model.selected),
             current: () => {
                 if (model.selected.name === 'filled') {
                     const currentVal = describe(model.selected);
@@ -129,6 +148,14 @@
             start: () => stops.forEach(stop => stop()),
             commit: value => {
                 model.landed = null;
+                if (model.selected.sourceId === 'fib_level') {
+                    value = CONSTANTS.FIB_DEPTHS.indexOf(value);
+                    if (value < 0) {
+                        sync();
+                        field('mobile-controls-status').textContent = 'Choose a level on the slider';
+                        return;
+                    }
+                }
                 if (value !== describe(model.selected)) writeValue(model.selected, value);
                 sync();
             },
@@ -147,9 +174,8 @@
         const apply = (value, detent = detentAt(model.selected, model.bounds, value)) => {
             if (boundsLocked(model.selected)) return;
             land(detent);
-            if (!BINARY[model.selected.name] && value === describe(model.selected)) return;
+            if (value === describe(model.selected)) return;
             writeValue(model.selected, value);
-            if (BINARY[model.selected.name]) sync();
         };
         // Pointer drags are captured by nearby detents; keyboard arrows are not, or they would stick in the capture zone.
         slider.addEventListener('input', () => {
@@ -173,9 +199,9 @@
             const value = describe(model.selected);
             const fine = limits(model.selected, value);
             const percentFee = model.selected.name === 'fee' && field('fee_type').value !== 'fixed';
-            const max = percentFee ? FEE_PERCENT_HARD_MAX
-                : ['orders', 'filled', 'skew', 'fee', ...Object.keys(BINARY)].includes(model.selected.name)
-                    || ['depth_input', 'buy_floor'].includes(model.selected.sourceId) ? fine.max : Infinity;
+            const max = percentFee ? FEE_PERCENT_HARD_MAX : model.selected.name === 'orders' ? CONSTANTS.MAX_ORDERS
+                : ['filled', 'skew', 'fee'].includes(model.selected.name)
+                    || ['depth_input', 'buy_floor', 'fib_level'].includes(model.selected.sourceId) ? fine.max : Infinity;
             const next = Math.min(max, Math.max(fine.min, value + direction * fine.step));
             if (!Number.isFinite(next) || next === value) return false;
             apply(next);

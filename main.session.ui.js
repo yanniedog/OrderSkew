@@ -82,10 +82,11 @@ document.addEventListener('DOMContentLoaded', () => {
         + 'Save it first so you can return to exactly what you entered on your exchange.';
     const REPLACE_MESSAGE = 'This plan has unsaved changes. Save it before replacing it?';
     const settingControls = '#config-column :is(input, select, .mode-dropdown-option, .segmented-control button), '
-        + '#mobile-control-slider, #mobile-step-up, #mobile-step-down, #chart-mode-cycle, #partial-fill-action';
+        + ':is(#mobile-parameter-orders, #mobile-parameter-range, #mobile-parameter-skew)[aria-selected="true"], #mobile-control-slider, #mobile-step-up, #mobile-step-down, #chart-mode-cycle, #partial-fill-action';
     const idleKeys = ['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'Escape', 'CapsLock'];
     const caretKeys = ['ArrowLeft', 'ArrowRight', 'Home', 'End', 'Enter'];
     const editsValue = (event, control) => {
+        if (control.id.startsWith('mobile-parameter-')) return event.type === 'click';
         if (event.type !== 'keydown') return true;
         if (event.ctrlKey || event.metaKey || event.altKey || idleKeys.includes(event.key) || /^F\d+$/.test(event.key)) return false;
         const typing = control.matches('input:not([type=range]):not([type=checkbox])');
@@ -137,12 +138,14 @@ document.addEventListener('DOMContentLoaded', () => {
         tracker.markSaved(signature());
         notify('Plan reset');
     };
-    field('reset-plan-btn').addEventListener('click', event => {
+    const onResetClick = event => {
         const message = event.isTrusted && (tracker.needsSaveBeforeChange(signature()) || tracker.hasUnsavedChanges(signature()))
             ? RESET_MESSAGE : null;
         if (message) askToSave(message, resetPlan, 'Save before resetting?');
         else resetPlan();
-    });
+    };
+    // Toolbar Reset is the primary control; the more-options item shares the same save-first path.
+    ['reset-plan-btn', 'reset-plan-menu-btn'].forEach(id => field(id).addEventListener('click', onResetClick));
 
     window.addEventListener('orderskew:copied', () => tracker.expose(signature()));
     window.addEventListener('orderskew:loaded', event => {

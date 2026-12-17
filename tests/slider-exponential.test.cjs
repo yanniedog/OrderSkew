@@ -12,11 +12,11 @@ test('only open-ended positive parameters use the geometric scale', () => {
     const h = mobileHarness();
     const scales = {};
     const kind = name => { h.select(name); scales[name] = h.isLog() ? 'log' : 'linear'; };
-    ['amount', 'price', 'orders', 'range', 'skew', 'fee', 'spacing', 'feetype'].forEach(kind);
+    ['amount', 'price', 'orders', 'range', 'skew', 'fee'].forEach(kind);
     h.els.priceRangeMode.value = 'floor';
     h.App.calculatePlan();
     assert.deepEqual(scales, { amount: 'log', price: 'log', orders: 'linear', range: 'linear', skew: 'linear',
-        fee: 'linear', spacing: 'linear', feetype: 'linear' });
+        fee: 'linear' });
     kind('range');
     assert.equal(scales.range, 'log', 'the range row is the lowest order once fixed prices are chosen');
     h.State.tradingMode = 'sell-only';

@@ -16,7 +16,7 @@ test('visible controls determine the plan in both disclosure modes', () => {
     assert.equal(JSON.stringify(h.calculate()), JSON.stringify(p));
 });
 
-for (const spacingMode of ['absolute', 'relative']) {
+for (const spacingMode of ['absolute', 'relative', 'fibonacci']) {
     test(`${spacingMode} ladders start exactly at the starting price and end at the range end`, () => {
         for (const n of [2, 3, 10, 50]) {
             const p = harness({ rungs: n, rungsInput: n, spacingMode, currPrice: 250, depth: 30, depthInput: 30 }).calculate();
@@ -82,7 +82,7 @@ for (const settlement of ['netted', 'external']) {
 
 for (const fields of [
     { startCap: '' }, { startCap: -1 }, { currPrice: 0 }, { currPrice: 'Infinity' },
-    { rungsInput: 51 }, { rungsInput: 1 }, { rungsInput: 2.5 }, { rungsInput: '' },
+    { rungsInput: 1001 }, { rungsInput: 1 }, { rungsInput: 2.5 }, { rungsInput: '' },
     { depthInput: 0 }, { depthInput: 100 }, { depthInput: '' },
     { feeValue: -1 }, { feeValue: 101 },
     { priceRangeMode: 'floor', buyFloor: '' }, { priceRangeMode: 'floor', buyFloor: -80 },
@@ -102,7 +102,7 @@ test('fixed fees that exhaust an order are rejected', () => {
 test('spacing, price scale and order-count matrix remains finite and reconciles', () => {
     let scenarios = 0;
     for (const price of [1e-10, 0.01, 100, 1e12]) for (const n of [2, 10, 50])
-    for (const skew of [0, 50, 100]) for (const spacingMode of ['absolute', 'relative']) {
+    for (const skew of [0, 50, 100]) for (const spacingMode of ['absolute', 'relative', 'fibonacci']) {
         const p = harness({ currPrice: price, rungs: n, rungsInput: n, skew, spacingMode }).calculate();
         assert.ok(p, `price ${price}, N ${n}, skew ${skew}, ${spacingMode}`);
         assert.equal(p.buyLadder.length, n);
@@ -115,5 +115,5 @@ test('spacing, price scale and order-count matrix remains finite and reconciles'
         close(p.summary.avgBuy, sum(p.buyLadder, 'netCapital') / sum(p.buyLadder, 'assetSize'));
         scenarios++;
     }
-    assert.equal(scenarios, 72);
+    assert.equal(scenarios, 108);
 });

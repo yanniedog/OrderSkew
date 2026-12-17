@@ -16,7 +16,7 @@ test('every row shows its parameter label and live value, kept in sync', () => {
     assert.equal(label(h, 'range'), 'Range');
     assert.equal(summary(h, 'range'), '20%');
     assert.equal(label(h, 'price'), 'First order');
-    assert.equal(summary(h, 'orders'), String(h.els.rungsInput.value));
+    assert.equal(summary(h, 'orders'), `${h.els.rungsInput.value} · absolute`);
     h.slide(h.valueScale().max);
     assert.equal(summary(h, 'amount'), h.ids['mobile-control-value'].textContent);
     h.els.currPrice.value = '123.45';
@@ -25,9 +25,9 @@ test('every row shows its parameter label and live value, kept in sync', () => {
     h.els.skew.value = '35';
     h.els.skew.dispatchEvent(new Event('input'));
     assert.equal(summary(h, 'skew'), '35');
-    h.select('feetype');
-    h.slide(1);
-    assert.equal(summary(h, 'feetype'), 'fixed');
+    h.select('fee');
+    h.select('fee');
+    assert.equal(h.els.feeType.value, 'fixed');
     assert.equal(summary(h, 'fee'), '$0.1');
 });
 
@@ -83,7 +83,7 @@ test('keyboard moves by row, by page and to either end, with a roving tabindex',
     assert.equal(selectedName(h), 'Capital');
     assert.equal(rows(h).filter(button => button.tabIndex === 0).length, 1);
     assert.equal(h.buttons.amount.tabIndex, 0);
-    assert.ok(visible >= 9);
+    assert.ok(visible >= 7);
     const event = Object.assign(new Event('keydown', { cancelable: true }), { key: 'Tab' });
     h.picker.dispatchEvent(event);
     assert.equal(event.defaultPrevented, false);
@@ -124,9 +124,9 @@ test('a tap on any row selects it and the up and down cues point only where rows
     assert.deepEqual([wrap.dataset.up, wrap.dataset.down], ['true', 'true']);
     h.State.tradingMode = 'sell-only';
     h.App.calculatePlan();
-    h.buttons.feetype.click();
+    h.buttons.fee.click();
     assert.deepEqual([wrap.dataset.up, wrap.dataset.down], ['true', 'false']);
-    assert.equal(h.buttons.feetype.getAttribute('aria-selected'), 'true');
+    assert.equal(h.buttons.fee.getAttribute('aria-selected'), 'true');
 });
 
 test('the first interaction marks the dial as used so its cue stops nudging', () => {
@@ -137,13 +137,13 @@ test('the first interaction marks the dial as used so its cue stops nudging', ()
     assert.equal(wrap.classList.contains('is-touched'), true);
 });
 
-test('rows are at least 44px tall, wheel-like, keyboard-focusable and the dock height does not grow', () => {
+test('rows are at least 44px tall, wheel-like, keyboard-focusable and the dial shows multiple rows', () => {
     const fs = require('node:fs');
     const css = fs.readFileSync('workspace.mobile-controls.css', 'utf8').replace(/\s+/g, ' ');
     assert.match(css, /\.mobile-parameter-picker button \{[^}]*min-height:44px/);
     assert.match(css, /\.mobile-parameter-picker button:focus-visible \{ outline:3px solid/);
     assert.match(css, /mask-image:linear-gradient\(transparent,#000 24%,#000 76%,transparent\)/);
-    assert.match(css, /\.mobile-parameter-picker \{[^}]*height:110px/);
-    assert.match(css, /@media\(max-height:660px\) \{[^@]*\.mobile-parameter-picker \{ height:88px;/);
+    assert.match(css, /\.mobile-parameter-picker \{[^}]*height:154px/);
+    assert.match(css, /@media\(max-height:660px\) \{[^@]*\.mobile-parameter-picker \{ height:132px;/);
     assert.doesNotMatch(css, /scroll-snap-stop:always/);
 });

@@ -103,6 +103,17 @@ test('buy-only partial fills stay live for planning', () => {
     assert.equal(h.State.frozenBuys, null);
 });
 
+function restorePlan(parsed) {
+    const r = harness({}, 'buy-only');
+    Object.assign(r.context, { Event, document: { getElementById: () => null } });
+    Object.values(r.els).forEach(el => { el.dispatchEvent = () => true; });
+    r.App.setTradingMode = mode => { r.State.tradingMode = mode; };
+    require('node:vm').runInContext(require('node:fs').readFileSync('main.config.js', 'utf8'), r.context);
+    r.context.window.OrderSkewModules.attachConfigMethods(r.App, r.els);
+    r.App.applyConfig(parsed);
+    return r;
+}
+
 test('saved plans carry the pinned buy side and reload it', () => {
     const h = harness({ executedRungs: '4' }, 'buy-sell');
     h.calculate();
@@ -115,13 +126,7 @@ test('saved plans carry the pinned buy side and reload it', () => {
     assert.equal(saved.filledBuyPlan.N, 10);
     const parsed = Config.parse(JSON.stringify(saved));
     assert.equal(parsed.filledBuyPlan.S, 50);
-    const r = harness({}, 'buy-only');
-    Object.assign(r.context, { Event, document: { getElementById: () => null } });
-    Object.values(r.els).forEach(el => { el.dispatchEvent = () => true; });
-    r.App.setTradingMode = mode => { r.State.tradingMode = mode; };
-    require('node:vm').runInContext(require('node:fs').readFileSync('main.config.js', 'utf8'), r.context);
-    r.context.window.OrderSkewModules.attachConfigMethods(r.App, r.els);
-    r.App.applyConfig(parsed);
+    const r = restorePlan(parsed);
     assert.equal(r.State.frozenBuys.N, 10, 'loading restores the pinned buy side');
     assert.deepEqual(buys(r.State.currentPlanData), buys(plan));
     assert.equal(r.State.currentPlanData.sellLadder.length, 3);
@@ -147,7 +152,7 @@ test('the dial counts Buys filled against the pinned ladder and locks Capital', 
 });
 
 test('wide ranges never give a far order less than its neighbour', () => {
-    for (const spacingMode of ['absolute', 'relative']) for (const depth of ['80', '95', '99']) for (const skew of ['10', '50', '100']) {
+    for (const spacingMode of ['absolute', 'relative', 'fibonacci']) for (const depth of ['80', '95', '99']) for (const skew of ['10', '50', '100']) {
         for (const rungs of ['2', '5', '10', '50']) {
             const plan = harness({ spacingMode, depth, depthInput: depth, skew, rungs, rungsInput: rungs }, 'buy-only').calculate();
             const equal = harness({ spacingMode, depth, depthInput: depth, skew: '0', rungs, rungsInput: rungs }, 'buy-only').calculate();
@@ -155,5 +160,35 @@ test('wide ranges never give a far order less than its neighbour', () => {
                 `${spacingMode} ${depth}% skew ${skew} rung ${i + 2} of ${rungs}`));
             assert.ok(plan.summary.avgBuy <= equal.summary.avgBuy + 1e-9, 'skew never raises the average entry');
         }
+    }
+});
+
+test('Fibonacci fills keep their range, weights and order count across edits and file reload', () => {
+    const opts = { priceRangeMode: 'fibonacci', fibLevel: '61.8', spacingMode: 'fibonacci',
+        skewMode: 'fibonacci', skew: '70', rungsInput: '65' };
+    const base = harness(opts, 'buy-only').calculate();
+    const h = harness({ ...opts, executedRungs: '6' }, 'buy-sell');
+    h.calculate();
+    h.els.currPrice.value = '105';
+    h.els.skewMode.value = 'standard';
+    h.els.spacingMode.value = 'relative';
+    h.els.rungsInput.value = '4';
+    const plan = h.calculate();
+    assert.deepEqual([...buys(plan), ...unfilled(plan)], buys(base));
+    assert.equal(plan.sellLadder.length, 4);
+    assert.equal(plan.sellLadder[0].price, 105);
+    const vm = require('node:vm');
+    vm.runInContext(require('node:fs').readFileSync('main.config.js', 'utf8'), h.context);
+    const config = h.context.window.OrderSkewConfig;
+    const file = plain(config.capture(h.els));
+    const saved = config.parse(JSON.stringify(file));
+    assert.equal(saved.filledBuyPlan.skewMode, 'fibonacci');
+    assert.equal(saved.filledBuyPlan.depth, 61.8);
+    const restored = restorePlan(saved).State.currentPlanData;
+    assert.equal(restored.sellLadder.length, 4);
+    assert.deepEqual([...buys(restored), ...unfilled(restored)], buys(base));
+    for (const change of [{ depth: 50 }, { depth: 75 }, { skewMode: 'unknown' }, { N: 1001 }]) {
+        const bad = { ...file, filledBuyPlan: { ...file.filledBuyPlan, ...change } };
+        assert.throws(() => config.parse(JSON.stringify(bad)), /filledBuyPlan/);
     }
 });

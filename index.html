@@ -5,21 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Plan staggered buy and sell orders. Set your range, shape your allocation, and see prices, quantities and fees instantly.">
     <title>OrderSkew — Trading Plan Calculator</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d6155'/%3E%3Cpath d='M8 24h5M8 18h9M8 12h13M8 6h16' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d6155'/%3E%3Cpath d='M8 6h5M8 12h9M8 18h13M8 24h16' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="calculator-assets/tailwind.generated.af494d9db00b.css">
-    <link rel="stylesheet" href="calculator-assets/workspace.2f3bc2b1b0a2.css">
-    <link rel="stylesheet" href="calculator-assets/workspace.controls.b749ccb3563f.css">
-    <link rel="stylesheet" href="calculator-assets/workspace.results.cd53f1840ad9.css">
-    <link rel="stylesheet" href="calculator-assets/workspace.layout.d12588c8bbf8.css">
-    <link rel="stylesheet" href="calculator-assets/workspace.responsive.cde4c0608332.css">
-    <link rel="stylesheet" href="calculator-assets/workspace.dialogs.53c75db46751.css">
+    <link rel="stylesheet" href="calculator-assets/workspace.e7c1ceebcfc1.css">
+    <link rel="stylesheet" href="calculator-assets/workspace.controls.c154f8a69e5f.css">
+    <link rel="stylesheet" href="calculator-assets/workspace.results.98eaa777bb18.css">
+    <link rel="stylesheet" href="calculator-assets/workspace.layout.40947512b53e.css">
+    <link rel="stylesheet" href="calculator-assets/workspace.responsive.95f6b9a7f5c5.css">
+    <link rel="stylesheet" href="calculator-assets/workspace.dialogs.2bf8bf0bc484.css">
     <link rel="stylesheet" href="calculator-assets/workspace.session.9ff73bc27f8c.css">
-    <link rel="stylesheet" href="calculator-assets/workspace.mobile-controls.11b2795dc475.css">
+    <link rel="stylesheet" href="calculator-assets/workspace.mobile-controls.24da79444087.css">
     <link rel="stylesheet" href="calculator-assets/workspace.desktop.b713e8bcd48a.css">
-    <script src="calculator-assets/main.mobile-workspace.d4e88aff5075.js"></script>
+    <script src="calculator-assets/main.mobile-workspace.0cc74fff4713.js"></script>
 </head>
 <body class="theme-light design-overhaul workspace-design">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="icon-cycle" viewBox="0 0 24 24"><path d="M17 3l4 4-4 4M3 11V9a2 2 0 012-2h16M7 21l-4-4 4-4M21 13v2a2 2 0 01-2 2H3"/></symbol></svg>
@@ -44,10 +44,14 @@
 <ol class="guide-step-list">
 <li><span>1</span><p>Choose a trading mode: buy-only, sell-only, or buy + sell.</p></li>
 <li><span>2</span><p>Set your range using percentage width or fixed floor/ceiling targets.</p></li>
-<li><span>3</span><p>Select order count and spacing type: absolute for equal gaps or relative for geometric gaps.</p></li>
+<li><span>3</span><p>Set the order count. Select Orders again to cycle through equal amounts, equal percentage steps and Fibonacci levels.</p></li>
 <li><span>4</span><p>Adjust capital skew to control how aggressively capital is weighted across rungs.</p></li>
 <li><span>5</span><p>Check projected outcomes in the chart and then validate each rung in the table.</p></li>
 </ol>
+<details class="guide-detail"><summary>Optional Fibonacci settings</summary>
+<p class="guide-note">Select Range again to cycle through percentage, fixed prices and Fibonacci. The selected percentage is the drop or rise from the first price. A 61.8% drop from $100 ends at $38.20. Fibonacci spacing starts automatically and can be changed under Orders.</p>
+<p class="guide-note">In Fibonacci range mode, orders use levels measured from the first price, up to the selected level. Extra orders divide the widest gap at the golden ratio. With percentage or fixed bounds, Fibonacci spacing instead measures levels across that range and halves extra gaps.</p>
+<p class="guide-note">Select Skew again to blend equal shares with Fibonacci weights. This affects buy capital and sell quantities independently. Double-tap the Orders value to enter up to 1,000 orders.</p></details>
 </section>
 <details class="guide-detail" open="">
 <summary>
@@ -214,16 +218,17 @@
 </div>
 <div id="app" class="workspace">
     <header class="workspace-header">
-        <span class="wordmark"><span class="brand-symbol"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h5M4 14h9M4 9h13M4 4h16"/></svg></span>OrderSkew</span>
+        <span class="wordmark"><span class="brand-symbol"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h5M4 9h9M4 14h13M4 19h16"/></svg></span>OrderSkew</span>
         <nav class="header-actions" aria-label="Calculator actions">
             <button id="open-plan-btn" class="toolbar-button" type="button" aria-label="Open a saved plan"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg><span>Open</span></button>
             <input accept=".json" class="hidden" id="quick-load-config-file" type="file" aria-label="Open a saved plan">
-            <button id="quick-save-config-btn" class="toolbar-button save-button" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><path d="M7 3v6h10M7 21v-8h10v8"/></svg><span>Save</span></button>
+            <button id="quick-save-config-btn" class="toolbar-button save-button" type="button" aria-label="Save"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><path d="M7 3v6h10M7 21v-8h10v8"/></svg><span>Save</span></button>
+            <button id="reset-plan-btn" class="toolbar-button" type="button" aria-label="Reset plan to defaults" title="Reset plan"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span>Reset</span></button>
             <div class="menu-anchor">
                 <button id="actions-menu-btn" class="toolbar-button icon-button" type="button" aria-label="More options" aria-haspopup="true" aria-expanded="false" title="More options"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button>
                 <div id="actions-menu-dropdown" class="workspace-menu opacity-0 invisible">
                     <button id="start-over-btn" class="menu-item" type="button" data-menu-close-on-click><span>Guided setup</span></button>
-                    <button id="reset-plan-btn" class="menu-item" type="button" data-menu-close-on-click><span>Reset</span></button>
+                    <button id="reset-plan-menu-btn" class="menu-item" type="button" data-menu-close-on-click><span>Reset</span></button>
                     <button id="how-it-works-btn" class="menu-item" type="button" data-menu-close-on-click><span>Guide</span></button>
                     <button id="theme-toggle-btn" class="menu-item" type="button" aria-label="Toggle theme"><svg class="hidden" id="icon-sun" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="5"/></svg><svg class="hidden" id="icon-moon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span id="theme-toggle-text">Dark mode</span></button>
                     <button id="sol-btn" class="menu-item" type="button" data-menu-close-on-click title="Donate SOL"><span>Donate</span></button>
@@ -271,11 +276,11 @@
 </div></div>
             <div class="ladder-fields capital-fields"><div class="field">
     <div class="field-label"><label for="number_of_rungs_input">Orders per side</label></div>
-    <div class="input-wrap"><input id="number_of_rungs_input" type="number" value="10" class="form-input" min="2" max="50"></div>
-    <p class="input-helper-text">Choose 2 to 50 orders.</p>
+    <div class="input-wrap"><input id="number_of_rungs_input" title="Enter 2 to 1,000 orders" type="number" value="10" class="form-input" min="2" max="1000"></div>
+    <p class="input-helper-text">Enter 2 to 1,000 orders.</p>
 </div><div class="buy-only-content"><div class="field">
     <div class="field-label"><label for="executed_rungs_input">Buys filled</label><button type="button" class="helper-tooltip" title="Leave blank when every buy order fills, or enter how many top buy orders filled to inspect spent capital, average entry, and size a sell ladder.">?</button></div>
-    <div class="input-wrap"><input id="executed_rungs_input" type="number" value="" class="form-input" min="1" max="50" step="1" placeholder="All orders"></div>
+    <div class="input-wrap"><input id="executed_rungs_input" type="number" value="" class="form-input" min="1" max="1000" step="1" placeholder="All orders"></div>
     <p class="input-helper-text">Blank = all buy orders fill.</p>
 </div></div><div id="width-mode-container"><div class="field">
     <div class="field-label"><label for="depth_input">Price range (%)</label></div>
@@ -291,18 +296,31 @@
     <div class="input-wrap"><span class="input-prefix">$</span><input id="sell_ceiling" type="number" value="" class="form-input has-prefix" min="0" step="any" placeholder="High"></div>
 
 </div></div></div>
-            <input id="number_of_rungs" type="range" min="2" max="50" value="10" class="hidden"><span id="number_of_rungs_display" class="hidden">10</span>
+            <input id="number_of_rungs" type="range" min="2" max="1000" value="10" class="hidden"><span id="number_of_rungs_display" class="hidden">10</span>
             <input id="depth" type="range" min="0.1" max="99" step="0.1" value="20" class="hidden"><span id="depth_display_label" class="hidden">20</span>
             </section>
             <section id="range-settings" class="settings-panel" role="tabpanel" aria-labelledby="tab-range" hidden>
                 <div class="panel-heading"><p id="range-settings-summary" class="panel-caption">Percentage · equal price steps</p></div>
-                <div class="panel-body"><div class="field"><span class="standalone-label" id="range-type-label">Set the range using</span><div class="segmented-control" role="group" aria-labelledby="range-type-label"><button id="price_range_width" type="button" class="range-type-btn active" data-value="width">Percentage</button><button id="price_range_floor" type="button" class="range-type-btn" data-value="floor">Fixed prices</button></div></div>
-<div class="field"><span class="standalone-label" id="spacing-type-label">Space prices by</span><div class="segmented-control" role="group" aria-labelledby="spacing-type-label"><button id="spacing_mode_absolute" type="button" class="spacing-mode-btn active" data-value="absolute">Equal amounts</button><button id="spacing_mode_relative" type="button" class="spacing-mode-btn" data-value="relative">Equal % steps</button></div></div>
+                <div class="panel-body"><div class="field"><span class="standalone-label" id="range-type-label">Set the range using</span><div class="segmented-control" role="group" aria-labelledby="range-type-label"><button id="price_range_width" type="button" class="range-type-btn active" data-value="width">Percentage</button><button id="price_range_floor" type="button" class="range-type-btn" data-value="floor">Fixed prices</button><button id="price_range_fibonacci" type="button" class="range-type-btn" data-value="fibonacci">Fibonacci</button></div></div>
+<div id="fib-range-field" class="field" hidden>
+    <label for="fib_level" id="fib-level-label" class="standalone-label">Drop from first order</label>
+    <select id="fib_level" class="form-input" aria-describedby="fib-bounds"></select>
+    <p id="fib-bounds" class="panel-caption" aria-live="polite"></p>
+</div>
+<div class="field">
+    <span class="standalone-label" id="spacing-type-label">Space prices by</span>
+    <div class="segmented-control" role="group" aria-labelledby="spacing-type-label">
+        <button id="spacing_mode_absolute" type="button" class="spacing-mode-btn active" data-value="absolute">Equal amounts</button>
+        <button id="spacing_mode_relative" type="button" class="spacing-mode-btn" data-value="relative">Equal % steps</button>
+        <button id="spacing_mode_fibonacci" type="button" class="spacing-mode-btn" data-value="fibonacci" aria-describedby="fib-hint">Fibonacci</button>
+    </div>
+    <p id="fib-hint" class="panel-caption" hidden>7 orders place rungs at 0%, 23.6%, 38.2%, 50%, 61.8%, 78.6% and 100% of the range. Fewer orders use a subset. Extra orders halve the widest gaps.</p>
+</div>
 <input id="price_range_mode" type="hidden" value="width"><input id="spacing_mode" type="hidden" value="absolute"></div>
             </section>
             <section id="allocation-settings" class="settings-panel" role="tabpanel" aria-labelledby="tab-allocation" hidden>
                 <div class="panel-heading"><p id="allocation-settings-summary" class="panel-caption">Moderate weighting</p></div>
-                <div class="panel-body"><div class="field"><div class="field-label"><label for="skew_value">Capital skew</label><span id="skew_label" class="value-tag">Moderate</span></div><input id="skew_value" class="param-slider" type="range" min="0" max="100" value="50"><div class="range-endpoints"><span>Equal amounts</span><span>More at the far end</span></div><p class="input-helper-text">Increase the skew to allocate more to orders farther from the starting price.</p></div><input id="skew_value_input" type="number" min="0" max="100" value="50" class="hidden"></div>
+                <div class="panel-body"><div class="field"><div class="field-label"><label for="skew_value">Capital skew</label><select id="skew_mode" aria-label="Skew method" class="value-tag"><option value="standard">Standard</option><option value="fibonacci">Fibonacci</option></select></div><input id="skew_value" class="param-slider" type="range" min="0" max="100" value="50"><div class="range-endpoints"><span>Equal amounts</span><span>More at the far end</span></div><p class="input-helper-text">Increase the skew to allocate more to orders farther from the starting price.</p></div><p id="fib-skew-hint" class="panel-caption" hidden>At 0, orders have equal weights. At 100, weights follow 1, 1, 2, 3, 5, … Larger ladders can concentrate most of the allocation in the final orders.</p><input id="skew_value_input" type="number" min="0" max="100" value="50" class="hidden"></div>
             </section>
             <section id="fee-settings" class="settings-panel" role="tabpanel" aria-labelledby="tab-fees" hidden>
                 <div class="panel-heading"><p id="fee-settings-summary" class="panel-caption">0.1% · deducted from orders</p></div>
@@ -367,26 +385,28 @@
 <div id="tooltip" class="tooltip"></div><div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="https://d3js.org/d3.v7.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="calculator-assets/app.53e321bb32b8.js"></script>
-<script src="calculator-assets/calculator.plan.756d41a0b15e.js"></script>
+<script src="calculator-assets/app.b8585a278933.js"></script>
+<script src="calculator-assets/calculator.plan.23b7c214d42d.js"></script>
 <script src="calculator-assets/wizard-questions.c390e9a339ad.js"></script>
 <script src="calculator-assets/wizard.98b64a606c87.js"></script>
-<script src="calculator-assets/charts.0ce4e0b327ef.js"></script>
-<script src="calculator-assets/charts-how-it-works.ac5b0b2dcf37.js"></script>
-<script src="calculator-assets/main.ui.94f8ccd1c6d5.js"></script>
-<script src="calculator-assets/main.config.271615efd0f2.js"></script>
+<script src="calculator-assets/charts.layout.c86b5bafe90c.js"></script>
+<script src="calculator-assets/charts.partial-fill.36a8102a3151.js"></script>
+<script src="calculator-assets/charts.e7670f534dd2.js"></script>
+<script src="calculator-assets/charts-how-it-works.1dc9cea311e9.js"></script>
+<script src="calculator-assets/main.ui.ecf43da99c15.js"></script>
+<script src="calculator-assets/main.config.b50600e54bb2.js"></script>
 <script src="calculator-assets/main.accessibility.ace51bcf471f.js"></script>
-<script src="calculator-assets/main.calculator.54ee2d507401.js"></script>
-<script src="calculator-assets/main.partial-fills.41428d447843.js"></script>
+<script src="calculator-assets/main.calculator.26703b1fa772.js"></script>
+<script src="calculator-assets/main.partial-fills.50cea6d9db2a.js"></script>
 <script src="calculator-assets/main.cycle-toggles.ad00534a1f20.js"></script>
 <script src="calculator-assets/main.events.chart.307136038ab3.js"></script>
 <script src="calculator-assets/main.events.intro.c5e942fe8f98.js"></script>
-<script src="calculator-assets/main.events.workspace.9116c84f968d.js"></script>
-<script src="calculator-assets/main.0d3f57ebf4ad.js"></script>
-<script src="calculator-assets/main.disclosure.88bba81e5b26.js"></script>
+<script src="calculator-assets/main.events.workspace.871262e77e6d.js"></script>
+<script src="calculator-assets/main.b6b0f6a8c0a8.js"></script>
+<script src="calculator-assets/main.disclosure.bc4e8043446a.js"></script>
 <script src="calculator-assets/main.session.4127ea2984ff.js"></script>
-<script src="calculator-assets/main.panels.9d92cf5f36f9.js"></script>
-<script src="calculator-assets/main.session.ui.e401c37b2ea8.js"></script>
+<script src="calculator-assets/main.panels.b83c0bb4b412.js"></script>
+<script src="calculator-assets/main.session.ui.52b8ae682fe5.js"></script>
 <details id="mobile-controls" class="mobile-controls" aria-label="Quick plan controls" open>
     <summary>Adjust plan <span id="mobile-controls-status" class="mobile-controls-status" role="status" aria-live="polite">Live</span><button id="desktop-settings-toggle" class="toolbar-button desktop-settings-toggle" type="button" aria-controls="config-column" aria-expanded="false">All settings</button></summary>
     <div class="mobile-control-dock">
@@ -397,12 +417,12 @@
         </div>
     </div>
 </details>
-<script src="calculator-assets/main.slider-model.6bf14e49d983.js"></script>
-<script src="calculator-assets/main.slider-detents.808a9508479c.js"></script>
+<script src="calculator-assets/main.slider-model.c2517315c24e.js"></script>
+<script src="calculator-assets/main.slider-detents.ca5e3496aa22.js"></script>
 <script src="calculator-assets/main.desktop-sliders.fc0d3f5cfb7c.js"></script>
 <script src="calculator-assets/main.mobile-value-editor.f1f03fcd567e.js"></script>
-<script src="calculator-assets/main.mobile-dial.89f78eb7ad22.js"></script>
-<script src="calculator-assets/main.mobile-controls.2b95d0ab1987.js"></script>
+<script src="calculator-assets/main.mobile-dial.e0811a7367de.js"></script>
+<script src="calculator-assets/main.mobile-controls.518050be7082.js"></script>
 <script src="calculator-assets/main.desktop-dock.3c3cafd3b84d.js"></script>
 </body>
 </html>

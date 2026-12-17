@@ -21,15 +21,14 @@ test('linear scales get ten even divisions on the step grid plus both ends', () 
     assert.deepEqual(detents(h, 'fee', { min: 0, max: 3, step: 0.01 }), [0, 0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1, 2.4, 2.7, 3]);
 });
 
-test('binary options have no detents', () => {
+test('nested binary settings are not their own slider scales', () => {
     const h = mobileHarness();
-    ['spacing', 'feetype'].forEach(name => assert.deepEqual(detents(h, name, { min: 0, max: 1, step: 1 }), []));
-    const pulses = pulsing(h);
-    h.select('spacing');
-    pulses.length = 0;
-    h.slide(1);
-    h.slide(0);
-    assert.deepEqual(pulses, []);
+    assert.equal(h.buttons.spacing, undefined);
+    assert.equal(h.buttons.feetype, undefined);
+    h.select('orders');
+    assert.ok(detents(h, 'orders', { min: 2, max: 50, step: 1 }).length > 0);
+    h.select('fee');
+    assert.ok(detents(h, 'fee', { min: 0, max: 3, step: 0.01 }).length > 0);
 });
 
 test('a drag snaps within capture range, writes the exact detent and pulses once per landing', () => {
