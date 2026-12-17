@@ -1,6 +1,16 @@
 // Pure ladder accounting. Disclosure controls never change calculation settings.
 (function () {
     const sum = (rows, key) => rows.reduce((total, row) => total + row[key], 0);
+    const subdivide = (levels, count, ratio) => {
+        while (levels.length < count) {
+            let widest = 1;
+            for (let i = 2; i < levels.length; i++) {
+                if (levels[i] - levels[i - 1] > levels[widest] - levels[widest - 1]) widest = i;
+            }
+            const start = levels[widest - 1];
+            levels.splice(widest, 0, start + ratio * (levels[widest] - start));
+        }
+    };
     // Tenths of a percent keep equal gaps tied even after midpoint subdivisions.
     const fibonacciLevels = count => {
         const levels = [0];
@@ -10,14 +20,31 @@
         if (count >= 4) levels.push(618);
         if (count >= 6) levels.push(786);
         levels.push(1000);
-        while (levels.length < count) {
-            let widest = 1;
-            for (let i = 2; i < levels.length; i++) {
-                if (levels[i] - levels[i - 1] > levels[widest] - levels[widest - 1]) widest = i;
-            }
-            levels.splice(widest, 0, (levels[widest - 1] + levels[widest]) / 2);
-        }
+        subdivide(levels, count, 0.5);
         return levels.map(level => level / 1000);
+    };
+
+    // Range mode measures canonical retracements from the first price itself.
+    // Keep both ends, sample the interior anchors, then subdivide the widest gap.
+    const retracements = (count, depth) => {
+        const anchors = [0, ...CONSTANTS.FIB_DEPTHS.filter(level => level <= depth)];
+        if (count <= anchors.length) {
+            return Array.from({ length: count }, (_, i) =>
+                anchors[Math.round(i * (anchors.length - 1) / (count - 1))] / depth);
+        }
+        const golden = (Math.sqrt(5) - 1) / 2;
+        subdivide(anchors, count, golden);
+        return anchors.map(level => level / depth);
+    };
+
+    // Blend equal shares with normalized Fibonacci shares. At 100 the ratios
+    // are exactly 1, 1, 2, 3, 5, ... before fees, independently of price spacing.
+    const fibonacciWeights = (count, skew) => {
+        const sequence = [1, 1];
+        for (let i = 2; i < count; i++) sequence.push(sequence[i - 1] + sequence[i - 2]);
+        const total = sequence.reduce((a, b) => a + b, 0);
+        const t = skew / 100;
+        return sequence.map(weight => (1 - t) / count + t * (weight / total));
     };
 
     const prices = (start, end, count, spacing, levels) => Array.from({ length: count }, (_, i) => {
@@ -73,11 +100,13 @@
         const { C, currentPrice, N, S, spacingMode, buyPriceEnd, sellPriceEnd, tradingMode, executedBuyRungs } = settings;
         const sellOnly = tradingMode === 'sell-only';
         const buyOnly = tradingMode === 'buy-only';
-        const weights = Calculator.integrateSkewWeights(N, S);
-        const levels = spacingMode === 'fibonacci' ? fibonacciLevels(N) : null;
+        const fibSkew = settings.skewMode === 'fibonacci';
+        const weights = fibSkew ? fibonacciWeights(N, S) : Calculator.integrateSkewWeights(N, S);
+        const levels = spacingMode !== 'fibonacci' ? null : settings.priceRangeMode === 'fibonacci'
+            ? retracements(N, settings.depth) : fibonacciLevels(N);
         const buyPrices = prices(currentPrice, buyPriceEnd, N, spacingMode, levels);
-        const targetAvg = Calculator.computeTargetAvgBuy({ skewValue: S, currentPrice, buyPriceEnd, spacingMode, buyPrices });
-        const buyWeights = S === 0 ? weights : Calculator.adjustWeightsToTargetAvg(weights, buyPrices, targetAvg);
+        const buyWeights = fibSkew || S === 0 ? weights : Calculator.adjustWeightsToTargetAvg(weights, buyPrices,
+            Calculator.computeTargetAvgBuy({ skewValue: S, currentPrice, buyPriceEnd, spacingMode, buyPrices }));
         const plannedBuyLadder = sellOnly ? [] : buildBuys(settings, buyWeights, buyPrices);
         const executedCount = sellOnly ? 0
             : (Number.isInteger(executedBuyRungs) && executedBuyRungs >= 1 && executedBuyRungs < N ? executedBuyRungs : N);
@@ -88,7 +117,7 @@
         const cost = sellOnly ? (settings.existingAvgPrice === null ? null : C * settings.existingAvgPrice)
             : sum(buyLadder, 'capital');
         const weightTotal = weights.reduce((a, b) => a + b, 0);
-        const quantities = sellOnly || isPartialBuy ? weights.map(w => quantity * (w / weightTotal)) : buyLadder.map(r => r.assetSize);
+        const quantities = sellOnly || isPartialBuy || fibSkew ? weights.map(w => quantity * (w / weightTotal)) : buyLadder.map(r => r.assetSize);
         const costPerUnit = cost === null ? null : cost / quantity;
         const sellLadder = buyOnly ? [] : buildSells(settings, quantities,
             prices(currentPrice, sellPriceEnd, N, spacingMode, levels), costPerUnit);

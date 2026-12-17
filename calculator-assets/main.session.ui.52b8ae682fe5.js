@@ -82,11 +82,11 @@ document.addEventListener('DOMContentLoaded', () => {
         + 'Save it first so you can return to exactly what you entered on your exchange.';
     const REPLACE_MESSAGE = 'This plan has unsaved changes. Save it before replacing it?';
     const settingControls = '#config-column :is(input, select, .mode-dropdown-option, .segmented-control button), '
-        + '#mobile-parameter-orders[aria-selected="true"], #mobile-control-slider, #mobile-step-up, #mobile-step-down, #chart-mode-cycle, #partial-fill-action';
+        + ':is(#mobile-parameter-orders, #mobile-parameter-range, #mobile-parameter-skew)[aria-selected="true"], #mobile-control-slider, #mobile-step-up, #mobile-step-down, #chart-mode-cycle, #partial-fill-action';
     const idleKeys = ['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'Escape', 'CapsLock'];
     const caretKeys = ['ArrowLeft', 'ArrowRight', 'Home', 'End', 'Enter'];
     const editsValue = (event, control) => {
-        if (control.id === 'mobile-parameter-orders') return event.type === 'click';
+        if (control.id.startsWith('mobile-parameter-')) return event.type === 'click';
         if (event.type !== 'keydown') return true;
         if (event.ctrlKey || event.metaKey || event.altKey || idleKeys.includes(event.key) || /^F\d+$/.test(event.key)) return false;
         const typing = control.matches('input:not([type=range]):not([type=checkbox])');

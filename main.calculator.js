@@ -12,7 +12,7 @@
             `${sellOnly ? 'Held Quantity' : 'Initial Capital'} must be a positive number.`);
         require(Number.isFinite(currentPrice) && currentPrice > 0, sellOnly ? 'current_price_sell' : 'current_price',
             'First order price must be a positive number.');
-        require(Number.isInteger(N) && N >= 2 && N <= 50, 'number_of_rungs_input', 'Enter 2 to 50 whole orders.');
+        require(Number.isInteger(N) && N >= 2 && N <= CONSTANTS.MAX_ORDERS, 'number_of_rungs_input', `Enter 2 to ${CONSTANTS.MAX_ORDERS} whole orders.`);
         if (!sellOnly && executedBuyRungs !== null) {
             require(Number.isInteger(executedBuyRungs) && executedBuyRungs >= 1 && (!Number.isInteger(N) || executedBuyRungs <= N),
                 'executed_rungs_input', 'Buys filled must be a whole number from 1 to Orders per side.');
@@ -22,7 +22,9 @@
             'fee_value', 'Enter a nonnegative fee; percentage fees must be below 100%.');
         if (sellOnly) require(existingAvgPrice === null || (Number.isFinite(existingAvgPrice) && existingAvgPrice >= 0),
             'existing_avg_price', 'Average Cost Basis must be zero or positive, or left blank.');
-        if (rangeMode === 'floor') {
+        if (rangeMode === 'fibonacci') {
+            require(CONSTANTS.FIB_DEPTHS.includes(depth), 'fib_level', 'Choose a Fibonacci level.');
+        } else if (rangeMode === 'floor') {
             if (!sellOnly) require(Number.isFinite(bounds.buyPriceEnd) && bounds.buyPriceEnd > 0 && bounds.buyPriceEnd < currentPrice,
                 'buy_floor', 'Lowest order must be positive and below the first order.');
             if (!buyOnly) require(Number.isFinite(bounds.sellPriceEnd) && bounds.sellPriceEnd > currentPrice,
@@ -61,7 +63,8 @@
                     existingAvgPrice: els.existAvg?.value.trim() ? number(els.existAvg) : null,
                     executedBuyRungs: els.executedRungs?.value.trim() ? number(els.executedRungs) : null,
                     N: number(els.rungsInput || els.rungs), S: number(els.skew),
-                    depth: number(els.depthInput || els.depth),
+                    priceRangeMode: els.priceRangeMode?.value, skewMode: els.skewMode?.value || 'standard',
+                    depth: number(els.priceRangeMode?.value === 'fibonacci' ? els.fibLevel : els.depthInput || els.depth),
                     feeType: els.feeType?.value, feeValue: number(els.feeValue),
                     feeSettlement: els.feeSettlement?.value, spacingMode: els.spacingMode?.value
                 };

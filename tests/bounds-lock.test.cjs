@@ -29,12 +29,15 @@ test('selecting the range row again switches it between Range and Lowest order w
     assert.equal(labelOf(h, 'range'), 'Lowest order');
     assert.deepEqual(h.State.currentPlanData.buyLadder.map(row => row.price), before);
     h.select('range');
+    assert.equal(h.els.priceRangeMode.value, 'fibonacci');
+    assert.equal(labelOf(h, 'range'), 'Fib drop');
+    h.select('range');
     assert.equal(h.els.priceRangeMode.value, 'width');
     assert.equal(labelOf(h, 'range'), 'Range');
     h.select('orders');
     assert.equal(h.buttons.orders.dataset.switchable, 'true');
     h.select('skew');
-    assert.equal(h.buttons.skew.dataset.switchable, 'false');
+    assert.equal(h.buttons.skew.dataset.switchable, 'true');
 });
 
 test('buy-sell with fixed prices shows Lowest order and Highest order as separate rows', () => {

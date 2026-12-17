@@ -72,6 +72,8 @@
         togglePriceMode: () => {
             if (!els.priceRangeMode) return;
             const mode = els.priceRangeMode.value;
+            const fib = document.getElementById('fib-range-field');
+            if (fib) fib.hidden = mode !== 'fibonacci';
             els.widthContainer?.classList.toggle('hidden', mode !== 'width');
             els.floorContainer?.classList.toggle('hidden', mode !== 'floor');
         },
@@ -152,7 +154,7 @@
                 els.currPriceSell,
                 els.buyFloor,
                 els.sellCeiling,
-                els.existQty, els.existAvg, els.rungsInput, els.executedRungs, els.depthInput, els.skew, els.feeValue
+                els.existQty, els.existAvg, els.rungsInput, els.executedRungs, els.depthInput, els.fibLevel, els.skew, els.feeValue
             ];
             fields.forEach((field) => {
                 if (!field || !field.id) return;
