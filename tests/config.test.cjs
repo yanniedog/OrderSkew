@@ -100,7 +100,7 @@ test('invalid uploaded settings leave the current plan and controls intact', asy
 });
 
 for (const invalid of [
-    { spacingMode: 'unknown' }, { startingCapital: '' }, { currentPrice: '0' }, { feeValue: '-1' },
+    { priceRangeMode: 'fibonacci', depth: 18 }, { skewMode: 'other' }, { spacingMode: 'unknown' }, { startingCapital: '' }, { currentPrice: '0' }, { feeValue: '-1' },
     { priceRangeMode: 'floor', buyFloor: '' }, { priceRangeMode: 'floor', sellCeiling: '90' },
     { tradingMode: 'sell-only', existingQuantity: '0' },
     { tradingMode: 'sell-only', existingAvgPrice: '-1' },
@@ -129,4 +129,16 @@ test('copy failure is reported without a false success toast', async () => {
     };
     assert.equal(await h.Utils.copyToClipboard('95'), false);
     assert.match(toast.textContent, /Copy failed/);
+});
+
+test('Fibonacci range, override and skew round trip together with more than 50 orders', () => {
+    const h = setup({ priceRangeMode: 'fibonacci', fibLevel: '38.2', spacingMode: 'relative',
+        skewMode: 'fibonacci', rungsInput: 70 });
+    const config = h.Config.parse(JSON.stringify(h.Config.capture(h.els)));
+    assert.equal(config.depth, '38.2');
+    assert.equal(config.skewMode, 'fibonacci');
+    assert.equal(config.spacingMode, 'relative');
+    const csv = h.Config.csv(h.calculate(), config);
+    assert.ok(csv.includes('"skewMode","fibonacci"'));
+    assert.ok(csv.includes('"priceRangeMode","fibonacci"'));
 });

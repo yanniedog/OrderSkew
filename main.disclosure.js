@@ -5,12 +5,32 @@ document.addEventListener('DOMContentLoaded', () => {
     const value = id => field(id)?.value;
     const write = (id, text) => { if (field(id)) field(id).textContent = text; };
     const updateSummaries = () => {
-        const range = value('price_range_mode') === 'floor' ? 'Fixed prices' : 'Percentage';
+        const fib = value('price_range_mode') === 'fibonacci';
+        const range = fib ? `Fibonacci ${value('fib_level')}%` : value('price_range_mode') === 'floor' ? 'Fixed prices' : 'Percentage';
+        if (fib) {
+            const settings = App.resolvePlanSettings();
+            const bounds = App.resolvePriceBounds(settings.currentPrice, settings.depth);
+            const sell = settings.tradingMode === 'sell-only';
+            write('fib-level-label', sell ? 'Rise from first order' : settings.tradingMode === 'buy-only'
+                ? 'Drop from first order' : 'Drop and rise from first order');
+            const ends = [];
+            if (!sell) ends.push('Lowest order ' + Utils.fmtCurrDisplay(bounds.buyPriceEnd));
+            if (settings.tradingMode !== 'buy-only') ends.push('Highest order ' + Utils.fmtCurrDisplay(bounds.sellPriceEnd));
+            write('fib-bounds', settings.currentPrice > 0 ? ends.join(' · ') : 'Enter a first price.');
+        }
         const spacing = { absolute: 'equal price steps', relative: 'equal % steps', fibonacci: 'Fibonacci levels' }[value('spacing_mode')];
-        if (field('fib-hint')) field('fib-hint').hidden = value('spacing_mode') !== 'fibonacci';
-        write('range-settings-summary', `${range} · ${spacing}`);
+        const hint = field('fib-hint');
+        if (hint) {
+            hint.hidden = value('spacing_mode') !== 'fibonacci';
+            hint.textContent = fib ? 'Orders follow levels from the first price. Extra orders split the widest gaps at the golden ratio.'
+                : '7 orders use 0%, 23.6%, 38.2%, 50%, 61.8%, 78.6% and 100% of the range. Extra orders halve the widest gaps.';
+        }
+        write('range-settings-summary', fib && value('spacing_mode') === 'fibonacci' ? range : `${range} · ${spacing}`);
         const skew = Number(value('skew_value'));
-        write('allocation-settings-summary', skew === 0 ? 'Equal amounts per order' : `${Utils.getSkewLabel(skew)} weighting`);
+        const fibSkew = value('skew_mode') === 'fibonacci';
+        if (field('fib-skew-hint')) field('fib-skew-hint').hidden = !fibSkew;
+        write('allocation-settings-summary', fibSkew ? `Fibonacci skew · ${skew}%`
+            : skew === 0 ? 'Equal amounts per order' : `${Utils.getSkewLabel(skew)} weighting`);
         const rawFee = value('fee_value');
         const fee = Number(rawFee);
         const percent = value('fee_type') === 'percent';

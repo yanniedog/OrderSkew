@@ -82,7 +82,7 @@ for (const settlement of ['netted', 'external']) {
 
 for (const fields of [
     { startCap: '' }, { startCap: -1 }, { currPrice: 0 }, { currPrice: 'Infinity' },
-    { rungsInput: 51 }, { rungsInput: 1 }, { rungsInput: 2.5 }, { rungsInput: '' },
+    { rungsInput: 1001 }, { rungsInput: 1 }, { rungsInput: 2.5 }, { rungsInput: '' },
     { depthInput: 0 }, { depthInput: 100 }, { depthInput: '' },
     { feeValue: -1 }, { feeValue: 101 },
     { priceRangeMode: 'floor', buyFloor: '' }, { priceRangeMode: 'floor', buyFloor: -80 },

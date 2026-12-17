@@ -70,7 +70,10 @@ test('shared fine-step buttons retain timing, pointer capture, bounds and keyboa
     assert.equal(h.timers.size, 0);
     h.slide(50);
     h.click(1);
-    assert.equal(h.els.rungsInput.value, '50');
+    assert.equal(h.els.rungsInput.value, '51');
+    h.openEditor(); h.typeExact('1000');
+    h.click(1);
+    assert.equal(h.els.rungsInput.value, '1000');
 });
 
 test('changing the wheel selection or mode cancels a held step before it can change another parameter', () => {

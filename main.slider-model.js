@@ -4,6 +4,10 @@
     const field = id => document.getElementById(id);
     // Modes nest under a parent dial row (re-select the parent to cycle). Not standalone dial rows.
     const NESTED = {
+        skew: {
+            field: 'skew_mode', options: ['standard', 'fibonacci'],
+            title: 'Select again to switch between standard and Fibonacci skew',
+        },
         fee: {
             field: 'fee_type', options: ['percent', 'fixed'],
             title: 'Select again to switch between percent and fixed fees',
@@ -24,7 +28,7 @@
     const PRICE_FIELDS = ['current_price', 'current_price_sell', FLOOR_FIELD, CEILING_FIELD];
     const validOrderCount = () => {
         const raw = Number(Utils.stripCommas(field('number_of_rungs_input')?.value));
-        return Number.isInteger(raw) && raw >= 2 && raw <= 50 ? raw : null;
+        return Number.isInteger(raw) && raw >= 2 && raw <= CONSTANTS.MAX_ORDERS ? raw : null;
     };
     const orderCount = () => validOrderCount() ?? 2;
     // Whether the plan has fewer buy fills than orders: the buy ladder is then pinned and its lowest order cannot move.
@@ -36,9 +40,12 @@
     }
     // The range dial row is one slider: a percentage range, or the lowest (or, selling only, highest) order price.
     function boundsLocked(control) {
-        return partialFillActive() && [RANGE_FIELD, FLOOR_FIELD].includes(control.sourceId);
+        return partialFillActive() && [RANGE_FIELD, FLOOR_FIELD, 'fib_level'].includes(control.sourceId);
     }
     function rangeSource(sell, fixed) {
+        if (field('price_range_mode').value === 'fibonacci') {
+            return { sourceId: 'fib_level', title: sell ? 'Fib rise' : 'Fib drop' };
+        }
         if (!fixed) return { sourceId: RANGE_FIELD, title: 'Range' };
         return sell ? { sourceId: CEILING_FIELD, title: 'Highest order' } : { sourceId: FLOOR_FIELD, title: 'Lowest order' };
     }
@@ -54,6 +61,7 @@
         control.button.hidden = (control.name === 'high' && !(fixed && State.tradingMode === 'buy-sell'))
             || (control.name === 'basis' && !sell)
             || (control.name === 'filled' && sell);
+        if (control.sourceId === 'fib_level') return CONSTANTS.FIB_DEPTHS.indexOf(Number(field('fib_level').value));
         if (control.name === 'filled') {
             const raw = field(control.sourceId)?.value.trim() ?? '';
             return raw === '' ? orderCount() : Number(Utils.stripCommas(raw));
@@ -77,7 +85,8 @@
         return Math.min(FEE_PERCENT_HARD_MAX, Number((value * 2).toPrecision(12)));
     }
     function limits(control, value) {
-        if (control.name === 'orders') return { min: 2, max: 50, step: 1 };
+        if (control.sourceId === 'fib_level') return { min: 0, max: CONSTANTS.FIB_DEPTHS.length - 1, step: 1 };
+        if (control.name === 'orders') return { min: 2, max: Math.max(50, validOrderCount() || 0), step: 1 };
         if (control.name === 'filled') return { min: 1, max: orderCount(), step: 1 };
         if (control.sourceId === RANGE_FIELD) return { min: 0.1, max: 99, step: 0.1 };
         if (control.name === 'skew') return { min: 0, max: 100, step: 1 };
@@ -151,7 +160,11 @@
         const cfg = NESTED[name];
         if (!cfg) return false;
         const next = (cfg.options.indexOf(nestedValue(name)) + 1) % cfg.options.length;
-        field(`${cfg.field}_${cfg.options[next]}`)?.click();
+        if (name === 'skew') {
+            const source = field(cfg.field);
+            source.value = cfg.options[next];
+            source.dispatchEvent(new Event('change', { bubbles: true }));
+        } else field(`${cfg.field}_${cfg.options[next]}`)?.click();
         return true;
     }
     function nestedTitle(name) {
@@ -168,8 +181,10 @@
         const text = Number(value.toPrecision(8)).toLocaleString(undefined, { maximumSignificantDigits: 8 });
         if (control.name === 'orders') {
             const spacing = nestedValue('orders') || 'absolute';
-            return `${text} · ${spacing === 'fibonacci' ? 'Fibonacci' : spacing}`;
+            return `${text} · ${spacing === 'fibonacci' ? (value >= 100 ? 'Fib' : 'Fibonacci') : spacing}`;
         }
+        if (control.sourceId === 'fib_level') return `${CONSTANTS.FIB_DEPTHS[value]}%`;
+        if (control.name === 'skew' && nestedValue('skew') === 'fibonacci') return `${text} · Fib`;
         if (control.sourceId === RANGE_FIELD) return `${text}%`;
         if (control.name === 'fee') return field('fee_type').value === 'fixed' ? `$${text}` : `${text}%`;
         const money = ['amount', 'price', 'basis'].includes(control.name) || [FLOOR_FIELD, CEILING_FIELD].includes(control.sourceId);
@@ -184,7 +199,7 @@
         const references = usesReference ? ['current_price', 'current_price_sell']
             .map(id => Number(Utils.stripCommas(field(id).value))).join(':')
             : control.name === 'filled' ? String(orderCount()) : '';
-        return `${control.sourceId}:${State.tradingMode}:${field('price_range_mode').value}:${field('fee_type').value}:${field('spacing_mode').value}:${references}`;
+        return `${control.sourceId}:${State.tradingMode}:${field('price_range_mode').value}:${field('fee_type').value}:${field('spacing_mode').value}:${nestedValue('skew')}:${references}`;
     }
     function writeValue(control, value) {
         if (boundsLocked(control)) return;
@@ -195,7 +210,7 @@
             source.dispatchEvent(new Event('input', { bubbles: true }));
             return;
         }
-        source.value = String(Number(value.toPrecision(12)));
+        source.value = control.sourceId === 'fib_level' ? String(CONSTANTS.FIB_DEPTHS[value]) : String(Number(value.toPrecision(12)));
         source.dispatchEvent(new Event('input', { bubbles: true }));
     }
     window.OrderSkewSliderModel = {

@@ -4,6 +4,8 @@
 const CONSTANTS = {
     STORAGE_PREFIX: 'orderskew_v2_',
     MAX_SKEW_RATIO: 10,
+    MAX_ORDERS: 1000,
+    FIB_DEPTHS: [23.6, 38.2, 50, 61.8, 78.6, 88.6],
     MAX_COPY_DECIMALS: 8,
     MAX_DISPLAY_DECIMALS: 6
 };

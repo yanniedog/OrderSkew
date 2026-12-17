@@ -2,6 +2,16 @@
 
 An interactive, browser-based tool for designing and stress-testing staged buy and sell ladders. The interface couples capital allocation controls with rich visualisations so traders can iterate on execution plans, quantify fees, and export a complete run-book.
 
+## Optional Fibonacci settings
+
+Choose Fibonacci under Range to measure each level from the first order. At $100 with a 61.8% drop, five buys land at $100, $76.40, $61.80, $50 and $38.20. Sells mirror these increases above $100. This selects Fibonacci spacing automatically. Choosing a different spacing keeps the endpoint.
+
+Enter 2 to 1,000 orders per side. Smaller counts sample the levels including both ends. Extra orders split the widest gap at the golden ratio. For percentage or fixed ranges, standalone Fibonacci spacing still measures levels across the chosen range and bisects extra gaps.
+
+Fibonacci skew is independent. At 0 the shares are equal. At 100 the weights follow 1, 1, 2, 3, 5 and so on for buy capital and sell quantity. Intermediate settings blend those shares. With many orders at full skew, early allocations can be extremely small.
+
+On the mobile dial, reselect Range, Orders or Skew to cycle its options. Double-tap the selected value to enter an exact count.
+
 ## Features
 - Guided configuration form for capital, ladder width, skew, and rung count with instant plan recalculation.
 - Advanced mode supporting sell-only adjustments, equal-quantity overrides, absolute, relative or Fibonacci price spacing, and configurable trading fees (percent or fixed) with settlement controls.
