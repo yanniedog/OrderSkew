@@ -51,6 +51,7 @@
 }
 .mobile-parameter-picker .dial-label { max-width:100%; overflow:hidden; text-overflow:ellipsis; font-size:16px; }
 .mobile-parameter-picker .dial-value { max-width:100%; overflow:hidden; text-overflow:ellipsis; font-size:14px; font-variant-numeric:tabular-nums; }
+#mobile-parameter-orders { padding-inline:2px; letter-spacing:-.2px; }
 .mobile-parameter-picker button[hidden] { display:none; }
 .mobile-parameter-picker button[aria-selected=true] { opacity:1; }
 .mobile-parameter-picker button[aria-selected=true] .dial-label { color:var(--color-primary); font-weight:700; }

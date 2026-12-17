@@ -4,7 +4,7 @@ An interactive, browser-based tool for designing and stress-testing staged buy a
 
 ## Features
 - Guided configuration form for capital, ladder width, skew, and rung count with instant plan recalculation.
-- Advanced mode supporting sell-only adjustments, equal-quantity overrides, absolute vs. relative spacing, and configurable trading fees (percent or fixed) with settlement controls.
+- Advanced mode supporting sell-only adjustments, equal-quantity overrides, absolute, relative or Fibonacci price spacing, and configurable trading fees (percent or fixed) with settlement controls.
 - Dual D3-powered charts that visualise buy and sell ladders, including hover tooltips and executed rung tracking.
 - Detailed buy/sell order tables with progressive averages, fee disclosure, and net profit projections.
 - Snapshot exports to CSV, XLS, and PDF powered by `html2canvas` and `jsPDF` for downstream reporting.

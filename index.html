@@ -11,13 +11,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="calculator-assets/tailwind.generated.af494d9db00b.css">
     <link rel="stylesheet" href="calculator-assets/workspace.e7c1ceebcfc1.css">
-    <link rel="stylesheet" href="calculator-assets/workspace.controls.b749ccb3563f.css">
+    <link rel="stylesheet" href="calculator-assets/workspace.controls.4261311b270c.css">
     <link rel="stylesheet" href="calculator-assets/workspace.results.98eaa777bb18.css">
     <link rel="stylesheet" href="calculator-assets/workspace.layout.40947512b53e.css">
     <link rel="stylesheet" href="calculator-assets/workspace.responsive.95f6b9a7f5c5.css">
     <link rel="stylesheet" href="calculator-assets/workspace.dialogs.2bf8bf0bc484.css">
     <link rel="stylesheet" href="calculator-assets/workspace.session.9ff73bc27f8c.css">
-    <link rel="stylesheet" href="calculator-assets/workspace.mobile-controls.83de94e91c80.css">
+    <link rel="stylesheet" href="calculator-assets/workspace.mobile-controls.24da79444087.css">
     <link rel="stylesheet" href="calculator-assets/workspace.desktop.b713e8bcd48a.css">
     <script src="calculator-assets/main.mobile-workspace.0cc74fff4713.js"></script>
 </head>
@@ -44,10 +44,11 @@
 <ol class="guide-step-list">
 <li><span>1</span><p>Choose a trading mode: buy-only, sell-only, or buy + sell.</p></li>
 <li><span>2</span><p>Set your range using percentage width or fixed floor/ceiling targets.</p></li>
-<li><span>3</span><p>Select order count and spacing type: absolute for equal gaps or relative for geometric gaps.</p></li>
+<li><span>3</span><p>Set the order count. Select Orders again to cycle through equal amounts, equal percentage steps and Fibonacci levels.</p></li>
 <li><span>4</span><p>Adjust capital skew to control how aggressively capital is weighted across rungs.</p></li>
 <li><span>5</span><p>Check projected outcomes in the chart and then validate each rung in the table.</p></li>
 </ol>
+<p class="guide-note">For Fibonacci spacing, use 7 orders for 0%, 23.6%, 38.2%, 50%, 61.8%, 78.6% and 100% of the distance from the first order to each range end. Fewer orders use a subset. Extra orders split the widest gaps in half.</p>
 </section>
 <details class="guide-detail" open="">
 <summary>
@@ -298,7 +299,15 @@
             <section id="range-settings" class="settings-panel" role="tabpanel" aria-labelledby="tab-range" hidden>
                 <div class="panel-heading"><p id="range-settings-summary" class="panel-caption">Percentage · equal price steps</p></div>
                 <div class="panel-body"><div class="field"><span class="standalone-label" id="range-type-label">Set the range using</span><div class="segmented-control" role="group" aria-labelledby="range-type-label"><button id="price_range_width" type="button" class="range-type-btn active" data-value="width">Percentage</button><button id="price_range_floor" type="button" class="range-type-btn" data-value="floor">Fixed prices</button></div></div>
-<div class="field"><span class="standalone-label" id="spacing-type-label">Space prices by</span><div class="segmented-control" role="group" aria-labelledby="spacing-type-label"><button id="spacing_mode_absolute" type="button" class="spacing-mode-btn active" data-value="absolute">Equal amounts</button><button id="spacing_mode_relative" type="button" class="spacing-mode-btn" data-value="relative">Equal % steps</button></div></div>
+<div class="field">
+    <span class="standalone-label" id="spacing-type-label">Space prices by</span>
+    <div class="segmented-control" role="group" aria-labelledby="spacing-type-label">
+        <button id="spacing_mode_absolute" type="button" class="spacing-mode-btn active" data-value="absolute">Equal amounts</button>
+        <button id="spacing_mode_relative" type="button" class="spacing-mode-btn" data-value="relative">Equal % steps</button>
+        <button id="spacing_mode_fibonacci" type="button" class="spacing-mode-btn" data-value="fibonacci" aria-describedby="fib-hint">Fibonacci</button>
+    </div>
+    <p id="fib-hint" class="panel-caption" hidden>7 orders place rungs at 0%, 23.6%, 38.2%, 50%, 61.8%, 78.6% and 100% of the range. Fewer orders use a subset. Extra orders halve the widest gaps.</p>
+</div>
 <input id="price_range_mode" type="hidden" value="width"><input id="spacing_mode" type="hidden" value="absolute"></div>
             </section>
             <section id="allocation-settings" class="settings-panel" role="tabpanel" aria-labelledby="tab-allocation" hidden>
@@ -368,28 +377,28 @@
 <div id="tooltip" class="tooltip"></div><div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="https://d3js.org/d3.v7.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="calculator-assets/app.6943d8d901f9.js"></script>
-<script src="calculator-assets/calculator.plan.caf4046817b1.js"></script>
+<script src="calculator-assets/app.b250a5dfda6c.js"></script>
+<script src="calculator-assets/calculator.plan.8475315c93ac.js"></script>
 <script src="calculator-assets/wizard-questions.c390e9a339ad.js"></script>
 <script src="calculator-assets/wizard.98b64a606c87.js"></script>
-<script src="calculator-assets/charts.layout.37647b607713.js"></script>
+<script src="calculator-assets/charts.layout.c86b5bafe90c.js"></script>
 <script src="calculator-assets/charts.partial-fill.36a8102a3151.js"></script>
-<script src="calculator-assets/charts.c856311dbd61.js"></script>
+<script src="calculator-assets/charts.21a428a936cc.js"></script>
 <script src="calculator-assets/charts-how-it-works.1dc9cea311e9.js"></script>
 <script src="calculator-assets/main.ui.c3475a0c0f5c.js"></script>
-<script src="calculator-assets/main.config.3566c4a3dfcb.js"></script>
+<script src="calculator-assets/main.config.cee45def678f.js"></script>
 <script src="calculator-assets/main.accessibility.ace51bcf471f.js"></script>
 <script src="calculator-assets/main.calculator.bbf2ceaa75eb.js"></script>
 <script src="calculator-assets/main.partial-fills.80aa06f8c71f.js"></script>
 <script src="calculator-assets/main.cycle-toggles.ad00534a1f20.js"></script>
 <script src="calculator-assets/main.events.chart.307136038ab3.js"></script>
 <script src="calculator-assets/main.events.intro.c5e942fe8f98.js"></script>
-<script src="calculator-assets/main.events.workspace.9116c84f968d.js"></script>
+<script src="calculator-assets/main.events.workspace.3c545b05f523.js"></script>
 <script src="calculator-assets/main.0d3f57ebf4ad.js"></script>
-<script src="calculator-assets/main.disclosure.88bba81e5b26.js"></script>
+<script src="calculator-assets/main.disclosure.768a45b8cdb0.js"></script>
 <script src="calculator-assets/main.session.4127ea2984ff.js"></script>
 <script src="calculator-assets/main.panels.f36cd9fec9d3.js"></script>
-<script src="calculator-assets/main.session.ui.416ba6c6e8ce.js"></script>
+<script src="calculator-assets/main.session.ui.f83c4097fd7b.js"></script>
 <details id="mobile-controls" class="mobile-controls" aria-label="Quick plan controls" open>
     <summary>Adjust plan <span id="mobile-controls-status" class="mobile-controls-status" role="status" aria-live="polite">Live</span><button id="desktop-settings-toggle" class="toolbar-button desktop-settings-toggle" type="button" aria-controls="config-column" aria-expanded="false">All settings</button></summary>
     <div class="mobile-control-dock">
@@ -400,12 +409,12 @@
         </div>
     </div>
 </details>
-<script src="calculator-assets/main.slider-model.35c42988a8c3.js"></script>
+<script src="calculator-assets/main.slider-model.968c25bb3c9e.js"></script>
 <script src="calculator-assets/main.slider-detents.ca5e3496aa22.js"></script>
 <script src="calculator-assets/main.desktop-sliders.fc0d3f5cfb7c.js"></script>
 <script src="calculator-assets/main.mobile-value-editor.f1f03fcd567e.js"></script>
-<script src="calculator-assets/main.mobile-dial.40ab0ba3c083.js"></script>
-<script src="calculator-assets/main.mobile-controls.b4cf0edfc68f.js"></script>
+<script src="calculator-assets/main.mobile-dial.e0811a7367de.js"></script>
+<script src="calculator-assets/main.mobile-controls.fdda2256f968.js"></script>
 <script src="calculator-assets/main.desktop-dock.3c3cafd3b84d.js"></script>
 </body>
 </html>

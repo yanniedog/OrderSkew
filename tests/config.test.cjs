@@ -43,6 +43,16 @@ test('CSV exports only active sides and includes settings, summary and fees', ()
     assert.ok(csv.includes('"currentPrice","100"'));
     assert.ok(csv.includes('"netProfit",""'));
 });
+test('Fibonacci levels survive saving, validation and CSV export', () => {
+    const h = setup({ spacingMode: 'fibonacci', rungsInput: 7, executedRungs: 3 });
+    const config = h.Config.parse(JSON.stringify(h.Config.capture(h.els)));
+    assert.equal(config.spacingMode, 'fibonacci');
+    const csv = h.Config.csv(h.calculate(), config);
+    assert.ok(csv.includes('"spacingMode","fibonacci"'));
+    assert.ok(csv.includes('"Buy","2","95.28"'));
+    assert.ok(csv.includes('"Sell","2","104.72"'));
+});
+
 test('tiny prices display and copy without becoming zero', () => {
     const { Utils } = setup();
     assert.equal(Number(Utils.formatForCopy(1e-10)), 1e-10);
@@ -51,8 +61,8 @@ test('tiny prices display and copy without becoming zero', () => {
     assert.equal(Utils.formatNumberWithCommas('1e-10'), '1e-10');
 });
 
-test('a downloaded configuration restores the complete calculated plan in a fresh instance', async () => {
-    const source = setup({ rungsInput: 2, skew: 0, feeValue: 1, feeSettlement: 'external' }, 'sell-only');
+for (const spacingMode of ['absolute', 'fibonacci']) test(`downloaded ${spacingMode} plan restores in a fresh instance`, async () => {
+    const source = setup({ spacingMode, rungsInput: spacingMode === 'absolute' ? 2 : 7, skew: 0, feeValue: 1, feeSettlement: 'external' }, 'sell-only');
     const expected = source.calculate();
     const text = JSON.stringify(source.Config.capture(source.els));
     const target = setup();
@@ -90,7 +100,7 @@ test('invalid uploaded settings leave the current plan and controls intact', asy
 });
 
 for (const invalid of [
-    { startingCapital: '' }, { currentPrice: '0' }, { feeValue: '-1' },
+    { spacingMode: 'unknown' }, { startingCapital: '' }, { currentPrice: '0' }, { feeValue: '-1' },
     { priceRangeMode: 'floor', buyFloor: '' }, { priceRangeMode: 'floor', sellCeiling: '90' },
     { tradingMode: 'sell-only', existingQuantity: '0' },
     { tradingMode: 'sell-only', existingAvgPrice: '-1' },

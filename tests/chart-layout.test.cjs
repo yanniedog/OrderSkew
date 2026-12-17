@@ -63,3 +63,22 @@ test('non-colliding rungs keep full bar height for filled buys and unfilled ghos
     assert.equal(unfilled.y, 131);
     assert.equal(unfilled.height, 18);
 });
+
+test('Fibonacci bands stay separated on a compact combined chart, including partial fills', () => {
+    const layout = loadLayout();
+    for (const count of [7, 10, 50]) {
+        const plan = harness({ spacingMode: 'fibonacci', rungsInput: count, executedRungs: 3 }).calculate();
+        const buys = [...plan.buyLadder, ...plan.unfilledBuyLadder];
+        const prices = [...new Set([...buys, ...plan.sellLadder].map(r => r.price))].sort((a, b) => a - b);
+        const y = price => (120 - price) * 4;
+        const heights = layout.bandHeights(prices, y, 160 / (2 * count + 1), 0.15);
+        const shared = layout.sharedPrices(buys, plan.sellLadder);
+        const rect = (price, side) => layout.barRect(y(price), heights.get(price), side, shared.has(price));
+        const bands = [...buys.map(r => rect(r.price, 'buy')), ...plan.sellLadder.map(r => rect(r.price, 'sell'))];
+        bands.sort((a, b) => a.y - b.y);
+        bands.forEach((bar, i) => {
+            assert.ok(bar.height > 0);
+            if (i) assert.ok(bands[i - 1].y + bands[i - 1].height < bar.y);
+        });
+    }
+});

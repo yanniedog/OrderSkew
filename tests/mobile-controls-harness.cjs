@@ -68,6 +68,7 @@ function mobileHarness() {
     const ids = wireSources(h, Element);
     const options = { price_range_width: ['priceRangeMode', 'width'], price_range_floor: ['priceRangeMode', 'floor'],
         spacing_mode_absolute: ['spacingMode', 'absolute'], spacing_mode_relative: ['spacingMode', 'relative'],
+        spacing_mode_fibonacci: ['spacingMode', 'fibonacci'],
         fee_type_percent: ['feeType', 'percent'], fee_type_fixed: ['feeType', 'fixed'] };
     Object.entries(options).forEach(([id, [key, value]]) => {
         ids[id] = new Element();

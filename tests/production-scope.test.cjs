@@ -25,6 +25,8 @@ async function checkDeployment(t, toolStillHosted, activeApiRoute = null, redire
         const local = route === '/' ? 'index.html' : route.replace('/mirrored-assets/', '/calculator-assets/').slice(1);
         if (route === '/' || route.startsWith('/calculator-assets/') || route.startsWith('/mirrored-assets/')) {
             response.setHeader('Content-Type', local.endsWith('.css') ? 'text/css' : local.endsWith('.js') ? 'text/javascript' : 'text/html');
+            // Chunk HTML so local filters inserting markup cannot truncate the final asset references.
+            if (route === '/') response.setHeader('Transfer-Encoding', 'chunked');
             response.end(fs.readFileSync(path.join(root, local)));
         } else {
             response.writeHead(404, { 'Content-Type': 'text/html' });

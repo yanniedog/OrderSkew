@@ -6,7 +6,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const write = (id, text) => { if (field(id)) field(id).textContent = text; };
     const updateSummaries = () => {
         const range = value('price_range_mode') === 'floor' ? 'Fixed prices' : 'Percentage';
-        const spacing = value('spacing_mode') === 'relative' ? 'equal % steps' : 'equal price steps';
+        const spacing = { absolute: 'equal price steps', relative: 'equal % steps', fibonacci: 'Fibonacci levels' }[value('spacing_mode')];
+        if (field('fib-hint')) field('fib-hint').hidden = value('spacing_mode') !== 'fibonacci';
         write('range-settings-summary', `${range} · ${spacing}`);
         const skew = Number(value('skew_value'));
         write('allocation-settings-summary', skew === 0 ? 'Equal amounts per order' : `${Utils.getSkewLabel(skew)} weighting`);

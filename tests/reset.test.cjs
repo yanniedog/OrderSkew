@@ -61,11 +61,13 @@ function setup() {
     const byId = id => document.getElementById(id);
     return { sandbox, els, App, calls, byId, State: sandbox.State,
         edit() {
+            els.spacingMode.value = 'fibonacci';
             els.startCap.value = '90,000'; els.rungsInput.value = '22'; byId('plan-asset').value = 'BTC';
             sandbox.State.tradingMode = 'buy-sell'; sandbox.State.sellOnlyHighestExecuted = 3;
         },
         clickReset(trusted = true, id = 'reset-plan-btn') { byId(id).fire('click', trusted); },
         assertDefaults() {
+            assert.equal(els.spacingMode.value, 'absolute');
             assert.equal(els.startCap.value, '50,000');
             assert.equal(els.rungsInput.value, '10');
             assert.equal(byId('plan-asset').value, '');

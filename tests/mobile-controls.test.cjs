@@ -247,7 +247,7 @@ test('fixed bounds can recover through the slider after a large reference-price 
     assert.ok(h.State.currentPlanData);
 });
 
-test('nested binary settings live on Orders and Fee instead of standalone dial rows', () => {
+test('nested settings live on Orders and Fee instead of standalone dial rows', () => {
     const h = mobileHarness();
     assert.equal(h.buttons.bounds, undefined, 'bounds is no longer a dial row');
     assert.equal(h.buttons.spacing, undefined, 'spacing nests under Orders');
@@ -262,6 +262,11 @@ test('nested binary settings live on Orders and Fee instead of standalone dial r
     h.select('orders');
     assert.equal(h.els.spacingMode.value, 'relative');
     assert.match(h.ids['mobile-control-value'].textContent, /· relative$/);
+    h.select('orders');
+    assert.equal(h.els.spacingMode.value, 'fibonacci');
+    assert.match(h.ids['mobile-control-value'].textContent, /· Fibonacci$/);
+    assert.equal(h.State.currentPlanData.buyLadder.length, 10);
+    assert.equal(h.State.currentPlanData.buyLadder[2].price, 95.28);
     h.select('orders');
     assert.equal(h.els.spacingMode.value, 'absolute');
 

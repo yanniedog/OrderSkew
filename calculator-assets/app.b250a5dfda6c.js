@@ -225,7 +225,14 @@ const Calculator = {
         }
         return weights;
     },
-    computeTargetAvgBuy: ({ skewValue, currentPrice, buyPriceEnd, spacingMode }) => {
+    // Integrate the skew target along the actual Fibonacci ladder, including any extra rungs.
+    interpolatePrice: (prices, x) => {
+        const position = x * (prices.length - 1);
+        const i = Math.floor(position);
+        if (i >= prices.length - 1) return prices.at(-1);
+        return prices[i] + (prices[i + 1] - prices[i]) * (position - i);
+    },
+    computeTargetAvgBuy: ({ skewValue, currentPrice, buyPriceEnd, spacingMode, buyPrices }) => {
         if (!Number.isFinite(currentPrice) || !Number.isFinite(buyPriceEnd) || currentPrice <= 0 || buyPriceEnd <= 0) {
             return 0;
         }
@@ -240,8 +247,8 @@ const Calculator = {
             const x = i * h;
             const weight = (i === 0 || i === n) ? 1 : (i % 2 === 0 ? 2 : 4);
             const f = Calculator.skewDensity(x, skewValue);
-            const price = spacingMode === 'relative'
-                ? currentPrice * Math.pow(ratio, x)
+            const price = spacingMode === 'fibonacci' ? Calculator.interpolatePrice(buyPrices, x)
+                : spacingMode === 'relative' ? currentPrice * Math.pow(ratio, x)
                 : currentPrice - (currentPrice - buyPriceEnd) * x;
             if (price > 0) {
                 sumF += weight * f;
