@@ -288,7 +288,7 @@
 
             document.querySelectorAll('.fee-col').forEach(el => el.classList.toggle('hidden', !State.showFees));
 
-            const renderRow = (r, isSell) => {
+            const renderRow = (r, isSell, formatValue) => {
                 const side = isSell ? 'sell' : 'buy';
                 const priceCellId = `${side}-${r.rung}-price`;
                 const sizeCellId = `${side}-${r.rung}-size`;
@@ -300,7 +300,7 @@
                 <td class="px-4 py-3 font-mono text-xs text-[var(--color-text-muted)]">${r.rung}</td>
                 <td class="px-4 py-3 text-right font-mono"><button type="button" aria-label="Copy ${side} order ${r.rung} price: ${Utils.fmtNumDisplay(r.price)}" data-copy-cell-id="${priceCellId}" class="copy-value ${copiedPriceClass} ${selectedPriceClass}" onclick="App.copy('${r.price}', '${priceCellId}')">${Utils.fmtNumDisplay(r.price)}</button></td>
                 <td class="px-4 py-3 text-right font-mono"><button type="button" aria-label="Copy ${side} order ${r.rung} quantity: ${Utils.fmtNumDisplay(r.assetSize)}" data-copy-cell-id="${sizeCellId}" class="copy-value ${copiedSizeClass} ${selectedSizeClass}" onclick="App.copy('${r.assetSize}', '${sizeCellId}')">${Utils.fmtNumDisplay(r.assetSize)}</button></td>
-                <td class="px-4 py-3 text-right font-mono text-[var(--color-text-muted)]">${Utils.fmtNumDisplay(r.capital)}</td>
+                <td class="px-4 py-3 text-right font-mono text-[var(--color-text-muted)]">${formatValue(r.capital)}</td>
                 ${State.showFees ? `<td class="px-4 py-3 text-right font-mono text-[var(--color-text-muted)]">${Utils.fmtNumDisplay(r.fee)}</td>` : ''}
                 <td class="px-4 py-3 text-right font-mono font-medium ${isSell ? (r.profit < 0 ? 'text-red-500' : 'text-green-600') : 'text-[var(--color-text-secondary)]'}">
                     ${r.unfilled ? 'Unfilled' : (isSell && r.profit === null ? '—' : Utils.fmtNumDisplay(isSell ? r.profit : r.avg))}
@@ -311,11 +311,12 @@
             const updateTable = (id, data, isSell) => {
                 const tbody = document.getElementById(id);
                 if (!tbody) return;
+                const formatValue = isSell ? Utils.fmtNumDisplay : Utils.buyValueFormatter(data, 'capital');
                 const colSpan = State.showFees ? 6 : 5;
                 const spacerRow = `<tr><td colspan="${colSpan}" class="h-8"></td></tr>`;
                 tbody.innerHTML = data.map((r, i) => 
                     `<tr class="${i%2===0?'table-row-even':'table-row-odd'}${r.unfilled ? ' unfilled-rung' : ''}">
-                        ${renderRow(r, isSell)}
+                        ${renderRow(r, isSell, formatValue)}
                      </tr>`
                 ).join('') + spacerRow;
             };

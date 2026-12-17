@@ -151,12 +151,12 @@ test('the dial counts Buys filled against the pinned ladder and locks Capital', 
     assert.equal(h.els.startCap.readOnly, true);
 });
 
-test('wide ranges never give a far order less than its neighbour', () => {
+test('positive standard skew gives every lower buy more dollars on wide ranges', () => {
     for (const spacingMode of ['absolute', 'relative', 'fibonacci']) for (const depth of ['80', '95', '99']) for (const skew of ['10', '50', '100']) {
         for (const rungs of ['2', '5', '10', '50']) {
             const plan = harness({ spacingMode, depth, depthInput: depth, skew, rungs, rungsInput: rungs }, 'buy-only').calculate();
             const equal = harness({ spacingMode, depth, depthInput: depth, skew: '0', rungs, rungsInput: rungs }, 'buy-only').calculate();
-            plan.buyLadder.slice(1).forEach((row, i) => assert.ok(row.capital >= plan.buyLadder[i].capital * (1 - 1e-9),
+            plan.buyLadder.slice(1).forEach((row, i) => assert.ok(row.capital > plan.buyLadder[i].capital && row.netCapital > plan.buyLadder[i].netCapital,
                 `${spacingMode} ${depth}% skew ${skew} rung ${i + 2} of ${rungs}`));
             assert.ok(plan.summary.avgBuy <= equal.summary.avgBuy + 1e-9, 'skew never raises the average entry');
         }
@@ -191,4 +191,23 @@ test('Fibonacci fills keep their range, weights and order count across edits and
         const bad = { ...file, filledBuyPlan: { ...file.filledBuyPlan, ...change } };
         assert.throws(() => config.parse(JSON.stringify(bad)), /filledBuyPlan/);
     }
+});
+
+test('reloading a frozen buy plan preserves the skew formula used when it was filled', () => {
+    const h = harness({ currPrice: 73.11, priceRangeMode: 'floor', buyFloor: 5.849,
+        rungsInput: 7, skew: 50, spacingMode: 'fibonacci', executedRungs: 6 }, 'buy-sell');
+    const current = h.calculate();
+    require('node:vm').runInContext(require('node:fs').readFileSync('main.config.js', 'utf8'), h.context);
+    const config = h.context.window.OrderSkewConfig;
+    const file = plain(config.capture(h.els));
+    const reload = () => restorePlan(config.parse(JSON.stringify(file))).State.currentPlanData;
+    assert.equal(file.filledBuyPlan.skewVersion, 2);
+    assert.deepEqual(buys(reload()), buys(current));
+    assert.ok(current.unfilledBuyLadder[0].capital > current.buyLadder.at(-1).capital);
+    delete file.filledBuyPlan.skewVersion;
+    const historical = reload();
+    assert.equal(historical.buyLadder.at(-1).capital.toFixed(2), '12323.15');
+    assert.equal(historical.unfilledBuyLadder[0].capital.toFixed(2), '12323.15');
+    file.filledBuyPlan.skewVersion = 3;
+    assert.throws(reload, /filledBuyPlan/);
 });

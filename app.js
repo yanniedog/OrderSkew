@@ -46,6 +46,21 @@ const Utils = {
         ? '$' + n.toExponential(5) : Utils.fmtCurrCompact(n, Utils.getDisplayDecimals(n, true)),
     fmtNumDisplay: (n) => n !== 0 && Number.isFinite(n) && Math.abs(n) < 0.000001
         ? n.toExponential(5) : Utils.fmtNum(n, Utils.getDisplayDecimals(n, false)),
+    // A dense ladder can have sub-cent increases. Use enough decimals across
+    // the column to distinguish them without changing the amounts or exports.
+    buyValueFormatter: (rows, key, currency = false) => {
+        let gap = Infinity;
+        for (let i = 1; i < rows.length; i++) {
+            const delta = rows[i][key] - rows[i - 1][key];
+            if (delta > 0) gap = Math.min(gap, delta);
+        }
+        if (gap >= 0.01) return currency ? Utils.fmtCurrDisplay : Utils.fmtNumDisplay;
+        const digits = Math.max(Utils.getDisplayDecimals(rows[0][key], currency), Math.ceil(-Math.log10(gap)));
+        const prefix = currency ? '$' : '';
+        if (digits > 15) return value => prefix + String(value);
+        const format = new Intl.NumberFormat('en-US', { maximumFractionDigits: digits });
+        return value => prefix + (value < 1e-6 ? String(value) : format.format(value));
+    },
     formatForCopy: (value, decimals = CONSTANTS.MAX_COPY_DECIMALS) => {
         const n = typeof value === 'number' ? value : parseFloat(String(value));
         if (!Number.isFinite(n)) return String(value);
@@ -262,7 +277,7 @@ const Calculator = {
         const intFOverP = (h / 3) * sumFOverP;
         return intFOverP > 0 ? (intF / intFOverP) : 0;
     },
-    adjustWeightsToTargetAvg: (weights, prices, targetAvg) => {
+    adjustWeightsToTargetAvg: (weights, prices, targetAvg, skewVersion = 2) => {
         if (!Array.isArray(weights) || !Array.isArray(prices) || weights.length !== prices.length) {
             return weights;
         }
@@ -302,11 +317,14 @@ const Calculator = {
             }
             alpha = (low + high) / 2;
         }
-        alpha = Math.min(alpha, Calculator.maxShapePreservingAlpha(weights, prices));
+        // The old cap is the exponent where the first pair ties. Stop halfway there
+        // to preserve at least half of every original log-weight increase. Only
+        // historical filled orders use the old cap when reloaded.
+        const tie = Calculator.maxShapePreservingAlpha(weights, prices);
+        alpha = Math.min(alpha, skewVersion === 1 ? tie : tie / 2);
         return weights.map((w, i) => w * Math.pow(scaledPrices[i], alpha));
     },
-    // Wide ranges make the price correction outweigh the skew, so a far order could get less than its neighbour.
-    // Cap the exponent so allocations never fall from one order to the next where the skew raises them.
+    // Adjacent corrected weights tie when rise / drop ** alpha = 1.
     maxShapePreservingAlpha: (weights, prices) => weights.slice(1).reduce((cap, w, i) => {
         const rise = w / weights[i], drop = prices[i] / prices[i + 1];
         return rise >= 1 && drop > 1 ? Math.min(cap, Math.log(rise) / Math.log(drop)) : cap;

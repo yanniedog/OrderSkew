@@ -101,6 +101,7 @@
     const BUY_SIDE_KEYS = ['C', 'currentPrice', 'N', 'S', 'spacingMode', 'buyPriceEnd', 'feeType', 'feeValue', 'feeSettlement', 'skewMode'];
     Calculator.buySideSettings = settings => ({
         ...Object.fromEntries(BUY_SIDE_KEYS.map(key => [key, settings[key]])),
+        skewVersion: 2,
         ...(settings.priceRangeMode === 'fibonacci' ? { priceRangeMode: 'fibonacci', depth: settings.depth } : {})
     });
 
@@ -112,9 +113,16 @@
     const planBuys = (buy, { weights, levels }) => {
         const { currentPrice, buyPriceEnd, N, spacingMode, S } = buy;
         const buyPrices = prices(currentPrice, buyPriceEnd, N, spacingMode, levels);
-        const buyWeights = buy.skewMode === 'fibonacci' || S === 0 ? weights : Calculator.adjustWeightsToTargetAvg(weights, buyPrices,
-            Calculator.computeTargetAvgBuy({ skewValue: S, currentPrice, buyPriceEnd, spacingMode, buyPrices }));
-        return buildBuys(buy, buyWeights, buyPrices);
+        if (buy.skewMode === 'fibonacci' || S === 0) return buildBuys(buy, weights, buyPrices);
+        const target = Calculator.computeTargetAvgBuy({ skewValue: S, currentPrice, buyPriceEnd, spacingMode, buyPrices });
+        const adjusted = Calculator.adjustWeightsToTargetAvg(weights, buyPrices, target, buy.skewVersion);
+        // Very small positive skews from imported plans can round to flat weights.
+        if (buy.skewVersion !== 1) {
+            for (let i = 1; i < adjusted.length; i++) {
+                adjusted[i] = Math.max(adjusted[i], adjusted[i - 1] * (1 + 1e-12));
+            }
+        }
+        return buildBuys(buy, adjusted, buyPrices);
     };
 
     Calculator.createPlan = (settings) => {
